@@ -20,6 +20,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
+def env_list(key):
+    return [
+        item.strip()
+        for item in os.getenv(key, "").split(",")
+        if item.strip()
+    ]
+
 required_envs = [
     "POSTGRES_DB",
     "POSTGRES_USER",
@@ -29,6 +36,7 @@ required_envs = [
     "SECRET_KEY",
     "DEBUG",
     "ALLOWED_HOSTS",
+    "CORS_ALLOWED_ORIGINS",
 ]
 
 for env in required_envs:
@@ -45,7 +53,7 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG") == "True"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS")
 
 
 # Application definition
@@ -155,11 +163,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-CORS_ALLOWED_ORIGINS = os.getenv(
-    "CORS_ALLOWED_ORIGINS",
-    ""
-).split(",")
-
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
