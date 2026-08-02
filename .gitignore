@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+*.egg
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Django
+*.log
+*.pot
+*.pyc
+staticfiles/
+static/
+db.sqlite3
+
+# VS Code
+.vscode/
+
+# Environment variables
+.env
+*.env
+
+# Byte-compiled
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
+.idea/
+
+# aider Ai agent
+.aider*
+aider-settings.json
+graph.csv
