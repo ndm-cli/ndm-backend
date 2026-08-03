@@ -29,7 +29,9 @@ It provides:
 ---
 
 # Contents
-to be continued...
+- [Installation](#installation)
+- [Documentation](docs/README.md)
+- [The Team](#the-team)
 
 ---
 
