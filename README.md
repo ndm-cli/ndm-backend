@@ -1,1 +1,98 @@
-# ndm-backend
+![Heading](assets/banner.svg)
+
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
+![Django](https://img.shields.io/badge/django-%23092E20.svg?style=for-the-badge&logo=django&logoColor=white)
+![DjangoREST](https://img.shields.io/badge/DJANGO-REST-ff1709?style=for-the-badge&logo=django&logoColor=white&color=ff1709&labelColor=gray)
+![Postgres](https://img.shields.io/badge/postgres-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white)
+![PyPi](https://img.shields.io/badge/pypi-%23ececec.svg?style=for-the-badge&logo=pypi&logoColor=1f73b7)
+![Gunicorn](https://img.shields.io/badge/gunicorn-%298729.svg?style=for-the-badge&logo=gunicorn&logoColor=white)
+
+Status:  
+Early development
+The API is not stable yet.
+Breaking changes may occur.
+
+The CLI communicates with this backend via a REST API to analyze packages in isolated sandboxes.
+
+---
+
+# About
+
+ndm-backend is the server component of ndm.
+
+It provides:
+- package analysis
+- sandbox execution
+- analysis caching
+- REST API for the CLI
+
+---
+
+# Contents
+to be continued...
+
+---
+
+# Website
+coming soon...
+
+---
+
+# License
+This project will be released as open source.
+The license will be added before the first public release.
+
+---
+
+# Installation
+clone the repository
+```bash
+git clone git@github.com:ndm-cli/ndm-backend.git
+```
+Create a virtual environment and activate it (we recommend Python 3.13 or higher)
+(Linux and MacOS)
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+(Windows)
+```bash
+python -m venv venv
+venv\Scripts\activate
+```
+Install the dependencies
+```bash
+pip install -r requirements.txt
+```
+Create a .env file in the root directory and add the following variables
+```
+SECRET_KEY=your-secret-key
+DEBUG=True
+
+POSTGRES_DB=your-database-name
+POSTGRES_USER=your-username
+POSTGRES_PASSWORD=your-password
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+
+ALLOWED_HOSTS=localhost
+
+CORS_ALLOWED_ORIGINS=http://localhost:3000
+CSRF_TRUSTED_ORIGINS=http://localhost:3000
+```
+Then run the following command to apply the migrations
+```bash
+python manage.py migrate
+```
+Finally, run the server
+```bash
+python manage.py runserver
+```
+
+---
+
+# The Team
+| name         | role        | github                                           |
+|--------------|-------------|--------------------------------------------------|
+| entenute     | main dev    | [@entenute](https://github.com/entenute)         |
+| KArtoffelUTE | backend dev | [@KArtoffelUTE](https://github.com/KArtoffelUTE) |
