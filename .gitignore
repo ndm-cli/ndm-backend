@@ -18,6 +18,7 @@ env/
 *.pyc
 staticfiles/
 static/
+media/
 db.sqlite3
 
 # VS Code
