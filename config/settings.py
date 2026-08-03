@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+from corsheaders.defaults import default_headers
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -27,6 +28,17 @@ def env_list(key):
         if item.strip()
     ]
 
+def env_bool(key: str, default=False):
+    value = os.getenv(key)
+    if value is None:
+        return default
+    return value.lower() in (
+        "true",
+        "1",
+        "yes",
+        "on",
+    )
+
 required_envs = [
     "POSTGRES_DB",
     "POSTGRES_USER",
@@ -37,6 +49,7 @@ required_envs = [
     "DEBUG",
     "ALLOWED_HOSTS",
     "CORS_ALLOWED_ORIGINS",
+    "CSRF_TRUSTED_ORIGINS",
 ]
 
 for env in required_envs:
@@ -51,7 +64,8 @@ for env in required_envs:
 SECRET_KEY = os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DEBUG") == "True"
+DEBUG = env_bool("DEBUG")
+IS_PROD = not DEBUG
 
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS")
 
@@ -117,8 +131,7 @@ DATABASES = {
         "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
         "HOST": os.getenv("POSTGRES_HOST"),
         "PORT": os.getenv("POSTGRES_PORT"),
-        # OPTIMIERUNG: Connection Pooling
-        "CONN_MAX_AGE": 600,  # Halte Connections 10 min offen
+        "CONN_MAX_AGE": 600,
         "OPTIONS": {
             "connect_timeout": 10,
             "application_name": "ndm_backend",
@@ -161,12 +174,48 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "/static/"
 
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
+CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
+CORS_ALLOW_HEADERS = list(default_headers)
+CORS_ALLOW_METHODS = [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "HEAD",
+    "OPTIONS",
+]
+
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+
+if IS_PROD:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+SECURE_SSL_REDIRECT = IS_PROD
+SESSION_COOKIE_SECURE = IS_PROD
+CSRF_COOKIE_SECURE = IS_PROD
+
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = False
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
+    ],
+    "DEFAULT_PARSER_CLASSES": [
+        "rest_framework.parsers.JSONParser",
     ],
 }
