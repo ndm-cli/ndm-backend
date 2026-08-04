@@ -212,10 +212,19 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
-REST_FRAMEWORK = {
-    "DEFAULT_RENDERER_CLASSES": [
+if DEBUG:
+    DEFAULT_RENDERERS = [
         "rest_framework.renderers.JSONRenderer",
-    ],
+        "rest_framework.renderers.BrowsableAPIRenderer",
+    ]
+else:
+    DEFAULT_RENDERERS = [
+        "rest_framework.renderers.JSONRenderer",
+    ]
+
+
+REST_FRAMEWORK = {
+    "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
     ],
