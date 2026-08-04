@@ -87,6 +87,7 @@ INSTALLED_APPS = [
 
     # Local
     'core.apps.CoreConfig',
+    'analysis.apps.AnalysisConfig',
 ]
 
 MIDDLEWARE = [
