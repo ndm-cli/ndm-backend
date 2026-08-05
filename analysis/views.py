@@ -15,7 +15,7 @@ class AnalyzeAPIView(APIView):
 
         result = analyze_package(
             package=serializer.validated_data["package"],
-            version=serializer.validated_data["version"]
+            version=serializer.validated_data.get("version")
         )
 
         return Response(result, status=status.HTTP_200_OK)
