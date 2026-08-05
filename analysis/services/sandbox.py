@@ -11,6 +11,4 @@ def analyze_package(package: str, version: str) -> dict:
     return {
         "status": "success",
         "message": "Sandbox not implemented yet.",
-        "package": package,
-        "version": version,
     }

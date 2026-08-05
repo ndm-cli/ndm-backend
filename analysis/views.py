@@ -1,9 +1,10 @@
-from rest_framework import status
+import time
+from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from analysis.serializers import AnalyzeSerializer
-from analysis.sandbox import analyze_package
+from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response
 
 # Create your views here.
 
@@ -13,9 +14,38 @@ class AnalyzeAPIView(APIView):
         serializer = AnalyzeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        result = analyze_package(
+        resolved = resolve_package(
             package=serializer.validated_data["package"],
-            version=serializer.validated_data["version"]
+            version=serializer.validated_data.get("version"),
+        )
+        package = resolved["package"]
+        version = resolved["version"]
+
+        cached = get_cached_analysis(package=package, version=version)
+        if cached:
+            return Response(cached)
+        start = time.perf_counter()
+
+        analysis_result = analyze_package(
+            package=package,
+            version=version,
         )
 
-        return Response(result, status=status.HTTP_200_OK)
+        duration_ms = round((time.perf_counter() - start) * 1000)
+
+        save_analysis(
+            package=package,
+            version=version,
+            result=analysis_result,
+        )
+
+        return Response(
+            build_response(
+                package=package,
+                version=version,
+                analysis=analysis_result,
+                cached=False,
+                created_at=timezone.now(),
+                duration_ms=duration_ms,
+            )
+        )
