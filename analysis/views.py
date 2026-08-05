@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from analysis.serializers import AnalyzeSerializer
-from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis
+from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response
 
 # Create your views here.
 
@@ -39,11 +39,13 @@ class AnalyzeAPIView(APIView):
             result=analysis_result,
         )
 
-        return Response({
-            "package": package,
-            "version": version,
-            "cached": False,
-            "analysis": analysis_result,
-            "created_at": timezone.now().isoformat(),
-            "duration_ms": duration_ms,
-        })
+        return Response(
+            build_response(
+                package=package,
+                version=version,
+                analysis=analysis_result,
+                cached=False,
+                created_at=timezone.now(),
+                duration_ms=duration_ms,
+            )
+        )
