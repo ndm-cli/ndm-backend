@@ -5,7 +5,7 @@ from rest_framework.exceptions import ValidationError
 NPM_REGISTRY = "https://registry.npmjs.org"
 
 
-def resolve_package(package: str, version: str | None = None) -> tuple[str, str]:
+def resolve_package(package: str, version: str | None = None) -> dict:
     """
     Resolves a Node.js package to a valid version.
 
@@ -14,7 +14,7 @@ def resolve_package(package: str, version: str | None = None) -> tuple[str, str]
         version: Requested version or None
 
     Returns:
-        (package, resolved_version)
+        dict: A dictionary containing the resolved package and version.
 
     Raises:
         ValidationError:
@@ -27,7 +27,7 @@ def resolve_package(package: str, version: str | None = None) -> tuple[str, str]
         timeout=10,
     )
 
-    if response.status_code == 404:
+    if response.status_code == 404: # TODO: more invalid response handling
         raise ValidationError({
             "package": "Package does not exist."
         })
@@ -39,7 +39,10 @@ def resolve_package(package: str, version: str | None = None) -> tuple[str, str]
     # No version requested -> use latest
     if not version:
         latest = metadata["dist-tags"]["latest"]
-        return package, latest
+        return {
+            "package": package,
+            "version": latest
+        }
 
     # Version requested -> validate it
     if version not in metadata["versions"]:
@@ -47,4 +50,7 @@ def resolve_package(package: str, version: str | None = None) -> tuple[str, str]
             "version": f"Version '{version}' does not exist."
         })
 
-    return package, version
+    return {
+        "package": package,
+        "version": version
+    }
