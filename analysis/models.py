@@ -4,7 +4,7 @@ from django.db import models
 
 class Analysis(models.Model):
     package = models.CharField(max_length=255)
-    version = models.CharField(max_length=50, blank=True, null=True)
+    version = models.CharField(max_length=50)
 
     result = models.JSONField()
 
