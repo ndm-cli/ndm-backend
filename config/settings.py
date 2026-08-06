@@ -108,13 +108,14 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'config.context_processors.site_links',
             ],
         },
     },
@@ -183,7 +184,13 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
+    BASE_DIR / "assets",
 ]
+
+# Footer / site links (can be customized per-deployment)
+SITE_LICENSE_URL = os.getenv('SITE_LICENSE_URL', '#')
+SITE_GITHUB_URL = os.getenv('SITE_GITHUB_URL', '#')
+SITE_IMPRESSUM_URL = os.getenv('SITE_IMPRESSUM_URL', '#')
 
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
