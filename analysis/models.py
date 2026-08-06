@@ -7,6 +7,7 @@ class Analysis(models.Model):
     version = models.CharField(max_length=50)
 
     result = models.JSONField()
+    duration_ms = models.PositiveIntegerField()
 
     created_at = models.DateTimeField(auto_now_add=True)
     last_accessed = models.DateTimeField(auto_now=True)

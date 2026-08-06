@@ -25,16 +25,17 @@ def get_cached_analysis(package: str, version: str) -> dict | None:
         analysis=analysis.result,
         cached=True,
         created_at=analysis.created_at,
-        duration_ms=None,
+        duration_ms=analysis.duration_ms,
     )
 
 def save_analysis(
     package: str,
     version: str,
     result: dict,
+    duration_ms: int,
 ) -> None:
     Analysis.objects.update_or_create(
         package=package,
         version=version,
-        defaults={"result": result}
+        defaults={"result": result, "duration_ms": duration_ms}
     )

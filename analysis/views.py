@@ -42,6 +42,7 @@ class AnalyzeAPIView(APIView):
             package=package,
             version=version,
             result=analysis_result,
+            duration_ms=duration_ms,
         )
 
         return Response(
