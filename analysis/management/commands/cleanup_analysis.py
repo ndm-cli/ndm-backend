@@ -30,6 +30,12 @@ class Command(BaseCommand):
             )
             return
 
+        if count == 0:
+            self.stdout.write(
+                self.style.SUCCESS("No expired analyses found.")
+            )
+            return
+
         deleted_count, _ = queryset.delete()
 
         self.stdout.write(
