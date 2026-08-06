@@ -10,33 +10,39 @@ from analysis.services import analyze_package, resolve_package, get_cached_analy
 
 
 class AnalyzeAPIView(APIView):
+    """
+    The main View of the backend.
+    The analysis is organized here.
+    """
     def post(self, request):
-        serializer = AnalyzeSerializer(data=request.data)
+        serializer = AnalyzeSerializer(data=request.data) # Check the request data with the serializer
         serializer.is_valid(raise_exception=True)
 
-        resolved = resolve_package(
+        resolved = resolve_package( # resolve the package and version using the resolver service
             package=serializer.validated_data["package"],
             version=serializer.validated_data.get("version"),
         )
         package = resolved["package"]
         version = resolved["version"]
 
-        cached = get_cached_analysis(package=package, version=version)
+        cached = get_cached_analysis(package=package, version=version) # Check if the package is cached
         if cached:
             return Response(cached)
+
         start = time.perf_counter()
 
-        analysis_result = analyze_package(
+        analysis_result = analyze_package( # run analysis
             package=package,
             version=version,
         )
 
         duration_ms = round((time.perf_counter() - start) * 1000)
 
-        save_analysis(
+        save_analysis( # save the analysis result
             package=package,
             version=version,
             result=analysis_result,
+            duration_ms=duration_ms,
         )
 
         return Response(
