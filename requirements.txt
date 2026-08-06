@@ -5,3 +5,4 @@ python-dotenv==1.2.2
 psycopg[binary]
 requests==2.34.2
 django-unfold==0.103.0
+drf-spectacular==0.30.0
