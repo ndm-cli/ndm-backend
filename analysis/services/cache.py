@@ -4,6 +4,10 @@ from .response import build_response
 
 
 def get_cached_analysis(package: str, version: str) -> dict | None:
+    """
+    Returns analysis cached or None if not found.
+    """
+
     analysis = Analysis.objects.filter(
         package=package,
         version=version,
