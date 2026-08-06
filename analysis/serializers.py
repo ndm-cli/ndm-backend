@@ -5,6 +5,7 @@ class AnalyzeSerializer(serializers.Serializer):
     package = serializers.CharField(
         max_length=255,
         required=True,
+        help_text="Name of the npm package.",
     )
 
     version = serializers.CharField(
@@ -12,6 +13,7 @@ class AnalyzeSerializer(serializers.Serializer):
         required=False,
         allow_blank=True,
         allow_null=True,
+        help_text="Version of the npm package. If not provided, the latest version will be used.",
     )
 
     def validate_package(self, value):

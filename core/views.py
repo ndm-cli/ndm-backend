@@ -1,9 +1,33 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from drf_spectacular.utils import (
+    extend_schema,
+    OpenApiResponse,
+    OpenApiExample,
+)
 
 # Create your views here.
 
+
+@extend_schema(
+    summary="Health check",
+    description="Returns the current backend status.",
+    responses={
+        200: OpenApiResponse(
+            description="Backend is healthy.",
+            examples=[
+                OpenApiExample(
+                    "Healthy",
+                    value={
+                        "status": "ok",
+                        "service": "ndm-backend",
+                    },
+                )
+            ],
+        )
+    },
+)
 class HealthCheckView(APIView):
     def get(self, request):
         return Response(
