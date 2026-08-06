@@ -229,3 +229,5 @@ REST_FRAMEWORK = {
         "rest_framework.parsers.JSONParser",
     ],
 }
+
+ANALYSIS_CACHE_RETENTION_DAYS = 90
