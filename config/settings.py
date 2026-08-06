@@ -74,6 +74,7 @@ ALLOWED_HOSTS = env_list("ALLOWED_HOSTS")
 
 INSTALLED_APPS = [
     # Django
+    'unfold',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -228,6 +229,13 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
     ],
+}
+
+UNFOLD = {
+    "SITE_TITLE": "NDM Admin",
+    "SITE_HEADER": "NDM Backend",
+    "SHOW_BACK_BUTTON": True,
+    "SHOW_UI_WARNINGS": True,
 }
 
 ANALYSIS_CACHE_RETENTION_DAYS = 90

@@ -13,6 +13,8 @@ class Analysis(models.Model):
     last_accessed = models.DateTimeField(auto_now=True)
 
     class Meta:
+        verbose_name = "Analysis"
+        verbose_name_plural = "Analyses"
         ordering = ["-created_at"]
 
         constraints = [
