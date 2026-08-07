@@ -1,0 +1,161 @@
+from unittest.mock import patch
+
+from django.test import TestCase
+from rest_framework.test import APIClient
+
+from analysis.models import Analysis
+
+
+class AnalyzeAPIViewTests(TestCase):
+
+    def setUp(self):
+        self.client = APIClient()
+        self.url = "/api/v1/analyze/"
+
+        self.package = "express"
+        self.version = "5.1.0"
+
+        self.analysis_result = {
+            "status": "success",
+            "scores": {
+                "overall": 18,
+                "filesystem": 20,
+                "network": 30,
+                "processes": 50,
+                "secrets": 0,
+            },
+            "summary": {
+                "risk": "low",
+                "recommendation": "Safe to use",
+            },
+            "timeline": [],
+            "details": {},
+        }
+
+    @patch("analysis.views.resolve_package")
+    @patch("analysis.views.analyze_package")
+    def test_analyze_package(self, mock_analyze, mock_resolve):
+        mock_resolve.return_value = {
+            "package": self.package,
+            "version": self.version,
+        }
+
+        mock_analyze.return_value = self.analysis_result
+
+        response = self.client.post(
+            self.url,
+            {
+                "package": self.package,
+                "version": self.version,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(response.data["package"], self.package)
+        self.assertEqual(response.data["version"], self.version)
+        self.assertFalse(response.data["cached"])
+        self.assertEqual(response.data["analysis"], self.analysis_result)
+
+        mock_resolve.assert_called_once_with(
+            package=self.package,
+            version=self.version,
+        )
+
+        mock_analyze.assert_called_once_with(
+            package=self.package,
+            version=self.version,
+        )
+
+    @patch("analysis.views.resolve_package")
+    @patch("analysis.views.analyze_package")
+    def test_analysis_is_cached(
+        self,
+        mock_analyze,
+        mock_resolve,
+    ):
+        Analysis.objects.create(
+            package=self.package,
+            version=self.version,
+            result=self.analysis_result,
+            duration_ms=183,
+        )
+
+        mock_resolve.return_value = {
+            "package": self.package,
+            "version": self.version,
+        }
+
+        response = self.client.post(
+            self.url,
+            {
+                "package": self.package,
+                "version": self.version,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertTrue(response.data["cached"])
+        self.assertEqual(response.data["package"], self.package)
+        self.assertEqual(response.data["version"], self.version)
+        self.assertEqual(response.data["analysis"], self.analysis_result)
+
+        mock_resolve.assert_called_once()
+
+        mock_analyze.assert_not_called()
+
+    @patch("analysis.views.resolve_package")
+    @patch("analysis.views.analyze_package")
+    def test_analysis_is_saved_to_cache(
+        self,
+        mock_analyze,
+        mock_resolve,
+    ):
+        mock_resolve.return_value = {
+            "package": self.package,
+            "version": self.version,
+        }
+
+        mock_analyze.return_value = self.analysis_result
+
+        response = self.client.post(
+            self.url,
+            {
+                "package": self.package,
+                "version": self.version,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        analysis = Analysis.objects.get(
+            package=self.package,
+            version=self.version,
+        )
+
+        self.assertEqual(analysis.result, self.analysis_result)
+        self.assertEqual(analysis.duration_ms, response.data["duration_ms"])
+
+    def test_package_is_required(self):
+        response = self.client.post(
+            self.url,
+            {},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_package_cannot_be_empty(self):
+        response = self.client.post(
+            self.url,
+            {
+                "package": "   ",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
