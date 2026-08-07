@@ -3,7 +3,7 @@ from drf_spectacular.utils import (
     OpenApiExample,
     OpenApiResponse,
 )
-from analysis.serializers import AnalyzeSerializer
+from analysis.serializers import AnalyzeSerializer, AnalyzeResponseSerializer
 ANALYZE_RESPONSE_EXAMPLE = {
                         "package": "requests",
                         "version": "2.32.3",
@@ -28,6 +28,13 @@ ANALYZE_RESPONSE_EXAMPLE = {
                         },
 }
 
+ANALYZE_RESPONSE_EXAMPLE_PACKAGE_NOT_FOUND = {
+    "package": "Package does not exist."
+}
+
+ANALYZE_RESPONSE_EXAMPLE_VERSION_NOT_FOUND = {
+    "version": f"Version X does not exist."
+}
 
 ANALYZE_SCHEMA = extend_schema(
     summary="Analyze a Node.js package",
@@ -39,6 +46,7 @@ ANALYZE_SCHEMA = extend_schema(
     request=AnalyzeSerializer,
     responses={
         200: OpenApiResponse(
+            response=AnalyzeResponseSerializer,
             description="Analysis completed successfully.",
             examples=[
                 OpenApiExample(
@@ -48,7 +56,18 @@ ANALYZE_SCHEMA = extend_schema(
             ],
         ),
         400: OpenApiResponse(
+            response=AnalyzeResponseSerializer,
             description="Invalid package name or version.",
+            examples=[
+                OpenApiExample(
+                    "Invalid package",
+                    value=ANALYZE_RESPONSE_EXAMPLE_PACKAGE_NOT_FOUND,
+                ),
+                OpenApiExample(
+                    "Invalid version",
+                    value=ANALYZE_RESPONSE_EXAMPLE_VERSION_NOT_FOUND,
+                )
+            ]
         ),
     },
 )

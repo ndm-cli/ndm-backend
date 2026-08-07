@@ -7,6 +7,8 @@ from drf_spectacular.utils import (
     OpenApiExample,
 )
 
+from core.serializers import HealthCheckResponseSerializer
+
 # Create your views here.
 
 
@@ -15,6 +17,7 @@ from drf_spectacular.utils import (
     description="Returns the current backend status.",
     responses={
         200: OpenApiResponse(
+            response=HealthCheckResponseSerializer,
             description="Backend is healthy.",
             examples=[
                 OpenApiExample(

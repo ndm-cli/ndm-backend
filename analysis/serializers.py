@@ -23,3 +23,12 @@ class AnalyzeSerializer(serializers.Serializer):
             raise serializers.ValidationError("Package name cannot be empty.")
 
         return value
+
+# This serializer is only used for drf-spectacular
+class AnalyzeResponseSerializer(serializers.Serializer):
+    package = serializers.CharField()
+    version = serializers.CharField()
+    cached = serializers.BooleanField()
+    created_at = serializers.DateTimeField()
+    duration_ms = serializers.IntegerField(allow_null=True)
+    analysis = serializers.JSONField()
