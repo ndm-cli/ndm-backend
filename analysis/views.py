@@ -5,10 +5,12 @@ from rest_framework.views import APIView
 
 from analysis.serializers import AnalyzeSerializer
 from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response
+from analysis.openapi import ANALYZE_SCHEMA
 
 # Create your views here.
 
 
+@ANALYZE_SCHEMA
 class AnalyzeAPIView(APIView):
     """
     The main View of the backend.

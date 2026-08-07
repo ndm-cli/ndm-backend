@@ -16,8 +16,17 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.shortcuts import redirect, render
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
 urlpatterns = [
+    path("", lambda request: redirect("/api/")),
+    path("api/", lambda request: render(request, "api_index.html"), name="api-index"),
+
     path('admin/', admin.site.urls),
     path('api/v1/', include('core.urls')),
+
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"), # OpenAPI schema
+    path("api/docs/swagger/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"), # Swagger UI
+    path("api/docs/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"), # Redoc UI
 ]

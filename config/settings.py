@@ -85,6 +85,7 @@ INSTALLED_APPS = [
     # Third party
     'rest_framework',
     'corsheaders',
+    'drf_spectacular',
 
     # Local
     'core.apps.CoreConfig',
@@ -107,13 +108,14 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'config.context_processors.site_links',
             ],
         },
     },
@@ -182,7 +184,13 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
+    BASE_DIR / "assets",
 ]
+
+# Footer / site links (can be customized per-deployment)
+SITE_LICENSE_URL = os.getenv('SITE_LICENSE_URL', '#')
+SITE_GITHUB_URL = os.getenv('SITE_GITHUB_URL', '#')
+SITE_IMPRESSUM_URL = os.getenv('SITE_IMPRESSUM_URL', '#')
 
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
@@ -229,6 +237,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
     ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
 UNFOLD = {
@@ -236,6 +245,16 @@ UNFOLD = {
     "SITE_HEADER": "NDM Backend",
     "SHOW_BACK_BUTTON": True,
     "SHOW_UI_WARNINGS": True,
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'NDM Backend',
+    'DESCRIPTION': 'API documentation for the NDM Backend',
+    'VERSION': '0.0.0',
+    'SERVE_PUBLIC': True,
+    'SERVE_INCLUDE_SCHEMA': False,
+    # OTHER SETTINGS
+    "DISABLE_ERRORS_AND_WARNINGS": True,
 }
 
 ANALYSIS_CACHE_RETENTION_DAYS = 90

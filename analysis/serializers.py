@@ -5,6 +5,7 @@ class AnalyzeSerializer(serializers.Serializer):
     package = serializers.CharField(
         max_length=255,
         required=True,
+        help_text="Name of the npm package.",
     )
 
     version = serializers.CharField(
@@ -12,6 +13,7 @@ class AnalyzeSerializer(serializers.Serializer):
         required=False,
         allow_blank=True,
         allow_null=True,
+        help_text="Version of the npm package. If not provided, the latest version will be used.",
     )
 
     def validate_package(self, value):
@@ -21,3 +23,12 @@ class AnalyzeSerializer(serializers.Serializer):
             raise serializers.ValidationError("Package name cannot be empty.")
 
         return value
+
+# This serializer is only used for drf-spectacular
+class AnalyzeResponseSerializer(serializers.Serializer):
+    package = serializers.CharField()
+    version = serializers.CharField()
+    cached = serializers.BooleanField()
+    created_at = serializers.DateTimeField()
+    duration_ms = serializers.IntegerField(allow_null=True)
+    analysis = serializers.JSONField()
