@@ -1,5 +1,5 @@
 import time
-from .events import EventGenerator, EventCollector
+from .events import EventGenerator, EventCollector, EventScorer
 
 def analyze_package(package: str, version: str) -> dict:
     """
@@ -11,6 +11,7 @@ def analyze_package(package: str, version: str) -> dict:
 
     generator = EventGenerator()
     collector = EventCollector()
+    scorer = EventScorer()
 
     collector.add(
         generator.generate(
@@ -65,10 +66,13 @@ def analyze_package(package: str, version: str) -> dict:
         )
     )
 
+    scores = scorer.analyze(collector)
+
     time.sleep(1)  # Simulate some processing time
 
     return {
         "status": "success",
         "message": "Sandbox not implemented yet.",
         "events": collector.get_events(),
+        "scores": scores,
     }

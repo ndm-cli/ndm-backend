@@ -1,0 +1,30 @@
+{
+    "categories": {
+        "filesystem": {
+            "weights": {
+                "read": 1,
+                "write": 3,
+                "delete": 5
+            }
+        },
+        "network": {
+            "weights": {
+                "dns": 2,
+                "connect": 4,
+                "download": 3,
+                "listen": 8
+            }
+        },
+        "process": {
+            "weights": {
+                "start": 2,
+                "exit": 0
+            }
+        },
+        "secret": {
+            "weights": {
+                "access": 10
+            }
+        }
+    }
+}
