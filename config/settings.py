@@ -13,7 +13,6 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 import os
 from dotenv import load_dotenv
-from corsheaders.defaults import default_headers
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -48,7 +47,6 @@ required_envs = [
     "SECRET_KEY",
     "DEBUG",
     "ALLOWED_HOSTS",
-    "CORS_ALLOWED_ORIGINS",
     "CSRF_TRUSTED_ORIGINS",
 ]
 
@@ -84,7 +82,6 @@ INSTALLED_APPS = [
 
     # Third party
     'rest_framework',
-    'corsheaders',
     'drf_spectacular',
 
     # Local
@@ -94,7 +91,6 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -191,19 +187,6 @@ STATICFILES_DIRS = [
 SITE_LICENSE_URL = os.getenv('SITE_LICENSE_URL', '#')
 SITE_GITHUB_URL = os.getenv('SITE_GITHUB_URL', '#')
 SITE_IMPRESSUM_URL = os.getenv('SITE_IMPRESSUM_URL', '#')
-
-CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
-CORS_ALLOW_HEADERS = list(default_headers)
-CORS_ALLOW_METHODS = [
-    "GET",
-    "POST",
-    "PUT",
-    "PATCH",
-    "DELETE",
-    "HEAD",
-    "OPTIONS",
-]
 
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
