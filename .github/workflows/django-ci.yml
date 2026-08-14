@@ -55,8 +55,11 @@ jobs:
           DEBUG: "False"
           ALLOWED_HOSTS: "testserver"
           CSRF_TRUSTED_ORIGINS: "http://testserver"
+          CI_ENV: "True"
         run: |
           python manage.py test 2>&1 | tee ci-error-log.txt
+          TEST_EXIT_CODE=${PIPESTATUS[0]}
+          exit $TEST_EXIT_CODE
 
       - name: Create Issue on Failure
         if: failure()
