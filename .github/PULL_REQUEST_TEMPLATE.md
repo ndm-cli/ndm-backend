@@ -1,59 +1,35 @@
-# Pull Request
+# Titel
 
 ## Description
+<!-- Please include a summary of the change and which issue is fixed.  
+Please also include relevant motivation and context. List any dependencies that are required for this change. -->
 
-Please describe your changes.
 
----
-
-## Type of Change
-
+## Type of change
+<!-- Please delete options that are not relevant. -->
 - [ ] Bug fix
 - [ ] New feature
-- [ ] Documentation
-- [ ] Performance improvement
-- [ ] Refactoring
-- [ ] Tests
-- [ ] Other
+- [ ] Documentation update
+- [ ] Code refactoring
+- [ ] Other (please describe):
 
----
-
-## Related Issue
-
-Fixes #
-
----
-
-## Changes Made
-
--
-
--
-
--
-
----
 
 ## Testing
+<!-- Please describe the tests that you ran to verify your changes.  
+Provide instructions so we can reproduce and delete not fitting options. -->
 
-Describe how you tested your changes.
+- [ ] My code passes existing tests
+- [ ] I added new tests to cover my changes
+- [ ] I tested my changes in another way (please describe):
 
-- [ ] Local testing
-- [ ] Existing tests pass
-- [ ] New tests added
-
----
 
 ## Checklist
+<!-- Make sure to mark the items that apply. -->
 
-- [ ] My code follows the project style.
-- [ ] I updated documentation if necessary.
-- [ ] I tested my changes.
-- [ ] I have checked for existing Pull Requests.
-- [ ] My commits are meaningful.
-
----
-
-## Additional Notes
-
-Anything else reviewers should know?
+- [ ] My code follows the style guidelines of this project
+- [ ] I have performed a self-review of my code
+- [ ] I have commented my code, particularly in hard-to-understand areas
+- [ ] I have made corresponding changes to the documentation
+- [ ] My changes generate no new warnings
+- [ ] I have added tests that prove my fix is effective or that my feature works
+- [ ] New and existing unit tests pass locally with my changes
