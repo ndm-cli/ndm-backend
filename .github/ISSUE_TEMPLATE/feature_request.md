@@ -7,23 +7,13 @@ assignees: ""
 ---
 
 ## Problem
+<!-- Describe the problem you're trying to solve. What is your motivation? -->
 
-Describe the problem you're trying to solve.
-
----
 
 ## Proposed Solution
+<!-- Describe your idea. -->
 
-Describe your idea.
-
----
-
-## Alternatives
-
-Have you considered other approaches?
-
----
 
 ## Additional Context
+<!-- Anything else? -->
 
-Anything else?
