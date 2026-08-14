@@ -84,7 +84,6 @@ POSTGRES_PORT=5432
 
 ALLOWED_HOSTS=localhost
 
-CORS_ALLOWED_ORIGINS=http://localhost:3000
 CSRF_TRUSTED_ORIGINS=http://localhost:3000
 ```
 Then run the following command to apply the migrations
