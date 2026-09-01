@@ -46,8 +46,8 @@ coming soon...
 ---
 
 # License
-This project will be released as open source.
-The license will be added before the first public release.
+This project is published under the Apache 2.0 License.  
+[More information](LICENSE)
 
 ---
 
