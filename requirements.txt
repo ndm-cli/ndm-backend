@@ -1,5 +1,5 @@
 django==6.0.7
-djangorestframework==3.17.1
+djangorestframework==3.17.2
 python-dotenv==1.2.2
 psycopg[binary]
 requests==2.34.2
