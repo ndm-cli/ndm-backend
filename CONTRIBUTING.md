@@ -41,49 +41,8 @@ Please explain:
 
 # Development Setup
 
-clone the repository
-```bash
-git clone git@github.com:ndm-cli/ndm-backend.git
-```
-Create a virtual environment and activate it (we recommend Python 3.13 or higher)
-(Linux and MacOS)
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-(Windows)
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-Install the dependencies
-```bash
-pip install -r requirements.txt
-```
-Create a .env file in the root directory and add the following variables
-```
-SECRET_KEY=your-secret-key
-DEBUG=True
-
-POSTGRES_DB=your-database-name
-POSTGRES_USER=your-username
-POSTGRES_PASSWORD=your-password
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-
-ALLOWED_HOSTS=localhost
-
-CORS_ALLOWED_ORIGINS=http://localhost:3000
-CSRF_TRUSTED_ORIGINS=http://localhost:3000
-```
-Then run the following command to apply the migrations
-```bash
-python manage.py migrate
-```
-Finally, run the server
-```bash
-python manage.py runserver
-```
+The development setup is straightforward.  
+Just follow the installation instructions in the [README](README.md#Installation).
 
 ---
 

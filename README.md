@@ -6,6 +6,7 @@
 ![Postgres](https://img.shields.io/badge/postgres-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white)
 ![PyPi](https://img.shields.io/badge/pypi-%23ececec.svg?style=for-the-badge&logo=pypi&logoColor=1f73b7)
 ![Gunicorn](https://img.shields.io/badge/gunicorn-%298729.svg?style=for-the-badge&logo=gunicorn&logoColor=white)
+![UV](https://img.shields.io/badge/-UV-%23000000?style=for-the-badge&logo=uv)
 
 ![NDM](https://custom-icon-badges.demolab.com/badge/Node_Dependency_Monitor-NDM?style=for-the-badge&logo=ndm&label=NDM&labelColor=white&color=gray)
 
@@ -56,21 +57,23 @@ clone the repository
 ```bash
 git clone git@github.com:ndm-cli/ndm-backend.git
 ```
-Create a virtual environment and activate it (we recommend Python 3.13 or higher)
-(Linux and MacOS)
+## Install UV
+Windows:
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
-(Windows)
+Linux and MacOS:
 ```bash
-python -m venv venv
-venv\Scripts\activate
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
-Install the dependencies
+
+## Install dependencies and create virtual environment
+
 ```bash
-pip install -r requirements.txt
+uv sync
 ```
+
+## Environment variables
 Create a .env file in the root directory and add the following variables
 ```
 SECRET_KEY=your-secret-key
@@ -86,13 +89,17 @@ ALLOWED_HOSTS=localhost
 
 CSRF_TRUSTED_ORIGINS=http://localhost:3000
 ```
-Then run the following command to apply the migrations
+
+## Migrations
+Run the following command to apply the migrations
 ```bash
-python manage.py migrate
+uv run manage.py migrate
 ```
+
+## Run the server
 Finally, run the server
 ```bash
-python manage.py runserver
+uv run manage.py runserver
 ```
 
 ---
