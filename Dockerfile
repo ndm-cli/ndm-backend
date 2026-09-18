@@ -21,12 +21,6 @@ COPY . .
 # ---- Install dependencies ----
 RUN uv sync --frozen
 
-# --- Set dummy environment variables for static files ----
-ENV SECRET_KEY="dummy"
-
-# ---- Collect static files ----
-RUN uv run python manage.py collectstatic --noinput
-
 # ---- Runtime Environment ----
 ENV DJANGO_ENV=production \
     PYTHONUNBUFFERED=1 \
