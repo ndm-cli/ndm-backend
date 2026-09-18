@@ -1,6 +1,7 @@
 name: Build and Push Backend Image
 
 on:
+  workflow_dispatch:
   release:
     types: [published]
 
