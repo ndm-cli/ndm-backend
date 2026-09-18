@@ -12,6 +12,7 @@ dependencies = [
     "django-unfold>=0.103.0",
     "djangorestframework>=3.17.2",
     "drf-spectacular>=0.30.0",
+    "gunicorn>=26.2.0",
     "psycopg[binary]>=3.3.5",
     "python-dotenv>=1.2.2",
     "requests>=2.34.2",
