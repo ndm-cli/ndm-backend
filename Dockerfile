@@ -1,36 +1,62 @@
-# ---- Base Image ----
-FROM python:3.13-slim AS base
+# syntax=docker/dockerfile:1
 
-# System deps
+# ============================================================
+# Builder
+# ============================================================
+FROM python:3.13-slim AS builder
+
+# Build dependencies
 RUN apt-get update && apt-get install -y \
-    curl build-essential libpq-dev \
+    curl \
+    build-essential \
+    libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# ---- Install uv ----
+# Install uv
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ENV PATH="/root/.local/bin:${PATH}"
 
-# ---- Workdir ----
 WORKDIR /app
 
-# ---- Copy project ----
+# Copy dependency metadata first
 COPY pyproject.toml uv.lock ./
+
+# Install production dependencies into /app/.venv
+RUN uv sync --frozen --no-dev --no-editable --no-install-project
+
+# Copy application source
 COPY . .
 
-# ---- Install dependencies ----
-RUN uv sync --frozen
+# Install the project itself
+RUN uv sync --frozen --no-dev --no-editable
 
-# ---- Runtime Environment ----
-ENV DJANGO_ENV=production \
+
+# ============================================================
+# Runtime
+# ============================================================
+FROM python:3.13-slim AS runtime
+
+WORKDIR /app
+
+# Runtime libraries only
+RUN apt-get update && apt-get install -y \
+    libpq5 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy application source
+COPY --from=builder /app /app
+
+# Runtime environment
+ENV PATH="/app/.venv/bin:${PATH}" \
+    DJANGO_ENV=production \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-# ---- Expose port ----
-EXPOSE 8000
-
-# ---- Entrypoint ----
+# Entrypoint
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
+
+EXPOSE 8000
 
 CMD ["/entrypoint.sh"]

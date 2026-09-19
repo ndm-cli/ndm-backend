@@ -19,3 +19,6 @@ media/
 
 docs/
 tests/
+
+.env
+.env.*
