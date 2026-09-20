@@ -10,9 +10,9 @@
 
 ![NDM](https://custom-icon-badges.demolab.com/badge/Node_Dependency_Monitor-NDM?style=for-the-badge&logo=ndm&label=NDM&labelColor=white&color=gray)
 
-Status:  
-Early development
-The API is not stable yet.
+**Status**:  
+Early development  
+The API is not stable yet.  
 Breaking changes may occur.
 
 The CLI communicates with this backend via a REST API to analyze packages in isolated sandboxes.
@@ -21,18 +21,19 @@ The CLI communicates with this backend via a REST API to analyze packages in iso
 
 # About
 
-ndm-backend is the server component of ndm.
+ndm-backend is the server component of [ndm](https://github.com/ndm-cli/ndm).
 
 It provides:
 - package analysis
 - sandbox execution
 - analysis caching
-- REST API for the CLI
+- a REST API for the CLI
 
 ---
 
 # Contents
 - [Installation](#installation)
+- [Docker Setup](#docker-setup)
 - [Documentation](docs/README.md)
 - [Contribution](CONTRIBUTING.md)
 - [Website](#website)
@@ -42,12 +43,13 @@ It provides:
 ---
 
 # Website
-coming soon...
+[api.ndm-cli.dev](https://api.ndm-cli.dev) here you can find the start of the backend.  
+[ndm-cli.dev](https://ndm-cli.dev) is the official website of the NDM project.
 
 ---
 
 # License
-This project is published under the Apache 2.0 License.  
+This project is published under the **Apache 2.0 License**.  
 [More information](LICENSE)
 
 ---
@@ -57,38 +59,17 @@ clone the repository
 ```bash
 git clone git@github.com:ndm-cli/ndm-backend.git
 ```
-## Install UV
-Windows:
-```bash
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-Linux and MacOS:
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
 
-## Install dependencies and create virtual environment
-
+## Dependencies
+Install dependencies and create virtual environment
 ```bash
 uv sync
 ```
 
 ## Environment variables
-Create a .env file in the root directory and add the following variables
-```
-SECRET_KEY=your-secret-key
-DEBUG=True
+Create a .env file in the root directory.
 
-POSTGRES_DB=your-database-name
-POSTGRES_USER=your-username
-POSTGRES_PASSWORD=your-password
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-
-ALLOWED_HOSTS=localhost
-
-CSRF_TRUSTED_ORIGINS=http://localhost:3000
-```
+Copy the content of .env.example to .env and change the values as needed.
 
 ## Migrations
 Run the following command to apply the migrations
@@ -101,6 +82,9 @@ Finally, run the server
 ```bash
 uv run manage.py runserver
 ```
+
+# Docker Setup
+You can find all the information about a Docker setup in the [docker folder](docker/README.md).
 
 ---
 
