@@ -17,6 +17,8 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ENV PATH="/root/.local/bin:${PATH}"
 
+ENV UV_LINK_MODE=copy
+
 WORKDIR /app
 
 # Copy dependency metadata first
