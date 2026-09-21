@@ -303,7 +303,6 @@ dependencies = [
     { name = "django" },
     { name = "django-unfold" },
     { name = "djangorestframework" },
-    { name = "djangorestframework-stubs" },
     { name = "drf-spectacular" },
     { name = "gunicorn" },
     { name = "psycopg", extra = ["binary"] },
@@ -311,18 +310,25 @@ dependencies = [
     { name = "requests" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "djangorestframework-stubs" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=6.0.7" },
     { name = "django-unfold", specifier = ">=0.103.0" },
     { name = "djangorestframework", specifier = ">=3.17.2" },
-    { name = "djangorestframework-stubs", specifier = ">=3.18.1" },
     { name = "drf-spectacular", specifier = ">=0.30.0" },
     { name = "gunicorn", specifier = ">=26.2.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.5" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
     { name = "requests", specifier = ">=2.34.2" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "djangorestframework-stubs", specifier = ">=3.18.1" }]
 
 [[package]]
 name = "psycopg"
