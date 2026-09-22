@@ -259,14 +259,15 @@ LOGGING = {
     },
     "handlers": {
         "console": {
-            "level": "INFO",
             "class": "logging.StreamHandler",
+            "stream": "ext://sys.stderr",
             "formatter": "simple",
         },
     },
     "loggers": {
         "django": {
             "handlers": ["console"],
+            "level": "WARNING",
             "propagate": True,
         },
         "django.request": {
