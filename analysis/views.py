@@ -1,4 +1,5 @@
 import time
+import asyncio
 from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -33,10 +34,10 @@ class AnalyzeAPIView(APIView):
 
         start = time.perf_counter()
 
-        analysis_result = analyze_package( # run analysis
+        analysis_result = asyncio.run(analyze_package( # run analysis
             package=package,
             version=version,
-        )
+        ))
 
         duration_ms = round((time.perf_counter() - start) * 1000)
 

@@ -1,74 +1,45 @@
-import time
-from .events import EventGenerator, EventCollector
+import os
 
-def analyze_package(package: str, version: str) -> dict:
+from opensandbox.sandbox import Sandbox
+from opensandbox.config import ConnectionConfig
+
+
+async def analyze_package(package: str, version: str) -> dict:
     """
-    Placeholder implementation.
-
-    This function will later start a CubeSandbox instance,
-    execute the analysis and return its result.
+    Analyzes a package in a sandbox environment.
+    :param package: The name of the package to analyze.
+    :param version: The version of the package to analyze.
+    :return: A dictionary containing the analysis results.
     """
 
-    generator = EventGenerator()
-    collector = EventCollector()
-
-    collector.add(
-        generator.generate(
-        phase="installation",
-        category="network",
-        action="download",
-        target=f"{package}-{version}.tar.gz",
-        metadata={"url": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"},
-        )
+    config = ConnectionConfig(
+        domain="opensandbox:8090",
+        api_key=os.environ["OPENSANDBOX_SERVER_API_KEY"],
     )
 
-    collector.add(
-        generator.generate(
-            phase="installation",
-            category="filesystem",
-            action="write",
-            target=f"/app/node_modules/{package}/package.json",
-        )
+    sandbox = await Sandbox.create(
+        "alpine",
+        connection_config=config,
     )
 
-    collector.add(
-        generator.generate(
-            phase="installation",
-            category="process",
-            action="start",
-            target="npm",
-            metadata={
-                "command": f"npm install {package}@{version}",
-            },
+    try:
+        execution = await sandbox.commands.run('echo "HI"')
+
+        output = "".join(
+            log.text
+            for log in execution.logs.stdout
         )
-    )
 
-    collector.add(
-        generator.generate(
-            phase="execution",
-            category="network",
-            action="connect",
-            target="example.com:443",
-            metadata={
-                "protocol": "https",
-            },
-        )
-    )
+        return {
+            "status": "success",
+            "output": output,
+        }
 
-    collector.add(
-        generator.generate(
-            phase="execution",
-            category="secret",
-            action="access",
-            target=".env",
-            metadata={},
-        )
-    )
+    except Exception as e:
+        return {
+            "status": "error",
+            "message": str(e),
+        }
 
-    time.sleep(1)  # Simulate some processing time
-
-    return {
-        "status": "success",
-        "message": "Sandbox not implemented yet.",
-        "events": collector.get_events(),
-    }
+    finally:
+        await sandbox.destroy()
