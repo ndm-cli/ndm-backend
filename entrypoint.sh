@@ -8,4 +8,4 @@ echo "Collecting static files..."
 python manage.py collectstatic --noinput
 
 echo "Starting Gunicorn..."
-gunicorn config.wsgi:application --bind 0.0.0.0:8000 --access-logfile - --error-logfile -
+gunicorn config.wsgi:application --bind 0.0.0.0:8000 --error-logfile -
