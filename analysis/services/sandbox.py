@@ -2,13 +2,14 @@ import os
 
 from opensandbox.sandbox import Sandbox
 from opensandbox.config import ConnectionConfig
+from opensandbox.models.filesystem import WriteEntry
 
-
-async def analyze_package(package: str, version: str) -> dict:
+async def analyze_package(package: str, version: str, code: str) -> dict:
     """
     Analyzes a package in a sandbox environment.
     :param package: The name of the package to analyze.
     :param version: The version of the package to analyze.
+    :param code: The code to analyze in the sandbox.
     :return: A dictionary containing the analysis results.
     """
 
@@ -18,21 +19,39 @@ async def analyze_package(package: str, version: str) -> dict:
     )
 
     sandbox = await Sandbox.create(
-        "alpine",
+        "node:24-alpine",
         connection_config=config,
     )
 
     try:
-        execution = await sandbox.commands.run('echo "HI"')
+
+        await sandbox.files.write_files([
+            WriteEntry(
+                path="/tmp/main.js",
+                data=code,
+                mode=644,
+            )
+        ])
+
+        execution = await sandbox.commands.run(
+            "node /tmp/main.js"
+        )
 
         output = "".join(
             log.text
             for log in execution.logs.stdout
         )
 
+        errors = "".join(
+            log.text
+            for log in execution.logs.stderr
+        )
+
         return {
             "status": "success",
+            "implementation": "still in development",
             "output": output,
+            "errors": errors,
         }
 
     except Exception as e:
