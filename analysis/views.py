@@ -27,7 +27,6 @@ class AnalyzeAPIView(APIView):
         )
         package = resolved["package"]
         version = resolved["version"]
-        code = 'console.log("Hello from JavaScript!");'
 
         cached = get_cached_analysis(package=package, version=version) # Check if the package is cached
         if cached:
@@ -37,8 +36,7 @@ class AnalyzeAPIView(APIView):
 
         analysis_result = asyncio.run(analyze_package( # run analysis
             package=package,
-            version=version,
-            code=code
+            version=version
         ))
 
         duration_ms = round((time.perf_counter() - start) * 1000)

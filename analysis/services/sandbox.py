@@ -1,17 +1,23 @@
 import os
+from pathlib import Path
 
 from opensandbox.sandbox import Sandbox
 from opensandbox.config import ConnectionConfig
 from opensandbox.models.filesystem import WriteEntry
 
-async def analyze_package(package: str, version: str, code: str) -> dict:
+JSCODE_DIR = Path(__file__).resolve().parent.parent / "JSCode"
+
+async def analyze_package(package: str, version: str) -> dict:
     """
     Analyzes a package in a sandbox environment.
     :param package: The name of the package to analyze.
     :param version: The version of the package to analyze.
-    :param code: The code to analyze in the sandbox.
     :return: A dictionary containing the analysis results.
     """
+
+    # Get the JS Code
+    code_file = JSCODE_DIR / "HelloWorld.js"
+    code = code_file.read_text(encoding="utf-8")
 
     config = ConnectionConfig(
         domain="opensandbox:8090",
@@ -24,7 +30,6 @@ async def analyze_package(package: str, version: str, code: str) -> dict:
     )
 
     try:
-
         await sandbox.files.write_files([
             WriteEntry(
                 path="/tmp/main.js",
