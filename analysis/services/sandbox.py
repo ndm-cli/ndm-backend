@@ -5,7 +5,7 @@ from opensandbox.sandbox import Sandbox
 from opensandbox.config import ConnectionConfig
 from opensandbox.models.filesystem import WriteEntry
 
-JSCODE_DIR = Path(__file__).resolve().parent.parent / "JSCode"
+JSCODE_DIR = Path(__file__).resolve().parent.parent.parent / "JSCode"
 
 async def analyze_package(package: str, version: str) -> dict:
     """
