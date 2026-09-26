@@ -13,7 +13,15 @@ class Command(BaseCommand):
         self.stdout.write(f"Checking {monitors.count()} monitor(s)...")
 
         for monitor in monitors:
-            check = check_monitor(monitor)
+            try:
+                check = check_monitor(monitor)
+            except Exception as exc:
+                self.stdout.write(
+                    self.style.ERROR(
+                        f"✗ {monitor.name}: {exc}"
+                    )
+                )
+                continue
 
             if check.is_up:
                 self.stdout.write(
