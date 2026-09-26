@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>NDM – Uptime</title>
+    <style>
+        :root {
+            --bg: #eef3fb;
+            --bg-accent: rgba(74, 144, 226, 0.15);
+            --surface: rgba(255, 255, 255, 0.82);
+            --surface-strong: rgba(255, 255, 255, 0.96);
+            --text: #16202f;
+            --muted: #5f6b7a;
+            --border: rgba(22, 32, 47, 0.08);
+            --shadow: 0 18px 50px rgba(16, 24, 40, 0.12);
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: rgba(37, 99, 235, 0.12);
+            --ring: rgba(37, 99, 235, 0.28);
+            --badge-bg: rgba(37, 99, 235, 0.08);
+            --badge-text: #1d4ed8;
+        }
+
+        html[data-theme="dark"] {
+            --bg: #0b1220;
+            --bg-accent: rgba(59, 130, 246, 0.18);
+            --surface: rgba(15, 23, 42, 0.78);
+            --surface-strong: rgba(15, 23, 42, 0.92);
+            --text: #e5edf8;
+            --muted: #9ca9bc;
+            --border: rgba(148, 163, 184, 0.14);
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+            --primary: #60a5fa;
+            --primary-hover: #3b82f6;
+            --primary-soft: rgba(96, 165, 250, 0.14);
+            --ring: rgba(96, 165, 250, 0.32);
+            --badge-bg: rgba(96, 165, 250, 0.12);
+            --badge-text: #93c5fd;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, var(--bg-accent), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(99, 102, 241, 0.10), transparent 34%),
+                var(--bg);
+        }
+
+        .page-shell {
+            position: relative;
+            min-height: 100vh;
+            padding: 32px;
+            overflow: hidden;
+        }
+
+        .theme-toggle {
+            position: relative;
+            z-index: 20;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-strong);
+            color: var(--text);
+            border-radius: 999px;
+            padding: 11px 16px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-1px);
+            border-color: var(--ring);
+        }
+
+        .theme-toggle:focus-visible,
+        .card-link:focus-visible,
+        .primary-link:focus-visible {
+            outline: 3px solid var(--ring);
+            outline-offset: 3px;
+        }
+
+        .theme-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+        }
+
+        .lang-toggle {
+            border: 1px solid var(--border);
+            background: var(--surface-strong);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .lang-toggle:hover {
+            transform: translateY(-1px);
+            border-color: var(--ring);
+        }
+
+        .hero {
+            max-width: 1120px;
+            margin: 52px auto 0;
+            padding: 34px;
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+            gap: 28px;
+            align-items: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(2.2rem, 5vw, 4.25rem);
+            line-height: 1.02;
+            letter-spacing: -0.05em;
+        }
+
+        .hero p {
+            margin: 18px 0 0;
+            max-width: 64ch;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 26px;
+        }
+
+        .primary-link,
+        .secondary-link,
+        .card-link {
+            text-decoration: none;
+            border-radius: 16px;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .primary-link,
+        .secondary-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 18px;
+            font-weight: 700;
+        }
+
+        .primary-link {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: #fff;
+            box-shadow: 0 12px 28px var(--primary-soft);
+        }
+
+        .primary-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .secondary-link {
+            border: 1px solid var(--border);
+            color: var(--text);
+            background: var(--surface-strong);
+        }
+
+        .secondary-link:hover,
+        .card-link:hover {
+            transform: translateY(-1px);
+            border-color: var(--ring);
+        }
+
+        .hero-panel {
+            display: grid;
+            gap: 18px;
+            justify-items: center;
+            text-align: center;
+            padding: 24px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05));
+            border: 1px solid var(--border);
+        }
+
+        .logo-frame {
+            width: min(100%, 360px);
+            padding: 18px;
+            border-radius: 26px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid var(--border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        html[data-theme="dark"] .logo-frame {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .logo-frame img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            font-size: 0.94rem;
+            font-weight: 600;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 0 6px var(--primary-soft);
+        }
+
+        .cards {
+            max-width: 1120px;
+            margin: 22px auto 0;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-height: 100%;
+            padding: 24px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(14px);
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            letter-spacing: -0.02em;
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .card-link {
+            margin-top: auto;
+            padding: 12px 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-strong);
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .card-link::after {
+            content: "→";
+            font-size: 1.05em;
+        }
+
+        .card-link.primary {
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: #fff;
+        }
+
+        .footer-note {
+            max-width: 1120px;
+            margin: 18px auto 0;
+            padding: 0 4px 18px;
+            color: var(--muted);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        @media (max-width: 860px) {
+            .page-shell {
+                padding: 18px;
+            }
+
+            .hero {
+                margin-top: 70px;
+                padding: 24px;
+                border-radius: 26px;
+            }
+
+            .hero-grid,
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-panel {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .theme-toggle {
+                padding: 10px 14px;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+            }
+
+            .primary-link,
+            .secondary-link {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div style="position: fixed; top: 16px; right: 16px; z-index: 40; display: flex; gap: 10px;">
+        <button class="lang-toggle" id="langToggle" type="button" aria-label="Sprache wechseln">DE</button>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Theme wechseln">
+            <svg class="theme-icon" id="themeIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M21 12.5A8.5 8.5 0 1 1 11.5 3a7 7 0 1 0 9.5 9.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span id="themeLabel">Dark mode</span>
+        </button>
+    </div>
+
+
+
+    <footer style="margin-top:30px; padding:26px 18px; border-top:1px solid var(--border); background:transparent;">
+        <div style="max-width:1120px; margin:0 auto; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+            <div style="color:var(--muted);">&copy; NDM</div>
+            <div style="display:flex; gap:12px; align-items:center;">
+                <a href="{{ SITE_LICENSE_URL|default:'#' }}" id="licenseLink" style="color:var(--muted); text-decoration:none;" data-i18n="license">License</a>
+                <a href="{{ SITE_GITHUB_URL|default:'#' }}" id="githubLink" style="color:var(--muted); text-decoration:none;" data-i18n="github">GitHub</a>
+                <a href="{{ SITE_IMPRESSUM_URL|default:'#' }}" id="impressumLink" style="color:var(--muted); text-decoration:none;" data-i18n="impressum">Impressum</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const langToggle = document.getElementById('langToggle');
+            const toggle = document.getElementById('themeToggle');
+            const label = document.getElementById('themeLabel');
+            const STORAGE_KEY = 'ndm-theme';
+            const LANG_KEY = 'ndm-lang';
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+            const i18nNodes = document.querySelectorAll('[data-i18n]');
+
+            const translations = {
+                de: {
+                    eyebrow: 'NDM Backend · API Hub',
+                    title: 'Saubere API-Doku für Entwickler, Admins und Integrationen.',
+                    lead: 'Der Einstiegspunkt für Swagger UI, Redoc, das OpenAPI-Schema und den Admin-Bereich – jetzt mit modernem Look, klarer Struktur und einem Theme, das sich automatisch an Light und Dark Mode anpasst.',
+                    cta_swagger: 'Swagger öffnen',
+                    cta_schema: 'Schema ansehen',
+                    status: 'Optimiert für Light & Dark Mode',
+                    swagger_h2: 'Swagger UI',
+                    swagger_p: 'Interaktive API-Dokumentation mit Live-Requests, ideal zum Testen einzelner Endpunkte.',
+                    redoc_h2: 'Redoc',
+                    redoc_p: 'Eine ruhige, strukturierte Ansicht für die schnelle Orientierung in den Routen und Modellen.',
+                    schema_h2: 'OpenAPI Schema',
+                    schema_p: 'Das rohe JSON-Schema für Postman, Insomnia oder SDK-Generatoren.',
+                    admin_h2: 'Admin',
+                    admin_p: 'Direkter Zugang zum administrativen Bereich für Inhalte, Nutzer und interne Abläufe.',
+                    open: 'Open',
+                    tip: 'Tipp: Das Theme kann gespeichert werden – dein Systemmodus bleibt trotzdem der Standard.',
+                    theme_dark: 'Dark mode',
+                    theme_light: 'Light mode'
+                },
+                en: {
+                    eyebrow: 'NDM Backend · API Hub',
+                    title: 'Clean API docs for developers, admins and integrations.',
+                    lead: 'The entry point for Swagger UI, Redoc, the OpenAPI schema and the admin area — now with a modern look, clear structure and a theme that adapts to light and dark modes.',
+                    cta_swagger: 'Open Swagger',
+                    cta_schema: 'View Schema',
+                    status: 'Optimized for Light & Dark Mode',
+                    swagger_h2: 'Swagger UI',
+                    swagger_p: 'Interactive API documentation with live requests — perfect for testing endpoints.',
+                    redoc_h2: 'Redoc',
+                    redoc_p: 'A calm, structured view for quick orientation through routes and models.',
+                    schema_h2: 'OpenAPI Schema',
+                    schema_p: 'The raw JSON schema for Postman, Insomnia or SDK generators.',
+                    admin_h2: 'Admin',
+                    admin_p: 'Direct access to the administrative area for content, users and internal processes.',
+                    open: 'Open',
+                    tip: 'Tip: Theme preference is saved — your system mode remains the default.',
+                    theme_dark: 'Dark mode',
+                    theme_light: 'Light mode'
+                }
+            };
+
+            // add footer translations
+            translations.de.license = 'License';
+            translations.de.github = 'GitHub';
+            translations.de.impressum = 'Impressum';
+            translations.en.license = 'License';
+            translations.en.github = 'GitHub';
+            translations.en.impressum = 'Impressum';
+
+            function applyLanguage(lang) {
+                if (!translations[lang]) lang = 'en';
+                document.documentElement.setAttribute('lang', lang === 'de' ? 'de' : 'en');
+                langToggle.textContent = lang === 'de' ? 'DE' : 'EN';
+                i18nNodes.forEach(n => {
+                    const key = n.getAttribute('data-i18n');
+                    if (key && translations[lang][key]) {
+                        if (n.tagName.toLowerCase() === 'input' || n.tagName.toLowerCase() === 'textarea') {
+                            n.value = translations[lang][key];
+                        } else {
+                            n.textContent = translations[lang][key];
+                        }
+                    }
+                });
+                const currentTheme = root.getAttribute('data-theme') || (prefersDark.matches ? 'dark' : 'light');
+                label.textContent = currentTheme === 'dark' ? translations[lang].theme_light : translations[lang].theme_dark;
+            }
+
+            // initialize language
+            const savedLang = localStorage.getItem(LANG_KEY);
+            const browserPref = navigator.language && navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en';
+            applyLanguage(savedLang || browserPref);
+
+            langToggle.addEventListener('click', function () {
+                const next = document.documentElement.getAttribute('lang') === 'de' ? 'en' : 'de';
+                localStorage.setItem(LANG_KEY, next);
+                applyLanguage(next);
+            });
+
+            function applyTheme(theme) {
+                root.setAttribute('data-theme', theme);
+                const lang = document.documentElement.getAttribute('lang') || 'en';
+                label.textContent = theme === 'dark' ? translations[lang].theme_light : translations[lang].theme_dark;
+                toggle.setAttribute('aria-label', theme === 'dark' ? (lang === 'de' ? 'Wechsle zu Light Mode' : 'Switch to Light Mode') : (lang === 'de' ? 'Wechsle zu Dark Mode' : 'Switch to Dark Mode'));
+            }
+
+            const savedTheme = localStorage.getItem(STORAGE_KEY);
+            applyTheme(savedTheme || (prefersDark.matches ? 'dark' : 'light'));
+
+            toggle.addEventListener('click', function () {
+                const nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                localStorage.setItem(STORAGE_KEY, nextTheme);
+                applyTheme(nextTheme);
+            });
+
+            prefersDark.addEventListener('change', function (event) {
+                if (!localStorage.getItem(STORAGE_KEY)) {
+                    applyTheme(event.matches ? 'dark' : 'light');
+                }
+            });
+        }());
+    </script>
+
+</body>
+</html>

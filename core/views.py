@@ -103,3 +103,11 @@ class HealthCheckView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+class UptimeView(APIView):
+    """
+    Returns the uptime of the backend.
+    """
+
+    def get(self, request):
+        return render(request, "uptime.html")
