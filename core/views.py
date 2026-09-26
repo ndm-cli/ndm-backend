@@ -1,5 +1,6 @@
 import os
 import requests
+from django.shortcuts import render
 from django.db import connections
 from django.db.utils import OperationalError
 from rest_framework.views import APIView
