@@ -40,7 +40,7 @@ def check_opensandbox():
 
 @extend_schema(
     summary="Health check",
-    description="Returns the current backend status.",
+    description="Returns the current backend, postgres and opensandbox status.",
     responses={
         200: OpenApiResponse(
             response=HealthCheckResponseSerializer,
@@ -49,12 +49,44 @@ def check_opensandbox():
                 OpenApiExample(
                     "Healthy",
                     value={
-                        "status": "ok",
                         "service": "ndm-backend",
+                        "backend": "ok",
+                        "postgres": "healthy",
+                        "opendsandbox": "healthy",
+                    },
+                ),
+                OpenApiExample(
+                    "Opensandbox Unhealthy",
+                    value={
+                        "service": "ndm-backend",
+                        "backend": "ok",
+                        "postgres": "healthy",
+                        "opendsandbox": "unhealthy",
+                    },
+                ),
+                OpenApiExample(
+                    "Postgres Unhealthy",
+                    value={
+                        "service": "ndm-backend",
+                        "backend": "ok",
+                        "postgres": "unhealthy",
+                        "opendsandbox": "healthy",
                     },
                 )
             ],
-        )
+        ),
+        404: OpenApiResponse(
+            response=HealthCheckResponseSerializer,
+            description="Backend is unhealthy. (offline or misconfigured)",
+            examples=[
+                OpenApiExample(
+                    "Unhealthy",
+                    value={
+                        "status": "404 Not Found",
+                    },
+                )
+            ],
+        ),
     },
 )
 class HealthCheckView(APIView):
