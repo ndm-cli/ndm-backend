@@ -15,3 +15,4 @@ class MonitorCheckAdmin(ModelAdmin):
     list_display = ["monitor", "is_up", "response_time_ms", "status_code", "checked_at"]
     list_filter = ["is_up", "checked_at"]
     search_fields = ["monitor__name"]
+    autocomplete_fields = ["monitor"]
