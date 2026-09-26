@@ -1,6 +1,8 @@
 name: Django CI
 
 on:
+  push:
+    branches: ["main"]
   pull_request:
     branches: ["main"]
 
@@ -30,14 +32,14 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.13.11"
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v4
 
       - name: Install dependencies
-        env:
-          PATH: "/root/.local/bin:${PATH}"
         run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          uv sync --frozen --no-dev --no-editable
+          uv sync --frozen
 
       - name: Wait for PostgreSQL
         run: |
@@ -59,7 +61,8 @@ jobs:
           CSRF_TRUSTED_ORIGINS: "http://testserver"
           CI_ENV: "True"
         run: |
-          python manage.py test 2>&1 | tee ci-error-log.txt
+          set -o pipefail
+          uv run python manage.py test 2>&1 | tee ci-error-log.txt
           TEST_EXIT_CODE=${PIPESTATUS[0]}
           exit $TEST_EXIT_CODE
 
