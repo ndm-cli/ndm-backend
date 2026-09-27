@@ -51,7 +51,7 @@ def check_opensandbox():
                     "Healthy",
                     value={
                         "service": "ndm-backend",
-                        "backend": "ok",
+                        "backend": "healthy",
                         "postgres": "healthy",
                         "opensandbox": "healthy",
                     },
@@ -60,7 +60,7 @@ def check_opensandbox():
                     "Opensandbox Unhealthy",
                     value={
                         "service": "ndm-backend",
-                        "backend": "ok",
+                        "backend": "healthy",
                         "postgres": "healthy",
                         "opensandbox": "unhealthy",
                     },
@@ -69,7 +69,7 @@ def check_opensandbox():
                     "Postgres Unhealthy",
                     value={
                         "service": "ndm-backend",
-                        "backend": "ok",
+                        "backend": "healthy",
                         "postgres": "unhealthy",
                         "opensandbox": "healthy",
                     },
@@ -98,7 +98,7 @@ class HealthCheckView(APIView):
         return Response(
             {
                 "service": "ndm-backend",
-                "backend": "ok",
+                "backend": "healthy",
                 "postgres": postgres_status,
                 "opensandbox": opensandbox_status,
             },
