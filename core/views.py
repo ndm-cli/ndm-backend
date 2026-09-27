@@ -26,14 +26,14 @@ def check_postgres():
 
 def check_opensandbox():
     try:
-        api_key = os.environ["OPENSANDBOX_SERVER_API_KEY"]
         resp = requests.get(
-            "http://opendsandbox:8090/health",
-            headers={"Authorization": f"Bearer {api_key}"},
+            "http://opensandbox:8090/health",
             timeout=2,
         )
+
         return "healthy" if resp.status_code == 200 else "unhealthy"
-    except Exception:
+
+    except requests.RequestException:
         return "unhealthy"
 
 # Create your views here.
@@ -53,7 +53,7 @@ def check_opensandbox():
                         "service": "ndm-backend",
                         "backend": "ok",
                         "postgres": "healthy",
-                        "opendsandbox": "healthy",
+                        "opensandbox": "healthy",
                     },
                 ),
                 OpenApiExample(
@@ -62,7 +62,7 @@ def check_opensandbox():
                         "service": "ndm-backend",
                         "backend": "ok",
                         "postgres": "healthy",
-                        "opendsandbox": "unhealthy",
+                        "opensandbox": "unhealthy",
                     },
                 ),
                 OpenApiExample(
@@ -71,7 +71,7 @@ def check_opensandbox():
                         "service": "ndm-backend",
                         "backend": "ok",
                         "postgres": "unhealthy",
-                        "opendsandbox": "healthy",
+                        "opensandbox": "healthy",
                     },
                 )
             ],
@@ -93,14 +93,14 @@ def check_opensandbox():
 class HealthCheckView(APIView):
     def get(self, request):
         postgres_status = check_postgres()
-        opendsandbox_status = check_opensandbox()
+        opensandbox_status = check_opensandbox()
 
         return Response(
             {
                 "service": "ndm-backend",
                 "backend": "ok",
                 "postgres": postgres_status,
-                "opendsandbox": opendsandbox_status,
+                "opensandbox": opensandbox_status,
             },
             status=status.HTTP_200_OK,
         )
