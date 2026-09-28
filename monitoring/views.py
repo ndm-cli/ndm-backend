@@ -1,13 +1,15 @@
 from django.shortcuts import render
-from rest_framework.views import APIView
-
+from monitoring.services import build_uptime_response
+from monitoring.models import Monitor
 
 # Create your views here.
 
-class UptimeView(APIView):
-    """
-    Returns the uptime of the backend.
-    """
+def uptime_view(request):
+    monitors = Monitor.objects.filter(enabled=True)
 
-    def get(self, request):
-        return render(request, "uptime.html")
+    uptimes = [
+        build_uptime_response(monitor)
+        for monitor in monitors
+    ]
+
+    return render(request, "uptime.html", {"uptimes": uptimes})
