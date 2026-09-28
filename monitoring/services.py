@@ -1,7 +1,7 @@
 import time
-
 import requests
-
+from datetime import timedelta
+from django.utils import timezone
 from monitoring.models import Monitor, MonitorCheck
 
 
@@ -37,3 +37,102 @@ def check_monitor(monitor: Monitor) -> MonitorCheck:
             status_code=None,
             error=str(exc),
         )
+
+
+def build_uptime_response(monitor: Monitor, days: int = 90):
+    now = timezone.now()
+    start = now - timedelta(days=days)
+
+    checks = MonitorCheck.objects.filter(
+        monitor=monitor,
+        checked_at__gte=start,
+    ).order_by("checked_at")
+
+    latest_check = checks.last()
+
+    daily = {}
+
+    for check in checks:
+        date = check.checked_at.date()
+
+        if date not in daily:
+            daily[date] = {
+                "checks_total": 0,
+                "checks_up": 0,
+            }
+
+        daily[date]["checks_total"] += 1
+
+        if check.is_up:
+            daily[date]["checks_up"] += 1
+
+    days_data = []
+
+    for offset in range(days):
+        date = (now - timedelta(days=offset)).date()
+
+        data = daily.get(date)
+
+        if data is None:
+            days_data.append(
+                {
+                    "date": date,
+                    "status": "no_data",
+                    "percentage": None,
+                    "checks_total": 0,
+                    "checks_up": 0,
+                }
+            )
+            continue
+
+        percentage = (
+            data["checks_up"] / data["checks_total"] * 100
+            if data["checks_total"]
+            else 0
+        )
+
+        days_data.append(
+            {
+                "date": date,
+                "status": "up" if percentage == 100 else "degraded",
+                "percentage": round(percentage, 2),
+                "checks_total": data["checks_total"],
+                "checks_up": data["checks_up"],
+            }
+        )
+
+    total_checks = sum(day["checks_total"] for day in days_data)
+    total_up = sum(day["checks_up"] for day in days_data)
+
+    uptime_percentage = (
+        total_up / total_checks * 100
+        if total_checks
+        else None
+    )
+
+    return {
+        "monitor": {
+            "id": monitor.id,
+            "name": monitor.name,
+            "url": monitor.url,
+        },
+        "current": (
+            {
+                "is_up": latest_check.is_up,
+                "response_time_ms": latest_check.response_time_ms,
+                "status_code": latest_check.status_code,
+                "checked_at": latest_check.checked_at,
+            }
+            if latest_check
+            else None
+        ),
+        "uptime": {
+            "period_days": days,
+            "percentage": (
+                round(uptime_percentage, 2)
+                if uptime_percentage is not None
+                else None
+            ),
+            "days": days_data,
+        },
+    }
