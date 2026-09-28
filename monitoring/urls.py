@@ -1,7 +1,7 @@
 from django.urls import path
-from monitoring.views import UptimeView
+from monitoring.views import uptime_view
 
 urlpatterns = [
 
-    path("uptime/", UptimeView.as_view(), name="uptime"),
+    path("uptime/", uptime_view, name="uptime"),
 ]
