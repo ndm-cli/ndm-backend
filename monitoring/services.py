@@ -68,7 +68,7 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
 
     days_data = []
 
-    for offset in range(days):
+    for offset in range(days -1, -1, -1): # Iterate from days-1 to 0 to get the last 'days' days in order
         date = (now - timedelta(days=offset)).date()
 
         data = daily.get(date)
