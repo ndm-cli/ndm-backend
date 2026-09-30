@@ -4,7 +4,7 @@ from django.db import models
 
 class Monitor(models.Model):
     name = models.CharField(max_length=100)
-    url = models.URLField()
+    url = models.CharField(max_length=255)
 
     timeout = models.PositiveIntegerField(default=10)
     expected_status_code = models.PositiveSmallIntegerField(default=200)
