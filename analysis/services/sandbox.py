@@ -16,7 +16,7 @@ async def analyze_package(package: str, version: str) -> dict:
     """
 
     # Get the JS Code
-    code_file = JSCODE_DIR / "HelloWorld.js"
+    code_file = JSCODE_DIR / "MSTest.js"
     code = code_file.read_text(encoding="utf-8")
 
     config = ConnectionConfig(
@@ -38,6 +38,27 @@ async def analyze_package(package: str, version: str) -> dict:
             )
         ])
 
+        install_package = await sandbox.commands.run(
+            "npm install ms"
+        )
+
+        install_output = "".join(
+            log.text
+            for log in install_package.logs.stdout
+        )
+
+        install_errors = "".join(
+            log.text
+            for log in install_package.logs.stderr
+        )
+
+        if install_errors:
+            return {
+                "status": "error",
+                "stage": "installation",
+                "message": install_errors,
+            }
+
         execution = await sandbox.commands.run(
             "node /tmp/main.js"
         )
@@ -57,6 +78,7 @@ async def analyze_package(package: str, version: str) -> dict:
             "implementation": "still in development",
             "output": output,
             "errors": errors,
+            "installation_output": install_output,
         }
 
     except Exception as e:
