@@ -30,16 +30,20 @@ async def analyze_package(package: str, version: str) -> dict:
     )
 
     try:
+        await sandbox.commands.run(
+            "mkdir -p /tmp/project"
+        )
+
         await sandbox.files.write_files([
             WriteEntry(
-                path="/tmp/main.js",
+                path="/tmp/project/main.js",
                 data=code,
                 mode=644,
             )
         ])
 
         install_package = await sandbox.commands.run(
-            "npm install ms"
+            "cd /tmp/project && npm init -y && npm install ms"
         )
 
         install_output = "".join(
@@ -60,7 +64,7 @@ async def analyze_package(package: str, version: str) -> dict:
             }
 
         execution = await sandbox.commands.run(
-            "node /tmp/main.js"
+            "node /tmp/project/main.js"
         )
 
         output = "".join(
