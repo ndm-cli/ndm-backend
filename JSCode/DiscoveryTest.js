@@ -1,5 +1,7 @@
-const pkg = require('ms');
+const packageName = process.argv[2];
+const pkg = require(packageName);
 
+console.log(`Package: ${packageName}`);
 console.log(`Package type: ${typeof pkg}`);
 
 if (typeof pkg === 'function') {
