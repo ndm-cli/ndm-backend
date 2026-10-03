@@ -43,7 +43,7 @@ async def analyze_package(package: str, version: str) -> dict:
         ])
 
         install_package = await sandbox.commands.run(
-            "cd /tmp/project && npm init -y && npm install ms"
+            f"cd /tmp/project && npm init -y && npm install {package}@{version}"
         )
 
         install_output = "".join(
@@ -64,7 +64,7 @@ async def analyze_package(package: str, version: str) -> dict:
             }
 
         execution = await sandbox.commands.run(
-            "node /tmp/project/main.js"
+            f"node /tmp/project/main.js {package}"
         )
 
         output = "".join(
