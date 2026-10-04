@@ -235,7 +235,7 @@ UNFOLD = {
 SPECTACULAR_SETTINGS = {
     'TITLE': 'NDM Backend',
     'DESCRIPTION': 'API documentation for the NDM Backend',
-    'VERSION': '0.0.0',
+    'VERSION': '1.2.0-alpha',
     'SERVE_PUBLIC': True,
     'SERVE_INCLUDE_SCHEMA': False,
     # OTHER SETTINGS
