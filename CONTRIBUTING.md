@@ -28,7 +28,7 @@ Please use the [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yaml) template and
 
 # Suggesting Features
 
-[Feature requests](.github/ISSUE_TEMPLATE/feature_request.md) are always welcome.
+[Feature requests](.github/ISSUE_TEMPLATE/feature_request.yaml) are always welcome.
 
 Please explain:
 
