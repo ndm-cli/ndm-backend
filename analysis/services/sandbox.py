@@ -16,7 +16,7 @@ async def analyze_package(package: str, version: str) -> dict:
     """
 
     # Get the JS Code
-    code_file = JSCODE_DIR / "DiscoveryTest.js"
+    code_file = JSCODE_DIR / "RecursiveScanner.js"
     code = code_file.read_text(encoding="utf-8")
 
     config = ConnectionConfig(
