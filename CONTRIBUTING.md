@@ -14,7 +14,7 @@ If you're planning a larger change, open an Issue first so we can discuss the im
 
 # Reporting Bugs
 
-Please use the [Bug Report](.github/ISSUE_TEMPLATE/bug_report.md) template and include:
+Please use the [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yaml) template and include:
 
 - Operating System
 - Python version and Django version
@@ -28,7 +28,7 @@ Please use the [Bug Report](.github/ISSUE_TEMPLATE/bug_report.md) template and i
 
 # Suggesting Features
 
-[Feature requests](.github/ISSUE_TEMPLATE/feature_request.md) are always welcome.
+[Feature requests](.github/ISSUE_TEMPLATE/feature_request.yaml) are always welcome.
 
 Please explain:
 

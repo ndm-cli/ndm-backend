@@ -1,0 +1,33 @@
+name: Feature Request
+description: Suggest a new feature
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+    - type: markdown
+      attributes:
+        value: |
+            **Please fill out this template to suggest a new feature.**
+
+    - type: textarea
+      attributes:
+        label: Problem
+        description: Describe the problem you're trying to solve. What is your motivation?
+        placeholder: Describe the problem here...
+      validations:
+        required: true
+
+    - type: textarea
+      attributes:
+        label: Proposed Solution
+        description: Describe your idea.
+        placeholder: Describe your proposed solution here...
+      validations:
+        required: true
+
+    - type: textarea
+      attributes:
+        label: Additional Context
+        description: Any additional context or screenshots about the feature request.
+        placeholder: Provide any additional context here...
+      validations:
+        required: false
