@@ -1,0 +1,52 @@
+name: Bug Report
+description: Report a bug
+title: "[BUG] "
+labels: ["bug"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please fill out this template to report a bug.**
+
+  - type: textarea
+    attributes:
+      label: Description
+      description: A clear and concise description of the bug.
+      placeholder: Describe the bug here...
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Steps to Reproduce
+      description: A detailed list of steps to reproduce the bug.
+      placeholder: 1. Go to...\n2. Click...\n3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Environment
+      description: Please provide relevant information about your environment.
+      placeholder: OS, Browser, Version, etc.
+    validations:
+      required: true
+
+  - type: dropdown
+    attributes:
+      label: Did you search other issues to check if the bug is already fixed?
+      description: Please check if the bug has already been reported or fixed.
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Additional Context
+      description: Any additional context or screenshots about the bug.
+      placeholder: Provide any additional context here...
+    validations:
+      required: false
