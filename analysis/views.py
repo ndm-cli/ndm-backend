@@ -7,6 +7,9 @@ from rest_framework.views import APIView
 from analysis.serializers import AnalyzeSerializer
 from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response
 from analysis.openapi import ANALYZE_SCHEMA
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Create your views here.
 
@@ -18,6 +21,7 @@ class AnalyzeAPIView(APIView):
     The analysis is organized here.
     """
     async def post(self, request):
+        logger.info("Starting analysis for %s@%s", request.data.get("package"), request.data.get("version"))
         serializer = AnalyzeSerializer(data=request.data) # Check the request data with the serializer
         serializer.is_valid(raise_exception=True)
 
@@ -47,7 +51,7 @@ class AnalyzeAPIView(APIView):
             result=analysis_result,
             duration_ms=duration_ms,
         )
-
+        logger.info("Analysis completed for %s@%s in %d ms", request.data.get("package"), request.data.get("version"), duration_ms)
         return Response(
             build_response(
                 package=package,
