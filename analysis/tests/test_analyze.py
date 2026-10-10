@@ -1,15 +1,13 @@
-from unittest.mock import patch
+from unittest.mock import patch, AsyncMock
 
-from django.test import TestCase
-from rest_framework.test import APIClient
+from django.test import TestCase, AsyncClient
 
 from analysis.models import Analysis
 
 
 class AnalyzeAPIViewTests(TestCase):
-
     def setUp(self):
-        self.client = APIClient()
+        self.client = AsyncClient()
         self.url = "/api/v1/analyze/"
 
         self.package = "express"
@@ -32,9 +30,15 @@ class AnalyzeAPIViewTests(TestCase):
             "details": {},
         }
 
-    @patch("analysis.views.resolve_package")
-    @patch("analysis.views.analyze_package")
-    def test_analyze_package(self, mock_analyze, mock_resolve):
+    @patch(
+        "analysis.views.resolve_package",
+        new_callable=AsyncMock,
+    )
+    @patch(
+        "analysis.views.analyze_package",
+        new_callable=AsyncMock,
+    )
+    async def test_analyze_package(self, mock_analyze, mock_resolve):
         mock_resolve.return_value = {
             "package": self.package,
             "version": self.version,
@@ -42,13 +46,13 @@ class AnalyzeAPIViewTests(TestCase):
 
         mock_analyze.return_value = self.analysis_result
 
-        response = self.client.post(
+        response = await self.client.post(
             self.url,
             {
                 "package": self.package,
                 "version": self.version,
             },
-            format="json",
+            content_type="application/json",
         )
 
         self.assertEqual(response.status_code, 200)
@@ -58,24 +62,30 @@ class AnalyzeAPIViewTests(TestCase):
         self.assertFalse(response.data["cached"])
         self.assertEqual(response.data["analysis"], self.analysis_result)
 
-        mock_resolve.assert_called_once_with(
+        mock_resolve.assert_awaited_once_with(
             package=self.package,
             version=self.version,
         )
 
-        mock_analyze.assert_called_once_with(
+        mock_analyze.assert_awaited_once_with(
             package=self.package,
             version=self.version,
         )
 
-    @patch("analysis.views.resolve_package")
-    @patch("analysis.views.analyze_package")
-    def test_analysis_is_cached(
+    @patch(
+        "analysis.views.resolve_package",
+        new_callable=AsyncMock,
+    )
+    @patch(
+        "analysis.views.analyze_package",
+        new_callable=AsyncMock,
+    )
+    async def test_analysis_is_cached(
         self,
         mock_analyze,
         mock_resolve,
     ):
-        Analysis.objects.create(
+        await Analysis.objects.acreate(
             package=self.package,
             version=self.version,
             result=self.analysis_result,
@@ -87,13 +97,13 @@ class AnalyzeAPIViewTests(TestCase):
             "version": self.version,
         }
 
-        response = self.client.post(
+        response = await self.client.post(
             self.url,
             {
                 "package": self.package,
                 "version": self.version,
             },
-            format="json",
+            content_type="application/json",
         )
 
         self.assertEqual(response.status_code, 200)
@@ -103,13 +113,19 @@ class AnalyzeAPIViewTests(TestCase):
         self.assertEqual(response.data["version"], self.version)
         self.assertEqual(response.data["analysis"], self.analysis_result)
 
-        mock_resolve.assert_called_once()
+        mock_resolve.assert_awaited_once()
 
-        mock_analyze.assert_not_called()
+        mock_analyze.assert_not_awaited()
 
-    @patch("analysis.views.resolve_package")
-    @patch("analysis.views.analyze_package")
-    def test_analysis_is_saved_to_cache(
+    @patch(
+        "analysis.views.resolve_package",
+        new_callable=AsyncMock,
+    )
+    @patch(
+        "analysis.views.analyze_package",
+        new_callable=AsyncMock,
+    )
+    async def test_analysis_is_saved_to_cache(
         self,
         mock_analyze,
         mock_resolve,
@@ -121,18 +137,18 @@ class AnalyzeAPIViewTests(TestCase):
 
         mock_analyze.return_value = self.analysis_result
 
-        response = self.client.post(
+        response = await self.client.post(
             self.url,
             {
                 "package": self.package,
                 "version": self.version,
             },
-            format="json",
+            content_type="application/json",
         )
 
         self.assertEqual(response.status_code, 200)
 
-        analysis = Analysis.objects.get(
+        analysis = await Analysis.objects.aget(
             package=self.package,
             version=self.version,
         )
@@ -140,22 +156,22 @@ class AnalyzeAPIViewTests(TestCase):
         self.assertEqual(analysis.result, self.analysis_result)
         self.assertEqual(analysis.duration_ms, response.data["duration_ms"])
 
-    def test_package_is_required(self):
-        response = self.client.post(
+    async def test_package_is_required(self):
+        response = await self.client.post(
             self.url,
             {},
-            format="json",
+            content_type="application/json",
         )
 
         self.assertEqual(response.status_code, 400)
 
-    def test_package_cannot_be_empty(self):
-        response = self.client.post(
+    async def test_package_cannot_be_empty(self):
+        response = await self.client.post(
             self.url,
             {
                 "package": "   ",
             },
-            format="json",
+            content_type="application/json",
         )
 
         self.assertEqual(response.status_code, 400)
