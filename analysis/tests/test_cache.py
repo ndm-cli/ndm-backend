@@ -62,7 +62,7 @@ class CacheTests(TestCase):
         )
 
         self.assertTrue(
-            Analysis.objects.filter(
+            await Analysis.objects.filter(
                 package=self.package,
                 version=self.version,
             ).aexists()
