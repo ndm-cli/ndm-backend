@@ -25,23 +25,23 @@ class CacheTests(TestCase):
             },
         }
 
-    def test_cache_miss(self):
-        result = get_cached_analysis(
+    async def test_cache_miss(self):
+        result = await get_cached_analysis(
             package=self.package,
             version=self.version,
         )
 
         self.assertIsNone(result)
 
-    def test_save_and_get_analysis(self):
-        save_analysis(
+    async def test_save_and_get_analysis(self):
+        await save_analysis(
             package=self.package,
             version=self.version,
             result=self.result,
             duration_ms=self.duration_ms,
         )
 
-        cached = get_cached_analysis(
+        cached = await get_cached_analysis(
             package=self.package,
             version=self.version,
         )
@@ -53,8 +53,8 @@ class CacheTests(TestCase):
         self.assertEqual(cached["analysis"], self.result)
         self.assertEqual(cached["duration_ms"], self.duration_ms)
 
-    def test_save_analysis_creates_database_entry(self):
-        save_analysis(
+    async def test_save_analysis_creates_database_entry(self):
+        await save_analysis(
             package=self.package,
             version=self.version,
             result=self.result,
@@ -65,11 +65,11 @@ class CacheTests(TestCase):
             Analysis.objects.filter(
                 package=self.package,
                 version=self.version,
-            ).exists()
+            ).aexists()
         )
 
-    def test_save_analysis_updates_existing_entry(self):
-        save_analysis(
+    async def test_save_analysis_updates_existing_entry(self):
+        await save_analysis(
             package=self.package,
             version=self.version,
             result=self.result,
@@ -83,7 +83,7 @@ class CacheTests(TestCase):
             },
         }
 
-        save_analysis(
+        await save_analysis(
             package=self.package,
             version=self.version,
             result=updated_result,
@@ -91,11 +91,11 @@ class CacheTests(TestCase):
         )
 
         self.assertEqual(
-            Analysis.objects.count(),
+            await Analysis.objects.acount(),
             1,
         )
 
-        analysis = Analysis.objects.get(
+        analysis = await Analysis.objects.aget(
             package=self.package,
             version=self.version,
         )
@@ -109,15 +109,15 @@ class CacheTests(TestCase):
             250,
         )
 
-    def test_cached_analysis_contains_correct_metadata(self):
-        save_analysis(
+    async def test_cached_analysis_contains_correct_metadata(self):
+        await save_analysis(
             package=self.package,
             version=self.version,
             result=self.result,
             duration_ms=self.duration_ms,
         )
 
-        cached = get_cached_analysis(
+        cached = await get_cached_analysis(
             package=self.package,
             version=self.version,
         )
