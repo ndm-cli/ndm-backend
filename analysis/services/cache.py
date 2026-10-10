@@ -3,21 +3,21 @@ from analysis.models import Analysis
 from .response import build_response
 
 
-def get_cached_analysis(package: str, version: str) -> dict | None:
+async def get_cached_analysis(package: str, version: str) -> dict | None:
     """
     Returns analysis cached or None if not found.
     """
 
-    analysis = Analysis.objects.filter(
+    analysis = await Analysis.objects.filter(
         package=package,
         version=version,
-    ).first()
+    ).afirst()
 
     if analysis is None:
         return None
 
     analysis.last_accessed = timezone.now()
-    analysis.save(update_fields=["last_accessed"])
+    await analysis.asave(update_fields=["last_accessed"])
 
     return build_response(
         package=analysis.package,
@@ -28,13 +28,13 @@ def get_cached_analysis(package: str, version: str) -> dict | None:
         duration_ms=analysis.duration_ms,
     )
 
-def save_analysis(
+async def save_analysis(
     package: str,
     version: str,
     result: dict,
     duration_ms: int,
 ) -> None:
-    Analysis.objects.update_or_create(
+    await Analysis.objects.aupdate_or_create(
         package=package,
         version=version,
         defaults={"result": result, "duration_ms": duration_ms}

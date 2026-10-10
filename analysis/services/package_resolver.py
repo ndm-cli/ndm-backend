@@ -1,11 +1,11 @@
 import requests
 from rest_framework.exceptions import ValidationError
-
+import httpx
 
 NPM_REGISTRY = "https://registry.npmjs.org"
 
 
-def resolve_package(package: str, version: str | None = None) -> dict:
+async def resolve_package(package: str, version: str | None = None) -> dict:
     """
     Resolves a Node.js package to a valid version.
 
@@ -21,11 +21,11 @@ def resolve_package(package: str, version: str | None = None) -> dict:
             - package does not exist
             - version does not exist
     """
-
-    response = requests.get(
-        f"{NPM_REGISTRY}/{package}",
-        timeout=10,
-    )
+    async with httpx.AsyncClient() as client:
+        response = await client.get(
+            f"{NPM_REGISTRY}/{package}",
+            timeout=10,
+        )
 
     if response.status_code == 404: # TODO: more invalid response handling
         raise ValidationError({
