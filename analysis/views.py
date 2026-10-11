@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from adrf.views import APIView
 
 from analysis.serializers import AnalyzeSerializer
-from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response
+from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response, package_analysis_lock
 from analysis.openapi import ANALYZE_SCHEMA
 import logging
 
@@ -35,6 +35,18 @@ class AnalyzeAPIView(APIView):
         cached = await get_cached_analysis(package=package, version=version) # Check if the package is cached
         if cached:
             return Response(cached)
+
+        lock_key = f"{package}@{version}"
+
+        async with package_analysis_lock(lock_key):
+            # Another request may have finished while we were waiting.
+            cached = await get_cached_analysis(
+                package=package,
+                version=version,
+            )
+
+            if cached:
+                return Response(cached)
 
         start = time.perf_counter()
 
