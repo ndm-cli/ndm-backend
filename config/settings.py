@@ -216,6 +216,19 @@ else:
         "rest_framework.renderers.JSONRenderer",
     ]
 
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "redis://ndm-redis:6379/0",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            "PASSWORD": os.environ["REDIS_PASSWORD"],
+        },
+        "KEY_PREFIX": "ndm",
+        "TIMEOUT": 300,
+    },
+}
+
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,

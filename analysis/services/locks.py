@@ -1,33 +1,29 @@
 import asyncio
-from contextlib import asynccontextmanager
+import time
 
+from django.core.cache import cache
 
-_locks: dict[str, asyncio.Lock] = {}
-_lock_users: dict[str, int] = {}
-_registry_lock = asyncio.Lock()
+def package_analysis_lock(key: str):
+    lock_key = key
 
+    lock_acquired = cache.add(lock_key, "running", timeout=120)  # Lock expires in 60 seconds
 
-@asynccontextmanager
-async def package_analysis_lock(key: str):
-    # Get or create the lock and register this caller.
-    async with _registry_lock:
-        lock = _locks.get(key)
+    if lock_acquired:
+        return True
+    else:
+        return False
 
-        if lock is None:
-            lock = asyncio.Lock()
-            _locks[key] = lock
+def package_analysis_unlock(lock_key: str, complete_key: str):
+    cache.delete(lock_key)
+    cache.add(complete_key, "complete", timeout=120)
 
-        _lock_users[key] = _lock_users.get(key, 0) + 1
+def lock_wait(complete_key: str, timeout: int = 180):
+    start = time.monotonic()
 
-    try:
-        # Only one caller per key can enter this section at a time.
-        async with lock:
-            yield
-    finally:
-        # Remove unused locks to avoid unbounded dictionary growth.
-        async with _registry_lock:
-            _lock_users[key] -= 1
+    while time.monotonic() - start < timeout:
+        if cache.get(complete_key):
+            return True
 
-            if _lock_users[key] == 0:
-                del _lock_users[key]
-                del _locks[key]
+        time.sleep(1)
+
+    return False

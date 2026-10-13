@@ -38,7 +38,9 @@ class AnalyzeAPIViewTests(TestCase):
         "analysis.views.analyze_package",
         new_callable=AsyncMock,
     )
-    async def test_analyze_package(self, mock_analyze, mock_resolve):
+    @patch("analysis.services.locks.cache.delete", return_value=True)
+    @patch("analysis.services.locks.cache.add", return_value=True)
+    async def test_analyze_package(self, mock_cache_add, mock_cache_delete, mock_analyze, mock_resolve):
         mock_resolve.return_value = {
             "package": self.package,
             "version": self.version,
@@ -125,8 +127,12 @@ class AnalyzeAPIViewTests(TestCase):
         "analysis.views.analyze_package",
         new_callable=AsyncMock,
     )
+    @patch("analysis.services.locks.cache.delete", return_value=True)
+    @patch("analysis.services.locks.cache.add", return_value=True)
     async def test_analysis_is_saved_to_cache(
         self,
+        mock_cache_add,
+        mock_cache_delete,
         mock_analyze,
         mock_resolve,
     ):

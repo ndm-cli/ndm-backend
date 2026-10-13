@@ -60,6 +60,7 @@ jobs:
           ALLOWED_HOSTS: "testserver"
           CSRF_TRUSTED_ORIGINS: "http://testserver"
           CI_ENV: "True"
+          REDIS_PASSWORD: "ci_redis_password"
         run: |
           set -o pipefail
           uv run python manage.py test 2>&1 | tee ci-error-log.txt

@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from adrf.views import APIView
 
 from analysis.serializers import AnalyzeSerializer
-from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response, package_analysis_lock
+from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response, package_analysis_lock, lock_wait, package_analysis_unlock
 from analysis.openapi import ANALYZE_SCHEMA
 import logging
 
@@ -36,33 +36,50 @@ class AnalyzeAPIView(APIView):
         if cached:
             return Response(cached)
 
-        lock_key = f"{package}@{version}"
+        lock_key = f"lock:{package}@{version}"
+        complete_key = f"{package}@{version}:complete"
 
-        async with package_analysis_lock(lock_key):
-            # Another request may have finished while we were waiting.
-            cached = await get_cached_analysis(
+        lock_acquired = package_analysis_lock(lock_key) # Acquire a lock for the package analysis
+
+        if lock_acquired:
+            start = time.perf_counter()
+
+            analysis_result = await analyze_package( # run analysis
                 package=package,
-                version=version,
+                version=version
             )
 
-            if cached:
-                return Response(cached)
+            duration_ms = round((time.perf_counter() - start) * 1000)
 
-        start = time.perf_counter()
+            await save_analysis( # save the analysis result
+                package=package,
+                version=version,
+                result=analysis_result,
+                duration_ms=duration_ms,
+            )
+            package_analysis_unlock(lock_key=lock_key, complete_key=complete_key)
+        else:
+            completed = lock_wait(complete_key=complete_key) # Wait for the analysis to complete
 
-        analysis_result = await analyze_package( # run analysis
-            package=package,
-            version=version
-        )
+            if not completed: # If the analysis is not completed within the timeout, return a 504 Gateway Timeout response
+                return Response(
+                    {
+                        "error": "Analysis is taking too long. Please try again later."
+                    },
+                    status=504,
+                )
 
-        duration_ms = round((time.perf_counter() - start) * 1000)
+            analysis_waited = await get_cached_analysis(package=package, version=version)  # Check if the package is cached
+            if analysis_waited:
+                return Response(analysis_waited)
+            else:
+                return Response(
+                    {
+                        "error": "Analysis failed or timed out. Please try again later."
+                    },
+                    status=500,
+                )
 
-        await save_analysis( # save the analysis result
-            package=package,
-            version=version,
-            result=analysis_result,
-            duration_ms=duration_ms,
-        )
         logger.info("Analysis completed for %s@%s in %d ms", request.data.get("package"), request.data.get("version"), duration_ms)
         return Response(
             build_response(
