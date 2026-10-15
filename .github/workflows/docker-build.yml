@@ -41,3 +41,16 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
+      - name: Trigger backend deployment
+        if: success()
+        env:
+          DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+          DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --max-time 30 \
+            --request POST \
+            --header "Authorization: Bearer ${DEPLOY_WEBHOOK_SECRET}" \
+            --header "Content-Type: application/json" \
+            --data '{"deployment":"backend"}' \
+            "${DEPLOY_WEBHOOK_URL}"
