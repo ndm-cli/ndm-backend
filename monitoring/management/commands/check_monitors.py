@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 
 from monitoring.models import Monitor
-from monitoring.services import check_monitor
+from monitoring.services import check_monitor_master
 
 
 class Command(BaseCommand):
@@ -14,7 +14,7 @@ class Command(BaseCommand):
 
         for monitor in monitors:
             try:
-                check = check_monitor(monitor)
+                check = check_monitor_master(monitor)
             except Exception as exc:
                 self.stdout.write(
                     self.style.ERROR(

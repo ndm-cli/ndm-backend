@@ -4,10 +4,28 @@ from datetime import timedelta
 from django.utils import timezone
 from monitoring.models import Monitor, MonitorCheck
 
+def check_monitor_master(monitor: Monitor) -> MonitorCheck:
+    """
+    Checks the status of a monitor based on its check type.
+    """
+    check_type = monitor.check_type
 
-def check_monitor(monitor: Monitor) -> MonitorCheck:
+    if check_type == Monitor.CheckType.HTTP:
+        return check_monitor_http(monitor)
+    elif check_type == Monitor.CheckType.REDIS:
+        # Implement Redis check logic here
+        raise NotImplementedError("Redis check is not implemented yet.")
+    elif check_type == Monitor.CheckType.TCP:
+        # Implement TCP check logic here
+        raise NotImplementedError("TCP check is not implemented yet.")
+    else:
+        raise ValueError(f"Unsupported check type: {check_type}")
+
+
+def check_monitor_http(monitor: Monitor) -> MonitorCheck:
     """
     Performs one health check for a monitor and stores the result.
+    For HTTP monitors, it sends a GET request to the monitor's URL and checks if the response status code matches the expected status code.
     """
 
     start = time.monotonic()
