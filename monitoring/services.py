@@ -1,7 +1,10 @@
 import time
+
+import redis
 import requests
 from datetime import timedelta
 from django.utils import timezone
+from django.conf import settings
 from monitoring.models import Monitor, MonitorCheck
 
 def check_monitor_master(monitor: Monitor) -> MonitorCheck:
@@ -14,7 +17,7 @@ def check_monitor_master(monitor: Monitor) -> MonitorCheck:
         return check_monitor_http(monitor)
     elif check_type == Monitor.CheckType.REDIS:
         # Implement Redis check logic here
-        raise NotImplementedError("Redis check is not implemented yet.")
+        return check_monitor_redis(monitor)
     elif check_type == Monitor.CheckType.TCP:
         # Implement TCP check logic here
         raise NotImplementedError("TCP check is not implemented yet.")
@@ -56,6 +59,40 @@ def check_monitor_http(monitor: Monitor) -> MonitorCheck:
             error=str(exc),
         )
 
+def check_monitor_redis(monitor: Monitor) -> MonitorCheck:
+    """Check a Redis monitor and store the result."""
+
+    start = time.monotonic()
+
+    client = redis.Redis.from_url(
+        monitor.url,
+        password=settings.REDIS_PASSWORD,
+        socket_connect_timeout=monitor.timeout,
+        socket_timeout=monitor.timeout,
+    )
+
+    try:
+        response = client.ping()
+        response_time_ms = round((time.monotonic() - start) * 1000)
+
+        return MonitorCheck.objects.create(
+            monitor=monitor,
+            is_up=response is True,
+            response_time_ms=response_time_ms,
+            status_code=None,
+        )
+
+    except redis.exceptions.RedisError as exc:
+        return MonitorCheck.objects.create(
+            monitor=monitor,
+            is_up=False,
+            response_time_ms=None,
+            status_code=None,
+            error=str(exc),
+        )
+
+    finally:
+        client.close()
 
 def build_uptime_response(monitor: Monitor, days: int = 90):
     now = timezone.now()
