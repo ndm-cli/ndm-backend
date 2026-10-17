@@ -25,6 +25,8 @@
             --up-soft: rgba(22, 163, 74, 0.11);
             --degraded: #f59e0b;
             --degraded-soft: rgba(245, 158, 11, 0.12);
+            --partial-outage: #f97316;
+            --partial-outage-soft: rgba(249, 115, 22, 0.12);
             --down: #dc2626;
             --down-soft: rgba(220, 38, 38, 0.10);
             --nodata: #94a3b8;
@@ -50,6 +52,8 @@
             --up-soft: rgba(74, 222, 128, 0.12);
             --degraded: #fbbf24;
             --degraded-soft: rgba(251, 191, 36, 0.12);
+            --partial-outage: #fb923c;
+            --partial-outage-soft: rgba(251, 146, 60, 0.14);
             --down: #f87171;
             --down-soft: rgba(248, 113, 113, 0.12);
             --nodata: #94a3b8;
@@ -278,6 +282,12 @@
             box-shadow: 0 0 0 5px var(--degraded-soft);
         }
 
+        .status-dot.partial_outage {
+            background: var(--partial-outage);
+            box-shadow: 0 0 0 5px var(--partial-outage-soft);
+        }
+
+        .status-dot.major_outage,
         .status-dot.down {
             background: var(--down);
             box-shadow: 0 0 0 5px var(--down-soft);
@@ -362,6 +372,12 @@
             background: var(--degraded-soft);
         }
 
+        .status-badge.partial_outage {
+            color: var(--partial-outage);
+            background: var(--partial-outage-soft);
+        }
+
+        .status-badge.major_outage,
         .status-badge.down {
             color: var(--down);
             background: var(--down-soft);
@@ -407,6 +423,8 @@
 
         .day.up { background: var(--up); }
         .day.degraded { background: var(--degraded); }
+        .day.partial_outage { background: var(--partial-outage); }
+        .day.major_outage,
         .day.down { background: var(--down); }
         .day.no-data { background: var(--nodata-soft); }
 
@@ -450,6 +468,8 @@
 
         .legend-dot.up { background: var(--up); }
         .legend-dot.degraded { background: var(--degraded); }
+        .legend-dot.partial_outage { background: var(--partial-outage); }
+        .legend-dot.major_outage { background: var(--down); }
         .legend-dot.no-data { background: var(--nodata); }
 
         .empty {
@@ -645,7 +665,9 @@
                         <div>
                             <div class="monitor-title-row">
                                 {% if uptime.current %}
-                                    {% if uptime.current.is_up %}
+                                    {% if uptime.current.status %}
+                                    <span class="status-dot {{ uptime.current.status }}" aria-hidden="true"></span>
+                                    {% elif uptime.current.is_up %}
                                     <span class="status-dot up" aria-hidden="true"></span>
                                     {% else %}
                                     <span class="status-dot down" aria-hidden="true"></span>
@@ -677,7 +699,15 @@
 
                     <div class="status-line">
                         {% if uptime.current %}
-                            {% if uptime.current.is_up %}
+                            {% if uptime.current.status == "up" %}
+                            <span class="status-badge up" data-i18n="status_up">Operational</span>
+                            {% elif uptime.current.status == "degraded" %}
+                            <span class="status-badge degraded" data-i18n="status_degraded">Degraded</span>
+                            {% elif uptime.current.status == "partial_outage" %}
+                            <span class="status-badge partial_outage" data-i18n="status_partial_outage">Partial outage</span>
+                            {% elif uptime.current.status == "major_outage" %}
+                            <span class="status-badge major_outage" data-i18n="status_major_outage">Major outage</span>
+                            {% elif uptime.current.is_up %}
                             <span class="status-badge up" data-i18n="status_up">Operational</span>
                             {% else %}
                             <span class="status-badge down" data-i18n="status_down">Down</span>
@@ -727,6 +757,8 @@
                     <div class="legend" aria-hidden="true">
                         <span class="legend-item"><span class="legend-dot up"></span><span data-i18n="legend_up">Operational</span></span>
                         <span class="legend-item"><span class="legend-dot degraded"></span><span data-i18n="legend_degraded">Degraded</span></span>
+                        <span class="legend-item"><span class="legend-dot partial_outage"></span><span data-i18n="legend_partial_outage">Partial outage</span></span>
+                        <span class="legend-item"><span class="legend-dot major_outage"></span><span data-i18n="legend_major_outage">Major outage</span></span>
                         <span class="legend-item"><span class="legend-dot no-data"></span><span data-i18n="legend_no_data">No data</span></span>
                     </div>
                     <span>
@@ -787,6 +819,9 @@
             services_subtitle: 'Tägliche Uptime der letzten 90 Tage.',
             last_90_days: 'letzte 90 Tage',
             status_up: 'Operational',
+            status_degraded: 'Beeinträchtigt',
+            status_partial_outage: 'Teilausfall',
+            status_major_outage: 'Schwerer Ausfall',
             status_down: 'Ausgefallen',
             status_no_data: 'Keine Daten',
             never_checked: 'Dieser Service wurde noch nicht geprüft.',
@@ -794,6 +829,8 @@
             today: 'Heute',
             legend_up: 'Operational',
             legend_degraded: 'Beeinträchtigt',
+            legend_partial_outage: 'Teilausfall',
+            legend_major_outage: 'Schwerer Ausfall',
             legend_no_data: 'Keine Daten',
             period: 'Zeitraum',
             days: 'Tage',
@@ -820,6 +857,9 @@
             services_subtitle: 'Daily uptime over the last 90 days.',
             last_90_days: 'last 90 days',
             status_up: 'Operational',
+            status_degraded: 'Degraded',
+            status_partial_outage: 'Partial outage',
+            status_major_outage: 'Major outage',
             status_down: 'Down',
             status_no_data: 'No data',
             never_checked: 'This service has not been checked yet.',
@@ -827,6 +867,8 @@
             today: 'Today',
             legend_up: 'Operational',
             legend_degraded: 'Degraded',
+            legend_partial_outage: 'Partial outage',
+            legend_major_outage: 'Major outage',
             legend_no_data: 'No data',
             period: 'Period',
             days: 'days',
@@ -965,3 +1007,4 @@
 </script>
 </body>
 </html>
+

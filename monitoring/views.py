@@ -14,7 +14,7 @@ def uptime_view(request):
         for monitor in monitors
     ]
 
-    return render(request, "uptime2.html", {"uptimes": uptimes})
+    return render(request, "uptime.html", {"uptimes": uptimes})
 
 @UPTIME_SCHEMA
 class UptimeAPIView(APIView):
