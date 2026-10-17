@@ -95,6 +95,9 @@ def check_monitor_redis(monitor: Monitor) -> MonitorCheck:
         client.close()
 
 def get_status(checks_total: int, checks_up: int) -> str:
+    """
+    Determines the status of a monitor based on the number of checks and successful checks.
+    """
     if checks_total == 0:
         return "no_data"
 
@@ -114,6 +117,12 @@ def get_status(checks_total: int, checks_up: int) -> str:
     return "major_outage"
 
 def build_uptime_response(monitor: Monitor, days: int = 90):
+    """
+    Builds a response containing uptime information for a given monitor over a specified number of days and the current status of the monitor.
+    :param monitor:
+    :param days:
+    :return:
+    """
     now = timezone.now()
     start = now - timedelta(days=days)
 

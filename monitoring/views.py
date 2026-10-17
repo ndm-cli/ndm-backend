@@ -7,6 +7,11 @@ from monitoring.openapi import UPTIME_SCHEMA
 # Create your views here.
 
 def uptime_view(request):
+    """
+    View to display uptime information for all enabled monitors.
+    :param request:
+    :return:
+    """
     monitors = Monitor.objects.filter(enabled=True)
 
     uptimes = [
