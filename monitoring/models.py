@@ -3,6 +3,11 @@ from django.db import models
 # Create your models here.
 
 class Monitor(models.Model):
+    class CheckType(models.TextChoices):
+        HTTP = "http", "HTTP / HTTPS"
+        REDIS = "redis", "Redis PING"
+        TCP = "tcp", "TCP Port"
+
     name = models.CharField(max_length=100)
     url = models.CharField(max_length=255)
 
@@ -13,6 +18,12 @@ class Monitor(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    check_type = models.CharField(
+        max_length=10,
+        choices=CheckType.choices,
+        default=CheckType.HTTP,
+    )
 
     class Meta:
         ordering = ["name"]
