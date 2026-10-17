@@ -94,6 +94,25 @@ def check_monitor_redis(monitor: Monitor) -> MonitorCheck:
     finally:
         client.close()
 
+def get_status(checks_total: int, checks_up: int) -> str:
+    if checks_total == 0:
+        return "no_data"
+
+    if checks_up == checks_total:
+        return "up"
+
+    failed = checks_total - checks_up
+    percentage = checks_up / checks_total * 100
+
+    # Ein einzelner Fehler soll nur Degraded auslösen.
+    if failed == 1 or percentage >= 90:
+        return "degraded"
+
+    if percentage >= 50:
+        return "partial_outage"
+
+    return "major_outage"
+
 def build_uptime_response(monitor: Monitor, days: int = 90):
     now = timezone.now()
     start = now - timedelta(days=days)
@@ -104,6 +123,15 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
     ).order_by("checked_at")
 
     latest_check = checks.last()
+
+    recent_checks = list(
+        checks.order_by("-checked_at")[:12]
+    )
+
+    recent_total = len(recent_checks)
+    recent_up = sum(check.is_up for check in recent_checks)
+
+    current_status = get_status(recent_total, recent_up)
 
     daily = {}
 
@@ -123,38 +151,34 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
 
     days_data = []
 
-    for offset in range(days -1, -1, -1): # Iterate from days-1 to 0 to get the last 'days' days in order
+    for offset in range(days - 1, -1, -1):
         date = (now - timedelta(days=offset)).date()
-
         data = daily.get(date)
 
         if data is None:
-            days_data.append(
-                {
-                    "date": date,
-                    "status": "no_data",
-                    "percentage": None,
-                    "checks_total": 0,
-                    "checks_up": 0,
-                }
-            )
+            days_data.append({
+                "date": date,
+                "status": "no_data",
+                "percentage": None,
+                "checks_total": 0,
+                "checks_up": 0,
+            })
             continue
 
         percentage = (
-            data["checks_up"] / data["checks_total"] * 100
-            if data["checks_total"]
-            else 0
+                data["checks_up"] / data["checks_total"] * 100
         )
 
-        days_data.append(
-            {
-                "date": date,
-                "status": "up" if percentage == 100 else "degraded",
-                "percentage": round(percentage, 2),
-                "checks_total": data["checks_total"],
-                "checks_up": data["checks_up"],
-            }
-        )
+        days_data.append({
+            "date": date,
+            "status": get_status(
+                data["checks_total"],
+                data["checks_up"],
+            ),
+            "percentage": round(percentage, 2),
+            "checks_total": data["checks_total"],
+            "checks_up": data["checks_up"],
+        })
 
     total_checks = sum(day["checks_total"] for day in days_data)
     total_up = sum(day["checks_up"] for day in days_data)
@@ -175,6 +199,7 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
         "current": (
             {
                 "is_up": latest_check.is_up,
+                "status": current_status,
                 "response_time_ms": latest_check.response_time_ms,
                 "status_code": latest_check.status_code,
                 "checked_at": latest_check.checked_at,

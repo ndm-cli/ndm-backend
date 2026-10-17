@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>NDM – Uptime</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --bg-accent: rgba(37, 99, 235, 0.12);
+            --surface: rgba(255, 255, 255, 0.84);
+            --surface-strong: rgba(255, 255, 255, 0.96);
+            --surface-soft: rgba(248, 250, 252, 0.82);
+            --text: #142033;
+            --muted: #647084;
+            --faint: #8a95a6;
+            --border: rgba(20, 32, 51, 0.09);
+            --shadow: 0 20px 55px rgba(16, 24, 40, 0.10);
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: rgba(37, 99, 235, 0.10);
+            --ring: rgba(37, 99, 235, 0.28);
+            --up: #16a34a;
+            --up-soft: rgba(22, 163, 74, 0.11);
+            --degraded: #f59e0b;
+            --degraded-soft: rgba(245, 158, 11, 0.12);
+            --partial-outage: #f97316;
+            --partial-outage-soft: rgba(249, 115, 22, 0.12);
+            --down: #dc2626;
+            --down-soft: rgba(220, 38, 38, 0.10);
+            --nodata: #94a3b8;
+            --nodata-soft: rgba(148, 163, 184, 0.14);
+        }
+
+        html[data-theme="dark"] {
+            --bg: #080d17;
+            --bg-accent: rgba(59, 130, 246, 0.16);
+            --surface: rgba(15, 23, 42, 0.80);
+            --surface-strong: rgba(15, 23, 42, 0.94);
+            --surface-soft: rgba(20, 30, 48, 0.72);
+            --text: #e8eef8;
+            --muted: #9aa8bc;
+            --faint: #718096;
+            --border: rgba(148, 163, 184, 0.14);
+            --shadow: 0 26px 75px rgba(0, 0, 0, 0.36);
+            --primary: #60a5fa;
+            --primary-hover: #3b82f6;
+            --primary-soft: rgba(96, 165, 250, 0.13);
+            --ring: rgba(96, 165, 250, 0.30);
+            --up: #4ade80;
+            --up-soft: rgba(74, 222, 128, 0.12);
+            --degraded: #fbbf24;
+            --degraded-soft: rgba(251, 191, 36, 0.12);
+            --partial-outage: #fb923c;
+            --partial-outage-soft: rgba(251, 146, 60, 0.14);
+            --down: #f87171;
+            --down-soft: rgba(248, 113, 113, 0.12);
+            --nodata: #94a3b8;
+            --nodata-soft: rgba(148, 163, 184, 0.13);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 0% 0%, var(--bg-accent), transparent 29%),
+                radial-gradient(circle at 100% 100%, rgba(99, 102, 241, 0.08), transparent 32%),
+                var(--bg);
+        }
+
+        button, a { font: inherit; }
+
+        .page-shell {
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .topbar {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .control {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 42px;
+            padding: 9px 13px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            color: var(--text);
+            background: var(--surface-strong);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            cursor: pointer;
+            transition: transform .18s ease, border-color .18s ease, background .18s ease;
+        }
+
+        .control:hover {
+            transform: translateY(-1px);
+            border-color: var(--ring);
+        }
+
+        .control:focus-visible,
+        .monitor-card:focus-visible {
+            outline: 3px solid var(--ring);
+            outline-offset: 3px;
+        }
+
+        .control-icon {
+            width: 17px;
+            height: 17px;
+            flex: 0 0 auto;
+        }
+
+        .lang-toggle {
+            min-width: 50px;
+            justify-content: center;
+            font-weight: 800;
+        }
+
+        .hero {
+            max-width: 1180px;
+            margin: 34px auto 0;
+            padding: 38px;
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(20px);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 34px;
+            align-items: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: .82rem;
+            font-weight: 800;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 0 5px var(--primary-soft);
+        }
+
+        h1 {
+            margin: 18px 0 12px;
+            font-size: clamp(2.3rem, 6vw, 4.6rem);
+            line-height: .98;
+            letter-spacing: -.055em;
+        }
+
+        .hero-lead {
+            max-width: 690px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .hero-stat {
+            min-width: 205px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: var(--surface-soft);
+            text-align: center;
+        }
+
+        .hero-stat-value {
+            display: block;
+            font-size: 2.4rem;
+            font-weight: 850;
+            letter-spacing: -.05em;
+        }
+
+        .hero-stat-label {
+            display: block;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .content {
+            max-width: 1180px;
+            margin: 22px auto 0;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+            margin: 0 4px 14px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            letter-spacing: -.025em;
+        }
+
+        .section-heading p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: .92rem;
+        }
+
+        .monitor-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .monitor-card {
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            background: var(--surface);
+            box-shadow: 0 10px 34px rgba(15, 23, 42, 0.065);
+            overflow: hidden;
+            backdrop-filter: blur(14px);
+        }
+
+        .monitor-main {
+            padding: 25px;
+        }
+
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .monitor-title-row {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .status-dot {
+            width: 11px;
+            height: 11px;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            background: var(--nodata);
+            box-shadow: 0 0 0 5px var(--nodata-soft);
+        }
+
+        .status-dot.up {
+            background: var(--up);
+            box-shadow: 0 0 0 5px var(--up-soft);
+        }
+
+        .status-dot.degraded {
+            background: var(--degraded);
+            box-shadow: 0 0 0 5px var(--degraded-soft);
+        }
+
+        .status-dot.partial_outage {
+            background: var(--partial-outage);
+            box-shadow: 0 0 0 5px var(--partial-outage-soft);
+        }
+
+        .status-dot.major_outage,
+        .status-dot.down {
+            background: var(--down);
+            box-shadow: 0 0 0 5px var(--down-soft);
+        }
+
+        .monitor-name {
+            margin: 0;
+            font-size: 1.22rem;
+            letter-spacing: -.025em;
+        }
+
+        .monitor-type {
+            display: inline-flex;
+            align-items: center;
+            min-height: 23px;
+            padding: 3px 8px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--muted);
+            background: var(--surface-soft);
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .035em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .monitor-url {
+            margin: 5px 0 0 22px;
+            max-width: 650px;
+            overflow: hidden;
+            color: var(--muted);
+            font-size: .87rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .uptime-number {
+            text-align: right;
+            flex: 0 0 auto;
+        }
+
+        .uptime-number strong {
+            display: block;
+            font-size: 1.75rem;
+            line-height: 1;
+            letter-spacing: -.04em;
+        }
+
+        .uptime-number span {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: .78rem;
+        }
+
+        .status-line {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            min-height: 30px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 800;
+        }
+
+        .status-badge.up {
+            color: var(--up);
+            background: var(--up-soft);
+        }
+
+        .status-badge.degraded {
+            color: var(--degraded);
+            background: var(--degraded-soft);
+        }
+
+        .status-badge.partial_outage {
+            color: var(--partial-outage);
+            background: var(--partial-outage-soft);
+        }
+
+        .status-badge.major_outage,
+        .status-badge.down {
+            color: var(--down);
+            background: var(--down-soft);
+        }
+
+        .status-badge.no-data {
+            color: var(--nodata);
+            background: var(--nodata-soft);
+        }
+
+        .current-meta {
+            color: var(--muted);
+            font-size: .82rem;
+        }
+
+        .timeline-wrap {
+            margin-top: 22px;
+        }
+
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(90, minmax(2px, 1fr));
+            gap: 3px;
+            min-height: 42px;
+            align-items: stretch;
+        }
+
+        .day {
+            position: relative;
+            min-width: 0;
+            height: 42px;
+            border: 0;
+            border-radius: 5px;
+            background: var(--nodata-soft);
+            cursor: default;
+            transition: transform .15s ease, filter .15s ease;
+        }
+
+        .day:hover {
+            transform: translateY(-2px);
+            filter: brightness(.97);
+        }
+
+        .day.up { background: var(--up); }
+        .day.degraded { background: var(--degraded); }
+        .day.partial_outage { background: var(--partial-outage); }
+        .day.major_outage,
+        .day.down { background: var(--down); }
+        .day.no-data { background: var(--nodata-soft); }
+
+        .timeline-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            color: var(--faint);
+            font-size: .72rem;
+        }
+
+        .monitor-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px 24px;
+            padding: 14px 25px;
+            border-top: 1px solid var(--border);
+            background: var(--surface-soft);
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.up { background: var(--up); }
+        .legend-dot.degraded { background: var(--degraded); }
+        .legend-dot.partial_outage { background: var(--partial-outage); }
+        .legend-dot.major_outage { background: var(--down); }
+        .legend-dot.no-data { background: var(--nodata); }
+
+        .empty {
+            padding: 52px 24px;
+            border: 1px dashed var(--border);
+            border-radius: 26px;
+            background: var(--surface);
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 14px;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .empty h2 {
+            margin: 0;
+            font-size: 1.15rem;
+        }
+
+        .empty p {
+            max-width: 520px;
+            margin: 8px auto 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        footer {
+            max-width: 1180px;
+            margin: 28px auto 0;
+            padding: 22px 4px 10px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: .84rem;
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: color .15s ease;
+        }
+
+        .footer-links a:hover { color: var(--text); }
+
+        .tooltip {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            max-width: 240px;
+            padding: 9px 11px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            background: var(--surface-strong);
+            box-shadow: var(--shadow);
+            font-size: .76rem;
+            line-height: 1.45;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity .12s ease, transform .12s ease;
+        }
+
+        .tooltip.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 760px) {
+            .page-shell { padding: 14px; }
+
+            .hero {
+                margin-top: 20px;
+                padding: 25px;
+                border-radius: 25px;
+            }
+
+            .hero-grid { grid-template-columns: 1fr; }
+
+            .hero-stat {
+                width: 100%;
+                text-align: left;
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 12px;
+            }
+
+            .hero-stat-label { margin-top: 0; }
+
+            .monitor-main { padding: 20px; }
+
+            .monitor-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .uptime-number { text-align: left; }
+
+            .timeline {
+                grid-template-columns: repeat(45, minmax(3px, 1fr));
+                grid-auto-rows: 17px;
+                min-height: auto;
+            }
+
+            .day { height: 17px; border-radius: 4px; }
+
+            .monitor-footer { padding: 13px 20px; }
+
+            .monitor-url {
+                max-width: calc(100vw - 80px);
+            }
+        }
+
+        @media (max-width: 430px) {
+            .topbar { gap: 7px; }
+            .control { padding: 8px 10px; }
+            .theme-label { display: none; }
+            h1 { font-size: 2.45rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page-shell">
+    <nav class="topbar" aria-label="Page controls">
+        <button class="control lang-toggle" id="langToggle" type="button" aria-label="Sprache wechseln">DE</button>
+        <button class="control" id="themeToggle" type="button" aria-label="Wechsle zu Dark Mode">
+            <svg class="control-icon" id="themeIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M21 12.5A8.5 8.5 0 1 1 11.5 3a7 7 0 0 0 9.5 9.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span class="theme-label" id="themeLabel">Dark mode</span>
+        </button>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-grid">
+            <div>
+                <span class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    <span data-i18n="eyebrow">NDM Monitoring</span>
+                </span>
+                <h1 data-i18n="title">Service uptime, clearly visible.</h1>
+                <p class="hero-lead" data-i18n="lead">
+                    A simple overview of your monitored services, their current status and uptime over the last 90 days.
+                </p>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat-value">{{ uptimes|length }}</span>
+                <span class="hero-stat-label" data-i18n="monitors">monitored services</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+        <div class="section-heading">
+            <div>
+                <h2 data-i18n="services_title">Monitored services</h2>
+                <p data-i18n="services_subtitle">Daily uptime over the last 90 days.</p>
+            </div>
+        </div>
+
+        {% if uptimes %}
+        <section class="monitor-list" aria-label="Monitored services">
+            {% for uptime in uptimes %}
+            <article class="monitor-card">
+                <div class="monitor-main">
+                    <div class="monitor-header">
+                        <div>
+                            <div class="monitor-title-row">
+                                {% if uptime.current %}
+                                    {% if uptime.current.status %}
+                                    <span class="status-dot {{ uptime.current.status }}" aria-hidden="true"></span>
+                                    {% elif uptime.current.is_up %}
+                                    <span class="status-dot up" aria-hidden="true"></span>
+                                    {% else %}
+                                    <span class="status-dot down" aria-hidden="true"></span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="status-dot" aria-hidden="true"></span>
+                                {% endif %}
+                                <h3 class="monitor-name">{{ uptime.monitor.name }}</h3>
+                                {% if uptime.monitor.check_type == "redis" %}
+                                <span class="monitor-type" data-i18n="type_redis">Redis PING</span>
+                                {% elif uptime.monitor.check_type == "tcp" %}
+                                <span class="monitor-type" data-i18n="type_tcp">TCP</span>
+                                {% else %}
+                                <span class="monitor-type" data-i18n="type_http">HTTP / HTTPS</span>
+                                {% endif %}
+                            </div>
+                            <p class="monitor-url" title="{{ uptime.monitor.url }}">{{ uptime.monitor.url }}</p>
+                        </div>
+
+                        <div class="uptime-number">
+                            {% if uptime.uptime.percentage is not None %}
+                            <strong>{{ uptime.uptime.percentage }}%</strong>
+                            {% else %}
+                            <strong>—</strong>
+                            {% endif %}
+                            <span data-i18n="last_90_days">last 90 days</span>
+                        </div>
+                    </div>
+
+                    <div class="status-line">
+                        {% if uptime.current %}
+                            {% if uptime.current.status == "up" %}
+                            <span class="status-badge up" data-i18n="status_up">Operational</span>
+                            {% elif uptime.current.status == "degraded" %}
+                            <span class="status-badge degraded" data-i18n="status_degraded">Degraded</span>
+                            {% elif uptime.current.status == "partial_outage" %}
+                            <span class="status-badge partial_outage" data-i18n="status_partial_outage">Partial outage</span>
+                            {% elif uptime.current.status == "major_outage" %}
+                            <span class="status-badge major_outage" data-i18n="status_major_outage">Major outage</span>
+                            {% elif uptime.current.is_up %}
+                            <span class="status-badge up" data-i18n="status_up">Operational</span>
+                            {% else %}
+                            <span class="status-badge down" data-i18n="status_down">Down</span>
+                            {% endif %}
+                            <span class="current-meta">
+                                {% if uptime.monitor.check_type == "redis" %}
+                                    Redis PING
+                                {% elif uptime.monitor.check_type == "tcp" %}
+                                    TCP
+                                {% elif uptime.current.status_code %}
+                                    HTTP {{ uptime.current.status_code }}
+                                {% endif %}
+                                {% if uptime.current.response_time_ms is not None %}
+                                    · {{ uptime.current.response_time_ms }} ms
+                                {% endif %}
+                                {% if uptime.current.error %}
+                                    · {{ uptime.current.error }}
+                                {% endif %}
+                            </span>
+                        {% else %}
+                            <span class="status-badge no-data" data-i18n="status_no_data">No data</span>
+                            <span class="current-meta" data-i18n="never_checked">This service has not been checked yet.</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="timeline-wrap">
+                        <div class="timeline" role="img" aria-label="90-day uptime history">
+                            {% for day in uptime.uptime.days %}
+                            <span
+                                class="day {% if day.status == "no_data" %}no-data{% else %}{{ day.status }}{% endif %}"
+                                data-status="{{ day.status }}"
+                                data-date="{{ day.date|date:'Y-m-d' }}"
+                                data-percentage="{{ day.percentage|default_if_none:'' }}"
+                                data-checks="{{ day.checks_up }}/{{ day.checks_total }}"
+                                aria-hidden="true">
+                            </span>
+                            {% endfor %}
+                        </div>
+                        <div class="timeline-labels">
+                            <span data-i18n="older">90-day history</span>
+                            <span data-i18n="today">Today</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="monitor-footer">
+                    <div class="legend" aria-hidden="true">
+                        <span class="legend-item"><span class="legend-dot up"></span><span data-i18n="legend_up">Operational</span></span>
+                        <span class="legend-item"><span class="legend-dot degraded"></span><span data-i18n="legend_degraded">Degraded</span></span>
+                        <span class="legend-item"><span class="legend-dot partial_outage"></span><span data-i18n="legend_partial_outage">Partial outage</span></span>
+                        <span class="legend-item"><span class="legend-dot major_outage"></span><span data-i18n="legend_major_outage">Major outage</span></span>
+                        <span class="legend-item"><span class="legend-dot no-data"></span><span data-i18n="legend_no_data">No data</span></span>
+                    </div>
+                    <span>
+                        <span data-i18n="period">Period</span>:
+                        <strong>{{ uptime.uptime.period_days }}</strong>
+                        <span data-i18n="days">days</span>
+                    </span>
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+        {% else %}
+        <section class="empty">
+            <div class="empty-icon" aria-hidden="true">
+                <svg width="25" height="25" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 17V7m4 7V10m4 4V5m4 9V8m4 9V4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h2 data-i18n="empty_title">No monitors yet</h2>
+            <p data-i18n="empty_text">There are currently no enabled monitors to display.</p>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div>&copy; NDM</div>
+            <div class="footer-links">
+                <a href="{{ SITE_LICENSE_URL|default:'#' }}" data-i18n="license">License</a>
+                <a href="{{ SITE_GITHUB_URL|default:'#' }}" data-i18n="github">GitHub</a>
+                <a href="{{ SITE_IMPRESSUM_URL|default:'#' }}" data-i18n="impressum">Impressum</a>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+    const root = document.documentElement;
+    const langToggle = document.getElementById('langToggle');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    const tooltip = document.getElementById('tooltip');
+    const STORAGE_THEME = 'ndm-theme';
+    const STORAGE_LANG = 'ndm-lang';
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const i18nNodes = document.querySelectorAll('[data-i18n]');
+
+    const translations = {
+        de: {
+            eyebrow: 'NDM Monitoring',
+            title: 'Service-Uptime, klar sichtbar.',
+            lead: 'Eine übersichtliche Darstellung deiner überwachten Services, ihres aktuellen Status und der Uptime der letzten 90 Tage.',
+            monitors: 'überwachte Services',
+            services_title: 'Überwachte Services',
+            services_subtitle: 'Tägliche Uptime der letzten 90 Tage.',
+            last_90_days: 'letzte 90 Tage',
+            status_up: 'Operational',
+            status_degraded: 'Beeinträchtigt',
+            status_partial_outage: 'Teilausfall',
+            status_major_outage: 'Schwerer Ausfall',
+            status_down: 'Ausgefallen',
+            status_no_data: 'Keine Daten',
+            never_checked: 'Dieser Service wurde noch nicht geprüft.',
+            older: '90-Tage-Verlauf',
+            today: 'Heute',
+            legend_up: 'Operational',
+            legend_degraded: 'Beeinträchtigt',
+            legend_partial_outage: 'Teilausfall',
+            legend_major_outage: 'Schwerer Ausfall',
+            legend_no_data: 'Keine Daten',
+            period: 'Zeitraum',
+            days: 'Tage',
+            empty_title: 'Noch keine Monitore',
+            empty_text: 'Aktuell sind keine aktivierten Monitore vorhanden.',
+            license: 'Lizenz',
+            github: 'GitHub',
+            impressum: 'Impressum',
+            theme_dark: 'Dark Mode',
+            theme_light: 'Light Mode',
+            day_no_data: 'Keine Checks',
+            day_checks: 'Checks',
+            day_up: 'Uptime',
+            type_http: 'HTTP / HTTPS',
+            type_redis: 'Redis PING',
+            type_tcp: 'TCP'
+        },
+        en: {
+            eyebrow: 'NDM Monitoring',
+            title: 'Service uptime, clearly visible.',
+            lead: 'A clear overview of your monitored services, their current status and uptime over the last 90 days.',
+            monitors: 'monitored services',
+            services_title: 'Monitored services',
+            services_subtitle: 'Daily uptime over the last 90 days.',
+            last_90_days: 'last 90 days',
+            status_up: 'Operational',
+            status_degraded: 'Degraded',
+            status_partial_outage: 'Partial outage',
+            status_major_outage: 'Major outage',
+            status_down: 'Down',
+            status_no_data: 'No data',
+            never_checked: 'This service has not been checked yet.',
+            older: '90-day history',
+            today: 'Today',
+            legend_up: 'Operational',
+            legend_degraded: 'Degraded',
+            legend_partial_outage: 'Partial outage',
+            legend_major_outage: 'Major outage',
+            legend_no_data: 'No data',
+            period: 'Period',
+            days: 'days',
+            empty_title: 'No monitors yet',
+            empty_text: 'There are currently no enabled monitors to display.',
+            license: 'License',
+            github: 'GitHub',
+            impressum: 'Impressum',
+            theme_dark: 'Dark mode',
+            theme_light: 'Light mode',
+            day_no_data: 'No checks',
+            day_checks: 'Checks',
+            day_up: 'Uptime',
+            type_http: 'HTTP / HTTPS',
+            type_redis: 'Redis PING',
+            type_tcp: 'TCP'
+        }
+    };
+
+    function currentLang() {
+        return root.getAttribute('lang') === 'de' ? 'de' : 'en';
+    }
+
+    function applyLanguage(lang) {
+        if (!translations[lang]) lang = 'en';
+        root.setAttribute('lang', lang);
+        langToggle.textContent = lang === 'de' ? 'EN' : 'DE';
+        langToggle.setAttribute(
+            'aria-label',
+            lang === 'de' ? 'Switch language to English' : 'Sprache auf Deutsch wechseln'
+        );
+
+        i18nNodes.forEach(function (node) {
+            const key = node.getAttribute('data-i18n');
+            if (translations[lang][key]) node.textContent = translations[lang][key];
+        });
+
+        updateThemeLabel();
+    }
+
+    function updateThemeLabel() {
+        const lang = currentLang();
+        const dark = root.getAttribute('data-theme') === 'dark';
+        themeLabel.textContent = dark ? translations[lang].theme_light : translations[lang].theme_dark;
+        themeToggle.setAttribute(
+            'aria-label',
+            dark
+                ? (lang === 'de' ? 'Wechsle zu Light Mode' : 'Switch to Light Mode')
+                : (lang === 'de' ? 'Wechsle zu Dark Mode' : 'Switch to Dark Mode')
+        );
+    }
+
+    function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        updateThemeLabel();
+    }
+
+    function formatDate(dateString) {
+        const date = new Date(dateString + 'T12:00:00');
+        return new Intl.DateTimeFormat(currentLang() === 'de' ? 'de-DE' : 'en-US', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+        }).format(date);
+    }
+
+    function showTooltip(event, day) {
+        const lang = translations[currentLang()];
+        const status = day.dataset.status;
+        const percentage = day.dataset.percentage;
+        const checks = day.dataset.checks;
+        let content = '<strong>' + formatDate(day.dataset.date) + '</strong><br>';
+
+        if (status === 'no_data') {
+            content += lang.day_no_data;
+        } else {
+            content += lang.day_up + ': <strong>' + (percentage || '0') + '%</strong><br>';
+            content += lang.day_checks + ': ' + checks;
+        }
+
+        tooltip.innerHTML = content;
+        tooltip.classList.add('visible');
+
+        const offset = 12;
+        let x = event.clientX + offset;
+        let y = event.clientY + offset;
+        const rect = tooltip.getBoundingClientRect();
+
+        if (x + rect.width > window.innerWidth - 8) x = event.clientX - rect.width - offset;
+        if (y + rect.height > window.innerHeight - 8) y = event.clientY - rect.height - offset;
+
+        tooltip.style.left = Math.max(8, x) + 'px';
+        tooltip.style.top = Math.max(8, y) + 'px';
+    }
+
+    function hideTooltip() {
+        tooltip.classList.remove('visible');
+    }
+
+    document.querySelectorAll('.day').forEach(function (day) {
+        day.addEventListener('mouseenter', function (event) { showTooltip(event, day); });
+        day.addEventListener('mousemove', function (event) { showTooltip(event, day); });
+        day.addEventListener('mouseleave', hideTooltip);
+        day.addEventListener('focus', function () { showTooltip({ clientX: 20, clientY: 20 }, day); });
+        day.addEventListener('blur', hideTooltip);
+    });
+
+    const savedLang = localStorage.getItem(STORAGE_LANG);
+    const browserLang = navigator.language && navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en';
+    applyLanguage(savedLang || browserLang);
+
+    langToggle.addEventListener('click', function () {
+        const next = currentLang() === 'de' ? 'en' : 'de';
+        localStorage.setItem(STORAGE_LANG, next);
+        applyLanguage(next);
+        document.querySelectorAll('.day').forEach(function (day) {
+            if (day.matches(':hover')) showTooltip({ clientX: 20, clientY: 20 }, day);
+        });
+    });
+
+    const savedTheme = localStorage.getItem(STORAGE_THEME);
+    applyTheme(savedTheme || (prefersDark.matches ? 'dark' : 'light'));
+
+    themeToggle.addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(STORAGE_THEME, next);
+        applyTheme(next);
+    });
+
+    prefersDark.addEventListener('change', function (event) {
+        if (!localStorage.getItem(STORAGE_THEME)) {
+            applyTheme(event.matches ? 'dark' : 'light');
+        }
+    });
+}());
+</script>
+</body>
+</html>
+
