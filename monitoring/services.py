@@ -169,6 +169,7 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
         "monitor": {
             "id": monitor.id,
             "name": monitor.name,
+            "check_type": monitor.check_type,
             "url": monitor.url,
         },
         "current": (

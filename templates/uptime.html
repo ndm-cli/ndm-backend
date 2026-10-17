@@ -289,6 +289,22 @@
             letter-spacing: -.025em;
         }
 
+        .monitor-type {
+            display: inline-flex;
+            align-items: center;
+            min-height: 23px;
+            padding: 3px 8px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--muted);
+            background: var(--surface-soft);
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .035em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
         .monitor-url {
             margin: 5px 0 0 22px;
             max-width: 650px;
@@ -638,6 +654,13 @@
                                     <span class="status-dot" aria-hidden="true"></span>
                                 {% endif %}
                                 <h3 class="monitor-name">{{ uptime.monitor.name }}</h3>
+                                {% if uptime.monitor.check_type == "redis" %}
+                                <span class="monitor-type" data-i18n="type_redis">Redis PING</span>
+                                {% elif uptime.monitor.check_type == "tcp" %}
+                                <span class="monitor-type" data-i18n="type_tcp">TCP</span>
+                                {% else %}
+                                <span class="monitor-type" data-i18n="type_http">HTTP / HTTPS</span>
+                                {% endif %}
                             </div>
                             <p class="monitor-url" title="{{ uptime.monitor.url }}">{{ uptime.monitor.url }}</p>
                         </div>
@@ -660,11 +683,18 @@
                             <span class="status-badge down" data-i18n="status_down">Down</span>
                             {% endif %}
                             <span class="current-meta">
-                                {% if uptime.current.status_code %}
+                                {% if uptime.monitor.check_type == "redis" %}
+                                    Redis PING
+                                {% elif uptime.monitor.check_type == "tcp" %}
+                                    TCP
+                                {% elif uptime.current.status_code %}
                                     HTTP {{ uptime.current.status_code }}
                                 {% endif %}
                                 {% if uptime.current.response_time_ms is not None %}
                                     · {{ uptime.current.response_time_ms }} ms
+                                {% endif %}
+                                {% if uptime.current.error %}
+                                    · {{ uptime.current.error }}
                                 {% endif %}
                             </span>
                         {% else %}
@@ -776,7 +806,10 @@
             theme_light: 'Light Mode',
             day_no_data: 'Keine Checks',
             day_checks: 'Checks',
-            day_up: 'Uptime'
+            day_up: 'Uptime',
+            type_http: 'HTTP / HTTPS',
+            type_redis: 'Redis PING',
+            type_tcp: 'TCP'
         },
         en: {
             eyebrow: 'NDM Monitoring',
@@ -806,7 +839,10 @@
             theme_light: 'Light mode',
             day_no_data: 'No checks',
             day_checks: 'Checks',
-            day_up: 'Uptime'
+            day_up: 'Uptime',
+            type_http: 'HTTP / HTTPS',
+            type_redis: 'Redis PING',
+            type_tcp: 'TCP'
         }
     };
 
