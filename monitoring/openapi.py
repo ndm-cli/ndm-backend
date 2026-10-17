@@ -12,6 +12,7 @@ UPTIME_RESPONSE_EXAMPLE = {
   },
   "current": {
     "is_up": True,
+    "status": "operational",
     "response_time_ms": 84,
     "status_code": 200,
     "checked_at": "2026-09-28T13:00:00Z"
@@ -22,7 +23,7 @@ UPTIME_RESPONSE_EXAMPLE = {
     "days": [
       {
         "date": "2026-09-28",
-        "status": "up",
+        "status": "operational",
         "percentage": 100.0,
         "checks_total": 288,
         "checks_up": 288
@@ -40,6 +41,20 @@ UPTIME_RESPONSE_EXAMPLE = {
         "percentage": None,
         "checks_total": 0,
         "checks_up": 0
+      },
+      {
+        "date": "2026-09-25",
+        "status": "partial_outage",
+        "percentage": 100.0,
+        "checks_total": 288,
+        "checks_up": 150
+      },
+      {
+        "date": "2026-09-24",
+        "status": "major_outage",
+        "percentage": 100.0,
+        "checks_total": 288,
+        "checks_up": 100
       }
     ]
   }
