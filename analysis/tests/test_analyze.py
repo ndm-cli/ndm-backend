@@ -1,4 +1,4 @@
-from unittest.mock import patch, AsyncMock
+from unittest.mock import patch, AsyncMock, MagicMock
 
 from django.test import TestCase, AsyncClient
 
@@ -30,23 +30,29 @@ class AnalyzeAPIViewTests(TestCase):
             "details": {},
         }
 
-    @patch(
-        "analysis.views.resolve_package",
-        new_callable=AsyncMock,
-    )
-    @patch(
-        "analysis.views.analyze_package",
-        new_callable=AsyncMock,
-    )
-    @patch("analysis.services.locks.cache.delete", return_value=True)
-    @patch("analysis.services.locks.cache.add", return_value=True)
-    async def test_analyze_package(self, mock_cache_add, mock_cache_delete, mock_analyze, mock_resolve):
+    @patch("analysis.services.locks.cache.set", return_value=True)
+    @patch("analysis.services.locks.cache.lock")
+    @patch("analysis.views.save_analysis", new_callable=AsyncMock)
+    @patch("analysis.views.resolve_package", new_callable=AsyncMock)
+    @patch("analysis.views.analyze_package", new_callable=AsyncMock)
+    async def test_analyze_package(
+            self,
+            mock_analyze,
+            mock_resolve,
+            mock_save_analysis,
+            mock_cache_lock,
+            mock_cache_set
+    ):
         mock_resolve.return_value = {
             "package": self.package,
             "version": self.version,
         }
 
         mock_analyze.return_value = self.analysis_result
+
+        mock_lock = MagicMock()
+        mock_lock.acquire.return_value = True
+        mock_cache_lock.return_value = mock_lock
 
         response = await self.client.post(
             self.url,
@@ -58,7 +64,6 @@ class AnalyzeAPIViewTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-
         self.assertEqual(response.data["package"], self.package)
         self.assertEqual(response.data["version"], self.version)
         self.assertFalse(response.data["cached"])
@@ -73,6 +78,10 @@ class AnalyzeAPIViewTests(TestCase):
             package=self.package,
             version=self.version,
         )
+
+        mock_cache_lock.assert_called_once()
+        mock_lock.acquire.assert_called_once_with(blocking=False)
+        mock_lock.release.assert_called_once()
 
     @patch(
         "analysis.views.resolve_package",
@@ -119,6 +128,8 @@ class AnalyzeAPIViewTests(TestCase):
 
         mock_analyze.assert_not_awaited()
 
+    @patch("analysis.services.locks.cache.set", return_value=True)
+    @patch("analysis.services.locks.cache.lock")
     @patch(
         "analysis.views.resolve_package",
         new_callable=AsyncMock,
@@ -127,14 +138,12 @@ class AnalyzeAPIViewTests(TestCase):
         "analysis.views.analyze_package",
         new_callable=AsyncMock,
     )
-    @patch("analysis.services.locks.cache.delete", return_value=True)
-    @patch("analysis.services.locks.cache.add", return_value=True)
     async def test_analysis_is_saved_to_cache(
-        self,
-        mock_cache_add,
-        mock_cache_delete,
-        mock_analyze,
-        mock_resolve,
+            self,
+            mock_analyze,
+            mock_resolve,
+            mock_cache_lock,
+            mock_cache_set
     ):
         mock_resolve.return_value = {
             "package": self.package,
@@ -142,6 +151,10 @@ class AnalyzeAPIViewTests(TestCase):
         }
 
         mock_analyze.return_value = self.analysis_result
+
+        mock_lock = MagicMock()
+        mock_lock.acquire.return_value = True
+        mock_cache_lock.return_value = mock_lock
 
         response = await self.client.post(
             self.url,
@@ -160,7 +173,14 @@ class AnalyzeAPIViewTests(TestCase):
         )
 
         self.assertEqual(analysis.result, self.analysis_result)
-        self.assertEqual(analysis.duration_ms, response.data["duration_ms"])
+        self.assertEqual(
+            analysis.duration_ms,
+            response.data["duration_ms"],
+        )
+
+        mock_cache_lock.assert_called_once()
+        mock_lock.acquire.assert_called_once_with(blocking=False)
+        mock_lock.release.assert_called_once()
 
     async def test_package_is_required(self):
         response = await self.client.post(
