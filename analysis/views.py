@@ -5,7 +5,8 @@ from rest_framework.response import Response
 from adrf.views import APIView
 
 from analysis.serializers import AnalyzeSerializer
-from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response, package_analysis_lock, lock_wait, package_analysis_unlock
+from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response, \
+    package_analysis_lock, lock_wait, package_analysis_unlock, keep_package_analysis_lock_alive
 from analysis.openapi import ANALYZE_SCHEMA
 import logging
 
@@ -39,27 +40,38 @@ class AnalyzeAPIView(APIView):
         lock_key = f"lock:{package}@{version}"
         complete_key = f"{package}@{version}:complete"
 
-        lock_acquired = package_analysis_lock(lock_key) # Acquire a lock for the package analysis
+        lock = package_analysis_lock(lock_key) # Acquire a lock for the package analysis
 
-        if lock_acquired:
-            start = time.perf_counter()
+        if lock is not None: # If the lock is acquired, run the analysis
+            renewal_task = asyncio.create_task(keep_package_analysis_lock_alive(lock)) # Keep the lock alive while the
 
-            analysis_result = await analyze_package( # run analysis
-                package=package,
-                version=version
-            )
+            try:
+                start = time.perf_counter()
 
-            duration_ms = round((time.perf_counter() - start) * 1000)
+                analysis_result = await analyze_package( # run analysis
+                    package=package,
+                    version=version
+                )
 
-            await save_analysis( # save the analysis result
-                package=package,
-                version=version,
-                result=analysis_result,
-                duration_ms=duration_ms,
-            )
-            package_analysis_unlock(lock_key=lock_key, complete_key=complete_key)
+                duration_ms = round((time.perf_counter() - start) * 1000)
+
+                await save_analysis( # save the analysis result
+                    package=package,
+                    version=version,
+                    result=analysis_result,
+                    duration_ms=duration_ms,
+                )
+            finally:
+                renewal_task.cancel() # Cancel the lock renewal task
+                try:
+                    await renewal_task
+                except asyncio.CancelledError:
+                    pass
+                package_analysis_unlock(lock=lock, complete_key=complete_key)
         else:
-            completed = lock_wait(complete_key=complete_key) # Wait for the analysis to complete
+            completed = await lock_wait(
+                complete_key=complete_key,
+            ) # Wait for the analysis to complete
 
             if not completed: # If the analysis is not completed within the timeout, return a 504 Gateway Timeout response
                 return Response(
