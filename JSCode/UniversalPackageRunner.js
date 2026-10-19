@@ -127,8 +127,8 @@ function isClass(fn) {
 const functionRegistry = [];
 const visited = new WeakSet();
 
-function scan(value, currentPath = "", depth = 0, MAX_DEPTH = 2) {
-  //IMPORTANT max_Deth 2 only for testing
+function scan(value, currentPath = "", depth = 0, MAX_DEPTH = 5) {
+  //IMPORTANT 5 is good value, but it could be higher for more safety
   if (value === null || value === undefined || depth > MAX_DEPTH) return;
 
   const type = typeof value;
