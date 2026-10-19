@@ -133,102 +133,111 @@ function isClass(fn) {
   return typeof fn === "function" && /^class\s/.test(fn.toString());
 }
 
+// The recursive scanner got replaced by Breadth-First Search
 const functionRegistry = [];
 const visited = new WeakSet();
-const MAX_REGISTRY_SIZE = 300; // HARD LIMIT AGAINST RAM OVERFLOW
+const MAX_REGISTRY_SIZE = 300;
 
-function scan(value, currentPath = "", depth = 0, MAX_DEPTH = 5) {
-  // Stop immediately if too many functions have been collected (prevents out-of-memory errors in proxies)
-  if (functionRegistry.length >= MAX_REGISTRY_SIZE) return;
-  if (value === null || value === undefined || depth > MAX_DEPTH) return;
+function scan(rootValue) {
+  // A queue stores the objects that still need to be searched.
+  const queue = [{ value: rootValue, path: "", depth: 0 }];
+  const MAX_DEPTH = 5;
 
-  // Loop detection for repeating proxy chains
-  if (currentPath) {
-    const parts = currentPath.split(".");
-    const uniquePartsCount = new Set(parts).size;
-    // If the path is long but contains an extremely high number of duplicate words -> cancel
-    if (parts.length > 3 && uniquePartsCount < parts.length / 1.5) return;
-  }
+  while (queue.length > 0 && functionRegistry.length < MAX_REGISTRY_SIZE) {
+    // shift() always retrieves the frontmost element (breadth-first instead of depth-first)
+    const { value, path: currentPath, depth } = queue.shift();
 
-  const type = typeof value;
+    if (value === null || value === undefined || depth > MAX_DEPTH) continue;
 
-  if (type === "function") {
-    const isCtor = isClass(value);
-    const params = getParamNames(value);
-    const arity = value.length;
-
-    let invocationType = "DIRECT";
-    if (isCtor) {
-      invocationType = "CONSTRUCTOR";
-    } else if (currentPath.includes(".")) {
-      invocationType = "METHOD";
+    // Loop detection for repeating proxy chains
+    if (currentPath) {
+      const parts = currentPath.split(".");
+      const uniquePartsCount = new Set(parts).size;
+      if (parts.length > 3 && uniquePartsCount < parts.length / 1.5) continue;
     }
 
-    const fakeArgs = params.map((p, i) => generateFakeArg(p, i));
-    while (fakeArgs.length < arity) {
-      fakeArgs.push(generateFakeArg("", fakeArgs.length));
-    }
+    const type = typeof value;
 
-    const fnDescriptor = {
-      path: currentPath,
-      name: value.name || currentPath.split(".").pop() || "anonymous",
-      arity: arity,
-      params: params,
-      fakeArgs: fakeArgs,
-      invocationType: invocationType,
-      isAsync: value.constructor.name === "AsyncFunction",
+    if (type === "function") {
+      const isCtor = isClass(value);
+      const params = getParamNames(value);
+      const arity = value.length;
 
-      getCallSnippet: () => {
-        const argsStr = fakeArgs
-          .map((a) => (typeof a === "function" ? "()=>{}" : JSON.stringify(a)))
-          .join(", ");
-        const targetLabel = currentPath ? `pkg.${currentPath}` : "pkg";
-        if (invocationType === "CONSTRUCTOR") {
-          return `new ${targetLabel}(${argsStr})`;
-        }
-        return `${targetLabel}(${argsStr})`;
-      },
-    };
-
-    functionRegistry.push(fnDescriptor);
-  }
-
-  if (type !== "object" && type !== "function") return;
-
-  if (visited.has(value)) return;
-  visited.add(value);
-
-  // Scan prototype chain & symbols
-  const symbols = Object.getOwnPropertySymbols(value);
-  const proto = Object.getPrototypeOf(value);
-  const protoKeys = proto && proto !== Object.prototype ? Object.getOwnPropertyNames(proto) : [];
-
-  const keys = [
-    ...Object.keys(value),
-    ...Object.getOwnPropertyNames(value),
-    ...symbols,
-    ...protoKeys,
-  ];
-  const uniqueKeys = Array.from(new Set(keys));
-
-  for (const key of uniqueKeys) {
-    if (functionRegistry.length >= MAX_REGISTRY_SIZE) break;
-    if (key === "prototype" || key === "__proto__" || key === "constructor") continue;
-
-    try {
-      const descriptor = Object.getOwnPropertyDescriptor(value, key);
-      let child;
-
-      if (descriptor && descriptor.get) {
-        child = descriptor.get.call(value);
-      } else {
-        child = value[key];
+      let invocationType = "DIRECT";
+      if (isCtor) {
+        invocationType = "CONSTRUCTOR";
+      } else if (currentPath.includes(".")) {
+        invocationType = "METHOD";
       }
 
-      const childPath = currentPath ? `${currentPath}.${String(key)}` : String(key);
-      scan(child, childPath, depth + 1, MAX_DEPTH);
-    } catch {
-      // Ignore getters throwing errors
+      const fakeArgs = params.map((p, i) => generateFakeArg(p, i));
+      while (fakeArgs.length < arity) {
+        fakeArgs.push(generateFakeArg("", fakeArgs.length));
+      }
+
+      const fnDescriptor = {
+        path: currentPath,
+        name: value.name || currentPath.split(".").pop() || "anonymous",
+        arity: arity,
+        params: params,
+        fakeArgs: fakeArgs,
+        invocationType: invocationType,
+        isAsync: value.constructor.name === "AsyncFunction",
+
+        getCallSnippet: () => {
+          const argsStr = fakeArgs
+            .map((a) => (typeof a === "function" ? "()=>{}" : JSON.stringify(a)))
+            .join(", ");
+          const targetLabel = currentPath ? `pkg.${currentPath}` : "pkg";
+          if (invocationType === "CONSTRUCTOR") {
+            return `new ${targetLabel}(${argsStr})`;
+          }
+          return `${targetLabel}(${argsStr})`;
+        },
+      };
+
+      functionRegistry.push(fnDescriptor);
+    }
+
+    if (type !== "object" && type !== "function") continue;
+
+    if (visited.has(value)) continue;
+    visited.add(value);
+
+    // Scan prototype chain & symbols
+    const symbols = Object.getOwnPropertySymbols(value);
+    const proto = Object.getPrototypeOf(value);
+    const protoKeys = proto && proto !== Object.prototype ? Object.getOwnPropertyNames(proto) : [];
+
+    const keys = [
+      ...Object.keys(value),
+      ...Object.getOwnPropertyNames(value),
+      ...symbols,
+      ...protoKeys,
+    ];
+    const uniqueKeys = Array.from(new Set(keys));
+
+    for (const key of uniqueKeys) {
+      if (functionRegistry.length >= MAX_REGISTRY_SIZE) break;
+      if (key === "prototype" || key === "__proto__" || key === "constructor") continue;
+
+      try {
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        let child;
+
+        if (descriptor && descriptor.get) {
+          child = descriptor.get.call(value);
+        } else {
+          child = value[key];
+        }
+
+        const childPath = currentPath ? `${currentPath}.${String(key)}` : String(key);
+        
+        // Hang children at the back of the queue (standard for BFS)
+        queue.push({ value: child, path: childPath, depth: depth + 1 });
+      } catch {
+        // Ignore getters throwing errors
+      }
     }
   }
 }
