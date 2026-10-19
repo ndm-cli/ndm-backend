@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { generateFakeArg } = require("../utils/GenerateFakeArg");
+const { generateFakeArg } = require("../UniversalPackageRunner.js");
 
 test("generateFakeArg: callback heuristic returns a function", () => {
   const arg = generateFakeArg("onSuccessCallback");

@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { getParamNames } = require("../utils/GetParamNames");
+const { getParamNames } = require("../UniversalPackageRunner.js");
 
 test("getParamNames: extracts parameters from standard function", () => {
   function example(a, b, callback) {}
