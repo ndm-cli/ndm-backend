@@ -1,26 +1,30 @@
-const packageName = process.argv[2];
+const packageName = require.main === module ? process.argv[2] : null;
 
-if (!packageName) {
+if (require.main === module && !packageName) {
   console.error("Please provide a package name: node UniversalPackageRunner.js <package-name>");
   process.exit(1);
 }
 
 // 1. Prevent packages from killing the runner via process.exit()
 const originalExit = process.exit;
-process.exit = (code) => {
-  // Suppress exit calls triggered internally by tested packages
-};
+if (require.main === module) {
+  process.exit = (code) => {
+    // Suppress exit calls triggered internally by tested packages
+  };
 
-// 2. Global safety handlers for unhandled background errors
-process.on("unhandledRejection", () => {});
-process.on("uncaughtException", () => {});
+  // 2. Global safety handlers for unhandled background errors
+  process.on("unhandledRejection", () => {});
+  process.on("uncaughtException", () => {});
+}
 
-let pkg;
-try {
-  pkg = require(packageName);
-} catch (err) {
-  console.error(`Failed to load package "${packageName}":`, err.message);
-  originalExit(1);
+let pkg = null;
+if (packageName) {
+  try {
+    pkg = require(packageName);
+  } catch (err) {
+    console.error(`Failed to load package "${packageName}":`, err.message);
+    originalExit(1);
+  }
 }
 
 // DUMMY ARGUMENT GENERATOR FOR DYNAMIC CALLS
@@ -73,7 +77,7 @@ function generateFakeArg(paramName = "", index = 0) {
   if (name.includes("path") || name.includes("file") || name.includes("url")) {
     return "test_value";
   }
-  // Config & Options Objects
+  // Config & Options Objects (including destructuring '{')
   if (
     paramName.startsWith("{") ||
     name.includes("opt") ||
@@ -106,7 +110,7 @@ function generateFakeArg(paramName = "", index = 0) {
   return defaults[index % defaults.length];
 }
 
-// PARSER
+// PARSER: Extracts parameter names from functions
 
 function getParamNames(fn) {
   try {
@@ -127,29 +131,27 @@ function getParamNames(fn) {
   }
 }
 
-// Recursive Scanner
+// RECURSIVE SCANNER (Breadth-First Search with proxy loop protection)
 
 function isClass(fn) {
   return typeof fn === "function" && /^class\s/.test(fn.toString());
 }
 
-// The recursive scanner got replaced by Breadth-First Search
 const functionRegistry = [];
 const visited = new WeakSet();
 const MAX_REGISTRY_SIZE = 300;
 
 function scan(rootValue) {
-  // A queue stores the objects that still need to be searched.
+  if (!rootValue) return;
   const queue = [{ value: rootValue, path: "", depth: 0 }];
   const MAX_DEPTH = 5;
 
   while (queue.length > 0 && functionRegistry.length < MAX_REGISTRY_SIZE) {
-    // shift() always retrieves the frontmost element (breadth-first instead of depth-first)
     const { value, path: currentPath, depth } = queue.shift();
 
     if (value === null || value === undefined || depth > MAX_DEPTH) continue;
 
-    // Loop detection for repeating proxy chains
+    // Loop detection for repeating proxy chains (e.g. red.bold.red)
     if (currentPath) {
       const parts = currentPath.split(".");
       const uniquePartsCount = new Set(parts).size;
@@ -232,8 +234,6 @@ function scan(rootValue) {
         }
 
         const childPath = currentPath ? `${currentPath}.${String(key)}` : String(key);
-        
-        // Hang children at the back of the queue (standard for BFS)
         queue.push({ value: child, path: childPath, depth: depth + 1 });
       } catch {
         // Ignore getters throwing errors
@@ -242,10 +242,7 @@ function scan(rootValue) {
   }
 }
 
-// Start scanning
-scan(pkg);
-
-// HELPER FOR TIMEOUT
+// HELPER FOR TIMEOUT PROTECTION
 function invokeWithTimeout(fn, args, invocationType, parentContext, timeoutMs = 2000) {
   return new Promise(async (resolve, reject) => {
     const timer = setTimeout(() => {
@@ -278,6 +275,8 @@ function invokeWithTimeout(fn, args, invocationType, parentContext, timeoutMs = 
 // ASYNC AUTOMATED TEST RUNNER
 
 async function runAll() {
+  if (!pkg) return;
+  
   console.log(`\n🔍 Discovered ${functionRegistry.length} function(s) in "${packageName}".`);
   console.log(`🚀 Executing functions...\n`);
 
@@ -335,9 +334,13 @@ async function runAll() {
   originalExit(0);
 }
 
-runAll();
+// Start scanning and running if executed directly in the sandbox/CLI
+if (require.main === module && pkg) {
+  scan(pkg);
+  runAll();
+}
 
-// Only export when not in sandbox
+// CONDITIONAL EXPORT FOR UNIT TESTS
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     generateFakeArg,
