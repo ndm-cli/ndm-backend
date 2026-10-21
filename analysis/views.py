@@ -1,12 +1,16 @@
 import time
 import asyncio
+
+from asgiref.sync import sync_to_async
 from django.utils import timezone
+from redis.exceptions import LockNotOwnedError
 from rest_framework.response import Response
 from adrf.views import APIView
 
 from analysis.serializers import AnalyzeSerializer
 from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response, \
-    package_analysis_lock, lock_wait, package_analysis_unlock, keep_package_analysis_lock_alive
+    package_analysis_lock, lock_wait, package_analysis_unlock, keep_package_analysis_lock_alive, acquire_analysis_slot, \
+    keep_analysis_slot_alive, release_analysis_slot
 from analysis.openapi import ANALYZE_SCHEMA
 import logging
 
@@ -43,7 +47,28 @@ class AnalyzeAPIView(APIView):
         lock = package_analysis_lock(lock_key) # Acquire a lock for the package analysis
 
         if lock is not None: # If the lock is acquired, run the analysis
-            renewal_task = asyncio.create_task(keep_package_analysis_lock_alive(lock)) # Keep the lock alive while the
+
+            slot_lock = await sync_to_async( # Acquire an analysis slot
+                acquire_analysis_slot,
+                thread_sensitive=False,
+            )()
+
+            if slot_lock is None: # If no analysis slot is available, release the package lock and return a 503 Service Unavailable response
+                try:
+                    lock.release()
+                except LockNotOwnedError:
+                    # The lock is no longer owned by this task.
+                    pass
+
+                return Response(
+                    {
+                        "error": "Maximum concurrent analyses reached. Please try again later."
+                    },
+                    status=503,
+                )
+
+            slot_alive = asyncio.create_task(keep_analysis_slot_alive(slot_lock)) # Keep the analysis slot alive while the analysis is running
+            renewal_task = asyncio.create_task(keep_package_analysis_lock_alive(lock)) # Keep the lock alive while the analysis is running
 
             try:
                 start = time.perf_counter()
@@ -63,11 +88,18 @@ class AnalyzeAPIView(APIView):
                 )
             finally:
                 renewal_task.cancel() # Cancel the lock renewal task
+                slot_alive.cancel() # Cancel the slot renewal task
                 try:
                     await renewal_task
                 except asyncio.CancelledError:
                     pass
-                package_analysis_unlock(lock=lock, complete_key=complete_key)
+                try:
+                    await slot_alive
+                except asyncio.CancelledError:
+                    pass
+                package_analysis_unlock(lock=lock, complete_key=complete_key) # TODO: Watch out, this is triggered even if the analysis fails, which might not be the desired behavior. Consider handling errors and only unlocking on success.
+                release_analysis_slot(slot_lock)
+
         else:
             completed = await lock_wait(
                 complete_key=complete_key,
