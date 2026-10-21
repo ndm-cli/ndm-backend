@@ -257,6 +257,14 @@ SPECTACULAR_SETTINGS = {
 
 ANALYSIS_CACHE_RETENTION_DAYS = 90
 
+NDM_MAX_CONCURRENT_ANALYSES = int(
+    os.getenv("NDM_MAX_CONCURRENT_ANALYSES", "4")
+)
+
+if NDM_MAX_CONCURRENT_ANALYSES < 1:
+    raise ValueError(
+        "NDM_MAX_CONCURRENT_ANALYSES must be at least 1"
+    )
 # Log settings
 LOGGING = {
     "version": 1,
