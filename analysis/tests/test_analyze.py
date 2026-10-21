@@ -50,9 +50,16 @@ class AnalyzeAPIViewTests(TestCase):
 
         mock_analyze.return_value = self.analysis_result
 
-        mock_lock = MagicMock()
-        mock_lock.acquire.return_value = True
-        mock_cache_lock.return_value = mock_lock
+        package_lock = MagicMock()
+        package_lock.acquire.return_value = True
+
+        slot_lock = MagicMock()
+        slot_lock.acquire.return_value = True
+
+        mock_cache_lock.side_effect = [
+            package_lock,
+            slot_lock,
+        ]
 
         response = await self.client.post(
             self.url,
@@ -79,9 +86,25 @@ class AnalyzeAPIViewTests(TestCase):
             version=self.version,
         )
 
-        mock_cache_lock.assert_called_once()
-        mock_lock.acquire.assert_called_once_with(blocking=False)
-        mock_lock.release.assert_called_once()
+        self.assertEqual(mock_cache_lock.call_count, 2)
+
+        mock_cache_lock.assert_any_call(
+            "lock:express@5.1.0",
+            timeout=120,
+            thread_local=False,
+        )
+
+        mock_cache_lock.assert_any_call(
+            "ndm:analysis:slot:0",
+            timeout=120,
+            thread_local=False,
+        )
+
+        package_lock.acquire.assert_called_once_with(blocking=False)
+        slot_lock.acquire.assert_called_once_with(blocking=False)
+
+        package_lock.release.assert_called_once()
+        slot_lock.release.assert_called_once()
 
     @patch(
         "analysis.views.resolve_package",
@@ -152,9 +175,16 @@ class AnalyzeAPIViewTests(TestCase):
 
         mock_analyze.return_value = self.analysis_result
 
-        mock_lock = MagicMock()
-        mock_lock.acquire.return_value = True
-        mock_cache_lock.return_value = mock_lock
+        package_lock = MagicMock()
+        package_lock.acquire.return_value = True
+
+        slot_lock = MagicMock()
+        slot_lock.acquire.return_value = True
+
+        mock_cache_lock.side_effect = [
+            package_lock,
+            slot_lock,
+        ]
 
         response = await self.client.post(
             self.url,
@@ -178,9 +208,25 @@ class AnalyzeAPIViewTests(TestCase):
             response.data["duration_ms"],
         )
 
-        mock_cache_lock.assert_called_once()
-        mock_lock.acquire.assert_called_once_with(blocking=False)
-        mock_lock.release.assert_called_once()
+        self.assertEqual(mock_cache_lock.call_count, 2)
+
+        mock_cache_lock.assert_any_call(
+            "lock:express@5.1.0",
+            timeout=120,
+            thread_local=False,
+        )
+
+        mock_cache_lock.assert_any_call(
+            "ndm:analysis:slot:0",
+            timeout=120,
+            thread_local=False,
+        )
+
+        package_lock.acquire.assert_called_once_with(blocking=False)
+        slot_lock.acquire.assert_called_once_with(blocking=False)
+
+        package_lock.release.assert_called_once()
+        slot_lock.release.assert_called_once()
 
     async def test_package_is_required(self):
         response = await self.client.post(
