@@ -14,10 +14,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js 24
         uses: actions/setup-node@8f152de45cc393bb48ce5d89d36b731f54556e65 # v4 (nicht die aktuellste Version)
         with:
-          node-version: '22'
+          node-version: 24
 
       - name: JS Unit Tests
         run: node --test JSCode/tests/*.test.js
