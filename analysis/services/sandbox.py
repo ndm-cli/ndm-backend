@@ -29,7 +29,7 @@ async def analyze_package(package: str, version: str) -> dict:
         connection_config=config,
     )
 
-    sandbox_id = sandbox.id
+    sandbox_docker_name = f"sandbox-{sandbox.id}"
 
     try:
         await sandbox.commands.run(
@@ -81,7 +81,7 @@ async def analyze_package(package: str, version: str) -> dict:
 
         return {
             "status": "success",
-            "sandbox_info": sandbox_id,
+            "sandbox_docker_name": sandbox_docker_name,
             "implementation": "still in development",
             "output": output,
             "errors": errors,
