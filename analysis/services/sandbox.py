@@ -29,6 +29,8 @@ async def analyze_package(package: str, version: str) -> dict:
         connection_config=config,
     )
 
+    sandbox_info = sandbox.get_info()
+
     try:
         await sandbox.commands.run(
             "mkdir -p /tmp/project"
@@ -79,6 +81,7 @@ async def analyze_package(package: str, version: str) -> dict:
 
         return {
             "status": "success",
+            "sandbox_info": sandbox_info,
             "implementation": "still in development",
             "output": output,
             "errors": errors,
