@@ -4,7 +4,8 @@ version = "0.1.0"
 description = "This is the backend for the ndm cli tool. It's written in Python using the Django REST Framework. "
 readme = "README.md"
 authors = [
-    { name = "KArtoffelUTE", email = "j.gend@proton.me" }
+    { name = "KArtoffelUTE", email = "kartoffelute@ndm-cli.dev" },
+    { name = "entenUte", email = "entenute@ndm-cli.dev"}
 ]
 requires-python = ">=3.13"
 dependencies = [
