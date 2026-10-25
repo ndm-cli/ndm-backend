@@ -48,6 +48,7 @@ required_envs = [
     "DEBUG",
     "ALLOWED_HOSTS",
     "CSRF_TRUSTED_ORIGINS",
+    "REDIS_PASSWORD",
 ]
 
 for env in required_envs:
@@ -228,6 +229,8 @@ CACHES = {
         "TIMEOUT": 300,
     },
 }
+
+REDIS_PASSWORD = os.environ["REDIS_PASSWORD"]
 
 
 REST_FRAMEWORK = {
