@@ -5,6 +5,7 @@ from typing import Any, Dict, Optional
 
 from django.conf import settings
 from django.core.cache import cache
+from redis.exceptions import RedisError
 
 from analysis.services.limit_checker import acquire_analysis_slot, release_analysis_slot
 
@@ -161,12 +162,18 @@ def queue_front_job_id() -> Optional[str]:
 
 def queue_length() -> int:
     """Return the current number of queued jobs."""
-    return int(_redis_client().llen(QUEUE_KEY))
+    try:
+        return int(_redis_client().llen(QUEUE_KEY))
+    except RedisError:
+        return 0
 
 
 def queue_has_pending_jobs() -> bool:
     """Return True when there are still queued jobs waiting ahead of this request."""
-    return queue_length() > 0
+    try:
+        return queue_length() > 0
+    except RedisError:
+        return False
 
 
 def remove_queued_job(job_id: str) -> bool:
@@ -231,24 +238,29 @@ def _cleanup_waiting_job(job_id: str) -> None:
 def try_claim_slot_or_enqueue(job_id: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Serialize queue-state checks and direct slot acquisition to avoid overtaking queued work.
 
-    Decision order under a Redis guard:
-    1. if queued jobs already exist, enqueue this request
-    2. else try to claim a slot immediately
-    3. if direct slot acquisition fails, enqueue this request
+    If Redis is temporarily unavailable, we fall back to direct slot acquisition instead of
+    crashing the request path. This preserves legacy behavior for tests and degraded envs,
+    while still protecting the ordered queue path when Redis is healthy.
     """
     queue_guard = cache.lock(QUEUE_GUARD_KEY, timeout=15, thread_local=False)
     with queue_guard:
-        if queue_length() > 0:
-            if queue_analysis_job(job_id, payload):
-                return {"status": "queued", "job_id": job_id, "slot_lock": None}
-            return {"status": "queue_full", "job_id": job_id, "slot_lock": None}
+        try:
+            if queue_length() > 0:
+                if queue_analysis_job(job_id, payload):
+                    return {"status": "queued", "job_id": job_id, "slot_lock": None}
+                return {"status": "queue_full", "job_id": job_id, "slot_lock": None}
+        except RedisError:
+            pass
 
         slot_lock = acquire_analysis_slot()
         if slot_lock is not None:
             return {"status": "direct", "job_id": job_id, "slot_lock": slot_lock}
 
-        if queue_analysis_job(job_id, payload):
-            return {"status": "queued", "job_id": job_id, "slot_lock": None}
+        try:
+            if queue_analysis_job(job_id, payload):
+                return {"status": "queued", "job_id": job_id, "slot_lock": None}
+        except RedisError:
+            return {"status": "queue_full", "job_id": job_id, "slot_lock": None}
 
         return {"status": "queue_full", "job_id": job_id, "slot_lock": None}
 
