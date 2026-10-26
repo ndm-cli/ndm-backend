@@ -49,72 +49,74 @@ class AnalyzeAPIView(APIView):
 
         if lock is not None: # If the lock is acquired, run the analysis
 
-            job_id = str(uuid.uuid4())
-            decision = await sync_to_async(
-                try_claim_slot_or_enqueue,
-                thread_sensitive=False,
-            )(
-                job_id,
-                {"package": package, "version": version, "lock_key": lock_key},
-            )
+            renewal_task = asyncio.create_task(keep_package_analysis_lock_alive(lock))
 
-            if decision["status"] == "queue_full":
-                try:
-                    lock.release()
-                except LockNotOwnedError:
-                    pass
-                return Response(
-                    {"error": "Analysis queue is full. Please try again later."},
-                    status=503,
+            try:
+                job_id = str(uuid.uuid4())
+                decision = await sync_to_async(
+                    try_claim_slot_or_enqueue,
+                    thread_sensitive=False,
+                )(
+                    job_id,
+                    {"package": package, "version": version, "lock_key": lock_key},
                 )
 
-            if decision["status"] == "queued":
-                slot_lock = await wait_for_analysis_slot(job_id, timeout=300)
-                if slot_lock is None:
+                if decision["status"] == "queue_full":
                     try:
                         lock.release()
                     except LockNotOwnedError:
                         pass
-                    await sync_to_async(remove_queued_job, thread_sensitive=False)(job_id)
                     return Response(
-                        {"error": "Analysis queue timed out. Please try again later."},
-                        status=504,
+                        {"error": "Analysis queue is full. Please try again later."},
+                        status=503,
                     )
-            else:
-                slot_lock = decision["slot_lock"]
 
-            slot_alive = asyncio.create_task(keep_analysis_slot_alive(slot_lock)) # Keep the analysis slot alive while the analysis is running
-            renewal_task = asyncio.create_task(keep_package_analysis_lock_alive(lock)) # Keep the lock alive while the analysis is running
+                if decision["status"] == "queued":
+                    slot_lock = await wait_for_analysis_slot(job_id, timeout=300)
+                    if slot_lock is None:
+                        try:
+                            lock.release()
+                        except LockNotOwnedError:
+                            pass
+                        return Response(
+                            {"error": "Analysis queue timed out. Please try again later."},
+                            status=504,
+                        )
+                else:
+                    slot_lock = decision["slot_lock"]
 
-            try:
-                start = time.perf_counter()
+                slot_alive = asyncio.create_task(keep_analysis_slot_alive(slot_lock)) # Keep the analysis slot alive while the analysis is running
 
-                analysis_result = await analyze_package( # run analysis
-                    package=package,
-                    version=version
-                )
+                try:
+                    start = time.perf_counter()
 
-                duration_ms = round((time.perf_counter() - start) * 1000)
+                    analysis_result = await analyze_package( # run analysis
+                        package=package,
+                        version=version
+                    )
 
-                await save_analysis( # save the analysis result
-                    package=package,
-                    version=version,
-                    result=analysis_result,
-                    duration_ms=duration_ms,
-                )
+                    duration_ms = round((time.perf_counter() - start) * 1000)
+
+                    await save_analysis( # save the analysis result
+                        package=package,
+                        version=version,
+                        result=analysis_result,
+                        duration_ms=duration_ms,
+                    )
+                finally:
+                    slot_alive.cancel() # Cancel the slot renewal task
+                    try:
+                        await slot_alive
+                    except asyncio.CancelledError:
+                        pass
+                    package_analysis_unlock(lock=lock, complete_key=complete_key) # TODO: Watch out, this is triggered even if the analysis fails, which might not be the desired behavior. Consider handling errors and only unlocking on success.
+                    release_analysis_slot(slot_lock)
             finally:
-                renewal_task.cancel() # Cancel the lock renewal task
-                slot_alive.cancel() # Cancel the slot renewal task
+                renewal_task.cancel()
                 try:
                     await renewal_task
                 except asyncio.CancelledError:
                     pass
-                try:
-                    await slot_alive
-                except asyncio.CancelledError:
-                    pass
-                package_analysis_unlock(lock=lock, complete_key=complete_key) # TODO: Watch out, this is triggered even if the analysis fails, which might not be the desired behavior. Consider handling errors and only unlocking on success.
-                release_analysis_slot(slot_lock)
 
         else:
             completed = await lock_wait(
