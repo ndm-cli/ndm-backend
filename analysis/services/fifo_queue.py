@@ -3,7 +3,6 @@ import json
 import time
 from typing import Any, Dict, Optional
 
-from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.core.cache import cache
 
@@ -15,6 +14,7 @@ QUEUE_TTL_SECONDS = 3600
 QUEUE_WAIT_INTERVAL_SECONDS = 0.5
 DEFAULT_QUEUE_TIMEOUT_SECONDS = 300
 QUEUE_RESERVATION_TTL_SECONDS = 30
+QUEUE_GUARD_KEY = "ndm:analysis:queue:gate"
 
 
 def _queue_max_size() -> int:
@@ -159,6 +159,16 @@ def queue_front_job_id() -> Optional[str]:
         return None
 
 
+def queue_length() -> int:
+    """Return the current number of queued jobs."""
+    return int(_redis_client().llen(QUEUE_KEY))
+
+
+def queue_has_pending_jobs() -> bool:
+    """Return True when there are still queued jobs waiting ahead of this request."""
+    return queue_length() > 0
+
+
 def remove_queued_job(job_id: str) -> bool:
     """Remove one queued job by job id."""
     client = _redis_client()
@@ -180,27 +190,32 @@ def remove_queued_job(job_id: str) -> bool:
 
 
 async def wait_for_analysis_slot(job_id: str, timeout: int = DEFAULT_QUEUE_TIMEOUT_SECONDS):
-    """Wait until this job reaches the head of the queue and can claim a slot."""
+    """Wait until this job reaches the head of the queue and can claim a slot.
+
+    The polling itself stays asynchronous and only performs short Redis/slot checks in
+    worker threads, so a queued request no longer blocks an ASGI executor for minutes.
+    """
     deadline = time.monotonic() + timeout
 
     while time.monotonic() < deadline:
-        if await sync_to_async(queue_front_job_id, thread_sensitive=False)() == job_id:
-            if not await sync_to_async(reserve_queue_head, thread_sensitive=False)(job_id):
+        front_job_id = await asyncio.to_thread(queue_front_job_id)
+        if front_job_id == job_id:
+            if not await asyncio.to_thread(reserve_queue_head, job_id):
                 await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
                 continue
 
-            slot_lock = await sync_to_async(acquire_analysis_slot, thread_sensitive=False)()
+            slot_lock = await asyncio.to_thread(acquire_analysis_slot)
             if slot_lock is None:
-                await sync_to_async(requeue_reserved_job, thread_sensitive=False)(job_id)
+                await asyncio.to_thread(requeue_reserved_job, job_id)
                 await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
                 continue
 
-            await sync_to_async(clear_queue_reservation, thread_sensitive=False)(job_id)
+            await asyncio.to_thread(clear_queue_reservation, job_id)
             return slot_lock
 
         await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
 
-    await sync_to_async(_cleanup_waiting_job, thread_sensitive=False)(job_id)
+    await asyncio.to_thread(_cleanup_waiting_job, job_id)
     return None
 
 
@@ -213,12 +228,40 @@ def _cleanup_waiting_job(job_id: str) -> None:
     remove_queued_job(job_id)
 
 
+def try_claim_slot_or_enqueue(job_id: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Serialize queue-state checks and direct slot acquisition to avoid overtaking queued work.
+
+    Decision order under a Redis guard:
+    1. if queued jobs already exist, enqueue this request
+    2. else try to claim a slot immediately
+    3. if direct slot acquisition fails, enqueue this request
+    """
+    queue_guard = cache.lock(QUEUE_GUARD_KEY, timeout=15, thread_local=False)
+    with queue_guard:
+        if queue_length() > 0:
+            if queue_analysis_job(job_id, payload):
+                return {"status": "queued", "job_id": job_id, "slot_lock": None}
+            return {"status": "queue_full", "job_id": job_id, "slot_lock": None}
+
+        slot_lock = acquire_analysis_slot()
+        if slot_lock is not None:
+            return {"status": "direct", "job_id": job_id, "slot_lock": slot_lock}
+
+        if queue_analysis_job(job_id, payload):
+            return {"status": "queued", "job_id": job_id, "slot_lock": None}
+
+        return {"status": "queue_full", "job_id": job_id, "slot_lock": None}
+
+
 __all__ = [
     "queue_analysis_job",
     "queue_front_job_id",
+    "queue_length",
+    "queue_has_pending_jobs",
     "remove_queued_job",
     "reserve_queue_head",
     "requeue_reserved_job",
     "clear_queue_reservation",
     "wait_for_analysis_slot",
+    "try_claim_slot_or_enqueue",
 ]

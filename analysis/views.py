@@ -10,8 +10,8 @@ from adrf.views import APIView
 
 from analysis.serializers import AnalyzeSerializer
 from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response, \
-    package_analysis_lock, lock_wait, package_analysis_unlock, keep_package_analysis_lock_alive, acquire_analysis_slot, \
-    keep_analysis_slot_alive, release_analysis_slot, queue_analysis_job, wait_for_analysis_slot, remove_queued_job
+    package_analysis_lock, lock_wait, package_analysis_unlock, keep_package_analysis_lock_alive, \
+    keep_analysis_slot_alive, release_analysis_slot, wait_for_analysis_slot, remove_queued_job, try_claim_slot_or_enqueue
 from analysis.openapi import ANALYZE_SCHEMA
 import logging
 
@@ -49,30 +49,27 @@ class AnalyzeAPIView(APIView):
 
         if lock is not None: # If the lock is acquired, run the analysis
 
-            slot_lock = await sync_to_async( # Acquire an analysis slot
-                acquire_analysis_slot,
+            job_id = str(uuid.uuid4())
+            decision = await sync_to_async(
+                try_claim_slot_or_enqueue,
                 thread_sensitive=False,
-            )()
+            )(
+                job_id,
+                {"package": package, "version": version, "lock_key": lock_key},
+            )
 
-            if slot_lock is None: # If no analysis slot is available, release the package lock and return a 503 Service Unavailable response
-                job_id = str(uuid.uuid4())
-                enqueued = await sync_to_async(
-                    queue_analysis_job,
-                    thread_sensitive=False,
-                )(job_id, {"package": package, "version": version, "lock_key": lock_key})
+            if decision["status"] == "queue_full":
+                try:
+                    lock.release()
+                except LockNotOwnedError:
+                    pass
+                return Response(
+                    {"error": "Analysis queue is full. Please try again later."},
+                    status=503,
+                )
 
-                if not enqueued:
-                    try:
-                        lock.release()
-                    except LockNotOwnedError:
-                        pass
-                    return Response(
-                        {"error": "Analysis queue is full. Please try again later."},
-                        status=503,
-                    )
-
-                slot_lock = await wait_for_analysis_slot(job_id, timeout=300) # Wait for an analysis slot to become available
-
+            if decision["status"] == "queued":
+                slot_lock = await wait_for_analysis_slot(job_id, timeout=300)
                 if slot_lock is None:
                     try:
                         lock.release()
@@ -83,6 +80,8 @@ class AnalyzeAPIView(APIView):
                         {"error": "Analysis queue timed out. Please try again later."},
                         status=504,
                     )
+            else:
+                slot_lock = decision["slot_lock"]
 
             slot_alive = asyncio.create_task(keep_analysis_slot_alive(slot_lock)) # Keep the analysis slot alive while the analysis is running
             renewal_task = asyncio.create_task(keep_package_analysis_lock_alive(lock)) # Keep the lock alive while the analysis is running
