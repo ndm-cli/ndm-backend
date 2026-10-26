@@ -1,7 +1,9 @@
+import asyncio
 import json
 import time
 from typing import Any, Dict, Optional
 
+from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.core.cache import cache
 
@@ -106,21 +108,22 @@ def remove_queued_job(job_id: str) -> bool:
     return False
 
 
-def wait_for_analysis_slot(job_id: str, timeout: int = DEFAULT_QUEUE_TIMEOUT_SECONDS):
+async def wait_for_analysis_slot(job_id: str, timeout: int = DEFAULT_QUEUE_TIMEOUT_SECONDS):
     """Wait until this job reaches the head of the queue and can claim a slot."""
     deadline = time.monotonic() + timeout
 
     while time.monotonic() < deadline:
-        if queue_front_job_id() == job_id:
-            slot_lock = acquire_analysis_slot()
+        if await sync_to_async(queue_front_job_id)() == job_id:
+            slot_lock = await sync_to_async(acquire_analysis_slot)()
+
             if slot_lock is not None:
-                if remove_queued_job(job_id):
+                if await sync_to_async(remove_queued_job)(job_id):
                     return slot_lock
                 return None
 
-        time.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
+        await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
 
-    remove_queued_job(job_id)
+    await sync_to_async(remove_queued_job)(job_id)
     return None
 
 

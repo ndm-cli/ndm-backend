@@ -71,10 +71,7 @@ class AnalyzeAPIView(APIView):
                         status=503,
                     )
 
-                slot_lock = await sync_to_async(
-                    wait_for_analysis_slot,
-                    thread_sensitive=False,
-                )(job_id, timeout=300)
+                slot_lock = await wait_for_analysis_slot(job_id, timeout=300) # Wait for an analysis slot to become available
 
                 if slot_lock is None:
                     try:
