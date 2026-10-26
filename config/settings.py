@@ -268,6 +268,16 @@ if NDM_MAX_CONCURRENT_ANALYSES < 1:
     raise ValueError(
         "NDM_MAX_CONCURRENT_ANALYSES must be at least 1"
     )
+
+NDM_ANALYSIS_QUEUE_MAX_SIZE = int(
+    os.getenv("NDM_ANALYSIS_QUEUE_MAX_SIZE", "100")
+)
+
+if NDM_ANALYSIS_QUEUE_MAX_SIZE < 1:
+    raise ValueError(
+        "NDM_ANALYSIS_QUEUE_MAX_SIZE must be at least 1"
+    )
+
 # Log settings
 LOGGING = {
     "version": 1,
