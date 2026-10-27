@@ -39,7 +39,7 @@ class AnalyzeAPIView(APIView):
         version = resolved["version"]
 
         cached = await get_cached_analysis(package=package, version=version) # Check if the package is cached
-        if cached:
+        if cached: #if cached, return the cached result
             return Response(cached)
 
         lock_key = f"lock:{package}@{version}"
@@ -52,8 +52,8 @@ class AnalyzeAPIView(APIView):
             renewal_task = asyncio.create_task(keep_package_analysis_lock_alive(lock))
 
             try:
-                job_id = str(uuid.uuid4())
-                decision = await sync_to_async(
+                job_id = str(uuid.uuid4()) # Generate a unique job ID for the analysis
+                decision = await sync_to_async( # Check if the analysis can be run immediately or needs to be queued
                     try_claim_slot_or_enqueue,
                     thread_sensitive=False,
                 )(
@@ -61,7 +61,7 @@ class AnalyzeAPIView(APIView):
                     {"package": package, "version": version, "lock_key": lock_key},
                 )
 
-                if decision["status"] == "queue_full":
+                if decision["status"] == "queue_full": # If the analysis queue is full, unlock and return a 503 Service Unavailable response
                     package_analysis_unlock(
                         lock=lock,
                         complete_key=complete_key,
@@ -71,9 +71,9 @@ class AnalyzeAPIView(APIView):
                         status=503,
                     )
 
-                if decision["status"] == "queued":
+                if decision["status"] == "queued": # If the analysis is queued, wait for a slot to become available
                     slot_lock = await wait_for_analysis_slot(job_id, timeout=300)
-                    if slot_lock is None:
+                    if slot_lock is None: # if the analysis queue times out, unlock and return a 504 Gateway Timeout response
                         package_analysis_unlock(
                             lock=lock,
                             complete_key=complete_key,
@@ -82,20 +82,20 @@ class AnalyzeAPIView(APIView):
                             {"error": "Analysis queue timed out. Please try again later."},
                             status=504,
                         )
-                else:
+                else: # If the analysis can be run immediately, acquire the slot lock from the decision
                     slot_lock = decision["slot_lock"]
 
                 slot_alive = asyncio.create_task(keep_analysis_slot_alive(slot_lock)) # Keep the analysis slot alive while the analysis is running
 
                 try:
-                    start = time.perf_counter()
+                    start = time.perf_counter() # Start the timer for the analysis duration
 
                     analysis_result = await analyze_package( # run analysis
                         package=package,
                         version=version
                     )
 
-                    duration_ms = round((time.perf_counter() - start) * 1000)
+                    duration_ms = round((time.perf_counter() - start) * 1000) # Calculate the duration of the analysis in milliseconds
 
                     await save_analysis( # save the analysis result
                         package=package,
@@ -110,9 +110,9 @@ class AnalyzeAPIView(APIView):
                     except asyncio.CancelledError:
                         pass
                     package_analysis_unlock(lock=lock, complete_key=complete_key) # TODO: Watch out, this is triggered even if the analysis fails, which might not be the desired behavior. Consider handling errors and only unlocking on success.
-                    release_analysis_slot(slot_lock)
+                    release_analysis_slot(slot_lock) # Release the analysis slot lock
             finally:
-                renewal_task.cancel()
+                renewal_task.cancel() # Cancel the lock renewal task
                 try:
                     await renewal_task
                 except asyncio.CancelledError:
@@ -133,7 +133,7 @@ class AnalyzeAPIView(APIView):
 
             analysis_waited = await get_cached_analysis(package=package, version=version)  # Check if the package is cached
             if analysis_waited:
-                return Response(analysis_waited)
+                return Response(analysis_waited) # Return the cached result if the analysis is completed and cached
             else:
                 return Response(
                     {
@@ -143,7 +143,7 @@ class AnalyzeAPIView(APIView):
                 )
 
         logger.info("Analysis completed for %s@%s in %d ms", request.data.get("package"), request.data.get("version"), duration_ms)
-        return Response(
+        return Response( # Return the analysis result (not cached, as it was just computed)
             build_response(
                 package=package,
                 version=version,
