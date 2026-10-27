@@ -50,6 +50,10 @@ class AnalyzeAPIViewTests(TestCase):
 
         mock_analyze.return_value = self.analysis_result
 
+        queue_guard_lock = MagicMock()
+        queue_guard_lock.__enter__.return_value = None
+        queue_guard_lock.__exit__.return_value = None
+
         package_lock = MagicMock()
         package_lock.acquire.return_value = True
 
@@ -58,6 +62,7 @@ class AnalyzeAPIViewTests(TestCase):
 
         mock_cache_lock.side_effect = [
             package_lock,
+            queue_guard_lock,
             slot_lock,
         ]
 
@@ -86,11 +91,17 @@ class AnalyzeAPIViewTests(TestCase):
             version=self.version,
         )
 
-        self.assertEqual(mock_cache_lock.call_count, 2)
+        self.assertEqual(mock_cache_lock.call_count, 3)
 
         mock_cache_lock.assert_any_call(
             "lock:express@5.1.0",
             timeout=120,
+            thread_local=False,
+        )
+
+        mock_cache_lock.assert_any_call(
+            "ndm:analysis:queue:gate",
+            timeout=15,
             thread_local=False,
         )
 
@@ -175,6 +186,10 @@ class AnalyzeAPIViewTests(TestCase):
 
         mock_analyze.return_value = self.analysis_result
 
+        queue_guard_lock = MagicMock()
+        queue_guard_lock.__enter__.return_value = None
+        queue_guard_lock.__exit__.return_value = None
+
         package_lock = MagicMock()
         package_lock.acquire.return_value = True
 
@@ -183,6 +198,7 @@ class AnalyzeAPIViewTests(TestCase):
 
         mock_cache_lock.side_effect = [
             package_lock,
+            queue_guard_lock,
             slot_lock,
         ]
 
@@ -208,11 +224,17 @@ class AnalyzeAPIViewTests(TestCase):
             response.data["duration_ms"],
         )
 
-        self.assertEqual(mock_cache_lock.call_count, 2)
+        self.assertEqual(mock_cache_lock.call_count, 3)
 
         mock_cache_lock.assert_any_call(
             "lock:express@5.1.0",
             timeout=120,
+            thread_local=False,
+        )
+
+        mock_cache_lock.assert_any_call(
+            "ndm:analysis:queue:gate",
+            timeout=15,
             thread_local=False,
         )
 
