@@ -62,10 +62,10 @@ class AnalyzeAPIView(APIView):
                 )
 
                 if decision["status"] == "queue_full":
-                    try:
-                        lock.release()
-                    except LockNotOwnedError:
-                        pass
+                    package_analysis_unlock(
+                        lock=lock,
+                        complete_key=complete_key,
+                    )
                     return Response(
                         {"error": "Analysis queue is full. Please try again later."},
                         status=503,
@@ -74,10 +74,10 @@ class AnalyzeAPIView(APIView):
                 if decision["status"] == "queued":
                     slot_lock = await wait_for_analysis_slot(job_id, timeout=300)
                     if slot_lock is None:
-                        try:
-                            lock.release()
-                        except LockNotOwnedError:
-                            pass
+                        package_analysis_unlock(
+                            lock=lock,
+                            complete_key=complete_key,
+                        )
                         return Response(
                             {"error": "Analysis queue timed out. Please try again later."},
                             status=504,
