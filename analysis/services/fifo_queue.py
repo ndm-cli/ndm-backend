@@ -168,22 +168,27 @@ async def wait_for_analysis_slot(job_id: str, timeout: int = DEFAULT_QUEUE_TIMEO
     """
     deadline = time.monotonic() + timeout
 
-    while time.monotonic() < deadline:
-        front_job_id = await asyncio.to_thread(queue_front_job_id)
-        if front_job_id == job_id:
-            slot_lock = await asyncio.to_thread(acquire_analysis_slot)
-            if slot_lock is None:
-                await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
-                continue
+    try:
 
-            if not await asyncio.to_thread(reserve_queue_head, job_id):
-                await asyncio.to_thread(release_analysis_slot, slot_lock)
-                await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
-                continue
+        while time.monotonic() < deadline:
+            front_job_id = await asyncio.to_thread(queue_front_job_id)
+            if front_job_id == job_id:
+                slot_lock = await asyncio.to_thread(acquire_analysis_slot)
+                if slot_lock is None:
+                    await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
+                    continue
 
-            return slot_lock
+                if not await asyncio.to_thread(reserve_queue_head, job_id):
+                    await asyncio.to_thread(release_analysis_slot, slot_lock)
+                    await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
+                    continue
 
-        await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
+                return slot_lock
+
+            await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
+    except asyncio.CancelledError:
+        await asyncio.to_thread(_cleanup_waiting_job, job_id)
+        raise
 
     await asyncio.to_thread(_cleanup_waiting_job, job_id)
     return None
