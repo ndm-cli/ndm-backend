@@ -89,18 +89,16 @@ class FifoQueueTests(SimpleTestCase):
             patch("analysis.services.fifo_queue.asyncio.sleep", new=AsyncMock()),
             patch("analysis.services.fifo_queue.time.monotonic", side_effect=[0.0, 0.0, 0.1, 0.1]),
             patch("analysis.services.fifo_queue.queue_front_job_id", return_value="job-4"),
-            patch("analysis.services.fifo_queue.reserve_queue_head", return_value=True) as mock_reserve,
             patch("analysis.services.fifo_queue.acquire_analysis_slot", return_value=slot_lock) as mock_acquire,
-            patch("analysis.services.fifo_queue.clear_queue_reservation") as mock_clear,
+            patch("analysis.services.fifo_queue.reserve_queue_head", return_value=True) as mock_reserve,
         ):
             result = await wait_for_analysis_slot("job-4", timeout=0.05)
 
         self.assertIs(result, slot_lock)
-        mock_reserve.assert_called_once_with("job-4")
         mock_acquire.assert_called_once_with()
-        mock_clear.assert_called_once_with("job-4")
+        mock_reserve.assert_called_once_with("job-4")
 
-    async def test_wait_for_analysis_slot_requeues_when_slot_reservation_fails(self):
+    async def test_wait_for_analysis_slot_times_out_when_no_slot_is_available(self):
         async def fake_to_thread(func, *args, **kwargs):
             return func(*args, **kwargs)
 
@@ -109,16 +107,38 @@ class FifoQueueTests(SimpleTestCase):
             patch("analysis.services.fifo_queue.asyncio.sleep", new=AsyncMock()),
             patch("analysis.services.fifo_queue.time.monotonic", side_effect=[0.0, 0.0, 0.01]),
             patch("analysis.services.fifo_queue.queue_front_job_id", return_value="job-5"),
-            patch("analysis.services.fifo_queue.reserve_queue_head", return_value=True),
             patch("analysis.services.fifo_queue.acquire_analysis_slot", return_value=None),
-            patch("analysis.services.fifo_queue.requeue_reserved_job") as mock_requeue,
+            patch("analysis.services.fifo_queue.reserve_queue_head") as mock_reserve,
             patch("analysis.services.fifo_queue._cleanup_waiting_job") as mock_cleanup,
         ):
             result = await wait_for_analysis_slot("job-5", timeout=0.01)
 
         self.assertIsNone(result)
-        mock_requeue.assert_called_once_with("job-5")
+        mock_reserve.assert_not_called()
         mock_cleanup.assert_called_once_with("job-5")
+
+    async def test_wait_for_analysis_slot_releases_slot_when_head_changes_before_pop(self):
+        slot_lock = MagicMock()
+
+        async def fake_to_thread(func, *args, **kwargs):
+            return func(*args, **kwargs)
+
+        with (
+            patch("analysis.services.fifo_queue.asyncio.to_thread", side_effect=fake_to_thread),
+            patch("analysis.services.fifo_queue.asyncio.sleep", new=AsyncMock()),
+            patch("analysis.services.fifo_queue.time.monotonic", side_effect=[0.0, 0.0, 0.01]),
+            patch("analysis.services.fifo_queue.queue_front_job_id", return_value="job-7"),
+            patch("analysis.services.fifo_queue.acquire_analysis_slot", return_value=slot_lock),
+            patch("analysis.services.fifo_queue.reserve_queue_head", return_value=False) as mock_reserve,
+            patch("analysis.services.fifo_queue.release_analysis_slot") as mock_release,
+            patch("analysis.services.fifo_queue._cleanup_waiting_job") as mock_cleanup,
+        ):
+            result = await wait_for_analysis_slot("job-7", timeout=0.01)
+
+        self.assertIsNone(result)
+        mock_reserve.assert_called_once_with("job-7")
+        mock_release.assert_called_once_with(slot_lock)
+        mock_cleanup.assert_called_once_with("job-7")
 
     async def test_wait_for_analysis_slot_cleans_up_on_timeout(self):
         async def fake_to_thread(func, *args, **kwargs):

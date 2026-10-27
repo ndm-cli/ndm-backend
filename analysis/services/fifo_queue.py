@@ -14,7 +14,6 @@ QUEUE_KEY = "ndm:analysis:queue"
 QUEUE_TTL_SECONDS = 3600
 QUEUE_WAIT_INTERVAL_SECONDS = 0.5
 DEFAULT_QUEUE_TIMEOUT_SECONDS = 300
-QUEUE_RESERVATION_TTL_SECONDS = 30
 QUEUE_GUARD_KEY = "ndm:analysis:queue:gate"
 
 
@@ -37,9 +36,6 @@ def _redis_client():
     return cache.client.get_client()
 
 
-def _reservation_key(job_id: str) -> str:
-    return f"ndm:analysis:queue:reservation:{job_id}"
-
 def _serialize_job(job_id: str, payload: Optional[Dict[str, Any]] = None) -> str:
     return json.dumps(
         {
@@ -50,14 +46,6 @@ def _serialize_job(job_id: str, payload: Optional[Dict[str, Any]] = None) -> str
         sort_keys=True,
     )
 
-
-def _queue_job_payload(job_id: str) -> Optional[str]:
-    """Return the serialized payload for a queued job if it is still reserved."""
-    client = _redis_client()
-    value = client.get(_reservation_key(job_id))
-    if value is None:
-        return None
-    return value.decode("utf-8") if isinstance(value, bytes) else str(value)
 
 def queue_analysis_job(job_id: str, payload: Optional[Dict[str, Any]] = None) -> bool:
     """Append a job to the Redis FIFO queue if there is capacity."""
@@ -92,13 +80,11 @@ def queue_analysis_job(job_id: str, payload: Optional[Dict[str, Any]] = None) ->
 
 
 def reserve_queue_head(job_id: str) -> bool:
-    """Atomically pop the queue head if it still belongs to this job and mark it as reserved."""
+    """Atomically pop the queue head only when it belongs to this job."""
     client = _redis_client()
     script = """
     local queue_key = KEYS[1]
-    local reservation_key = KEYS[2]
     local expected_job_id = ARGV[1]
-    local ttl = tonumber(ARGV[2])
 
     local head = redis.call("LINDEX", queue_key, 0)
     if not head then
@@ -115,37 +101,17 @@ def reserve_queue_head(job_id: str) -> bool:
     end
 
     redis.call("LPOP", queue_key)
-    redis.call("SET", reservation_key, head, "EX", ttl, "NX")
     return 1
     """
 
     return bool(
         client.eval(
             script,
-            2,
+            1,
             QUEUE_KEY,
-            _reservation_key(job_id),
             job_id,
-            QUEUE_RESERVATION_TTL_SECONDS,
         )
     )
-
-
-def requeue_reserved_job(job_id: str) -> bool:
-    """Reinsert a reserved waiting job back into the front of the queue for retry."""
-    client = _redis_client()
-    payload = _queue_job_payload(job_id)
-    if payload is None:
-        return False
-
-    client.lpush(QUEUE_KEY, payload)
-    client.delete(_reservation_key(job_id))
-    return True
-
-
-def clear_queue_reservation(job_id: str) -> None:
-    """Remove the queue reservation for a job once it has successfully claimed a slot."""
-    _redis_client().delete(_reservation_key(job_id))
 
 
 def queue_front_job_id() -> Optional[str]:
@@ -189,10 +155,8 @@ def remove_queued_job(job_id: str) -> bool:
 
         if queued.get("job_id") == job_id:
             client.lrem(QUEUE_KEY, 1, item)
-            clear_queue_reservation(job_id)
             return True
 
-    clear_queue_reservation(job_id)
     return False
 
 
@@ -207,17 +171,16 @@ async def wait_for_analysis_slot(job_id: str, timeout: int = DEFAULT_QUEUE_TIMEO
     while time.monotonic() < deadline:
         front_job_id = await asyncio.to_thread(queue_front_job_id)
         if front_job_id == job_id:
-            if not await asyncio.to_thread(reserve_queue_head, job_id):
-                await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
-                continue
-
             slot_lock = await asyncio.to_thread(acquire_analysis_slot)
             if slot_lock is None:
-                await asyncio.to_thread(requeue_reserved_job, job_id)
                 await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
                 continue
 
-            await asyncio.to_thread(clear_queue_reservation, job_id)
+            if not await asyncio.to_thread(reserve_queue_head, job_id):
+                await asyncio.to_thread(release_analysis_slot, slot_lock)
+                await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
+                continue
+
             return slot_lock
 
         await asyncio.sleep(QUEUE_WAIT_INTERVAL_SECONDS)
@@ -227,11 +190,7 @@ async def wait_for_analysis_slot(job_id: str, timeout: int = DEFAULT_QUEUE_TIMEO
 
 
 def _cleanup_waiting_job(job_id: str) -> None:
-    """Recover a stale queued job if timed out or if the worker died after reserving it."""
-    if _queue_job_payload(job_id) is not None:
-        requeue_reserved_job(job_id)
-        return
-
+    """Remove a stale queued job when waiting times out."""
     remove_queued_job(job_id)
 
 
@@ -272,8 +231,6 @@ __all__ = [
     "queue_has_pending_jobs",
     "remove_queued_job",
     "reserve_queue_head",
-    "requeue_reserved_job",
-    "clear_queue_reservation",
     "wait_for_analysis_slot",
     "try_claim_slot_or_enqueue",
 ]
