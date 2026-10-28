@@ -1,7 +1,7 @@
 from adrf.views import APIView
 from rest_framework.response import Response
 
-from services import get_job_status
+from analysis.services import get_job_status
 
 class AnalysisStatusAPIView(APIView):
 
