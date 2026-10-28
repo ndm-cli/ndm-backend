@@ -12,7 +12,7 @@ from analysis.serializers import AnalyzeSerializer
 from analysis.services import analyze_package, resolve_package, get_cached_analysis, save_analysis, build_response, \
     package_analysis_lock, lock_wait, package_analysis_unlock, keep_package_analysis_lock_alive, \
     keep_analysis_slot_alive, release_analysis_slot, wait_for_analysis_slot, remove_queued_job, \
-    try_claim_slot_or_enqueue, store_job_status
+    try_claim_slot_or_enqueue, store_job_status, store_job_result
 from analysis.openapi import ANALYZE_SCHEMA
 import logging
 
@@ -68,6 +68,7 @@ class AnalyzeAPIView(APIView):
                         lock=lock,
                         complete_key=complete_key,
                     )
+                    store_job_result(job_id, {"error": "Analysis queue is full. Please try again later."}) # Store the job result in Redis
                     return Response(
                         {"error": "Analysis queue is full. Please try again later."},
                         status=503,
@@ -80,6 +81,7 @@ class AnalyzeAPIView(APIView):
                             lock=lock,
                             complete_key=complete_key,
                         )
+                        store_job_result(job_id, {"error": "Analysis queue timed out. Please try again later."}) # Store the job result in Redis
                         store_job_status(job_id, "timeout") # Store the job status as timeout in Redis
                         return Response(
                             {"error": "Analysis queue timed out. Please try again later."},
@@ -108,6 +110,7 @@ class AnalyzeAPIView(APIView):
                         duration_ms=duration_ms,
                     )
                 except Exception as e:
+                    store_job_result(job_id, {"error": "Analysis failed. Please try again later."}) # Store the job result in Redis
                     logger.error("Analysis failed for %s@%s: %s", package, version, str(e))
                     store_job_status(job_id, "failed") # Store the job status as failed in Redis
                     return Response(
@@ -137,6 +140,7 @@ class AnalyzeAPIView(APIView):
 
             if not completed: # If the analysis is not completed within the timeout, return a 504 Gateway Timeout response
                 store_job_status(job_id, "timeout") # Store the job status as timeout in Redis
+                store_job_result(job_id, {"error": "Analysis is taking too long. Please try again later."}) # Store the job result in Redis
                 return Response(
                     {
                         "error": "Analysis is taking too long. Please try again later."
@@ -147,8 +151,10 @@ class AnalyzeAPIView(APIView):
             analysis_waited = await get_cached_analysis(package=package, version=version)  # Check if the package is cached
             if analysis_waited:
                 store_job_status(job_id, "complete") # Store the job status as complete in Redis
+                store_job_result(job_id, analysis_waited) # Store the job result in Redis
                 return Response(analysis_waited) # Return the cached result if the analysis is completed and cached
             else:
+                store_job_result(job_id, {"error": "Analysis failed or timed out. Please try again later."}) # Store the job result in Redis
                 store_job_status(job_id, "failed_to_complete") # Store the job status as failed in Redis
                 return Response(
                     {
@@ -158,6 +164,14 @@ class AnalyzeAPIView(APIView):
                 )
 
         logger.info("Analysis completed for %s@%s in %d ms", request.data.get("package"), request.data.get("version"), duration_ms)
+        store_job_result(job_id, build_response(
+            package=package,
+            version=version,
+            analysis=analysis_result,
+            cached=False,
+            created_at=timezone.now(),
+            duration_ms=duration_ms,
+        )) # Store the job result in Redis
         store_job_status(job_id, "complete") # Store the job status as complete in Redis
         return Response( # Return the analysis result (not cached, as it was just computed)
             build_response(
