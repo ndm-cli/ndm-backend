@@ -32,9 +32,9 @@ class AnalyzeAPIViewTests(TestCase):
 
     @patch("analysis.services.locks.cache.set", return_value=True)
     @patch("analysis.services.locks.cache.lock")
-    @patch("analysis.views.save_analysis", new_callable=AsyncMock)
+    @patch("analysis.job.save_analysis", new_callable=AsyncMock)
     @patch("analysis.views.resolve_package", new_callable=AsyncMock)
-    @patch("analysis.views.analyze_package", new_callable=AsyncMock)
+    @patch("analysis.job.analyze_package", new_callable=AsyncMock)
     async def test_analyze_package(
             self,
             mock_analyze,
@@ -169,7 +169,7 @@ class AnalyzeAPIViewTests(TestCase):
         new_callable=AsyncMock,
     )
     @patch(
-        "analysis.views.analyze_package",
+        "analysis.job.analyze_package",
         new_callable=AsyncMock,
     )
     async def test_analysis_is_saved_to_cache(
