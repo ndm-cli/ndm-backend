@@ -75,7 +75,7 @@ class AnalyzeAPIViewTests(TestCase):
             content_type="application/json",
         )
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 202)
         self.assertEqual(response.data["package"], self.package)
         self.assertEqual(response.data["version"], self.version)
         self.assertFalse(response.data["cached"])
@@ -211,7 +211,7 @@ class AnalyzeAPIViewTests(TestCase):
             content_type="application/json",
         )
 
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 202)
 
         analysis = await Analysis.objects.aget(
             package=self.package,
