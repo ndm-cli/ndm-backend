@@ -9,6 +9,16 @@ from analysis.services import get_job_status, get_job_result
 from asgiref.sync import sync_to_async
 from django.http import StreamingHttpResponse
 
+from rest_framework.negotiation import BaseContentNegotiation
+
+class IgnoreContentNegotiation(BaseContentNegotiation):
+    def select_parser(self, request, parsers):
+        return parsers[0] if parsers else None
+
+    def select_renderer(self, request, renderers, format_suffix=None):
+        renderer = renderers[0]
+        return renderer, renderer.media_type
+
 
 TERMINAL_STATUSES = {
     "complete",
@@ -20,6 +30,7 @@ TERMINAL_STATUSES = {
 
 
 class AnalysisStatusAPIView(APIView):
+    content_negotiation_class = IgnoreContentNegotiation
 
     async def get(self, request, job_id):
         # Check whether the job exists before opening the stream.
