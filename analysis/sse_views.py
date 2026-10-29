@@ -71,6 +71,22 @@ class AnalysisStatusAPIView(APIView):
                     last_status = status
 
                 if status_value in TERMINAL_STATUSES:
+                    result = await sync_to_async(
+                        get_job_result,
+                        thread_sensitive=False,
+                    )(job_id)
+
+                    event_data = json.dumps({
+                        "job_id": job_id,
+                        "status": status,
+                        "result": result,
+                    })
+
+                    yield (
+                        "event: completed\n"
+                        f"data: {event_data}\n\n"
+                    )
+
                     break
 
                 # Keep the connection open and check for changes.
