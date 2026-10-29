@@ -4,10 +4,12 @@ import json
 from adrf.views import APIView
 from rest_framework.response import Response
 
+from django.http import JsonResponse, StreamingHttpResponse
+from django.views import View
+
 from analysis.services import get_job_status, get_job_result
 
 from asgiref.sync import sync_to_async
-from django.http import StreamingHttpResponse
 
 from rest_framework.negotiation import BaseContentNegotiation
 
@@ -29,9 +31,7 @@ TERMINAL_STATUSES = {
 }
 
 
-class AnalysisStatusAPIView(APIView):
-    content_negotiation_class = IgnoreContentNegotiation
-
+class AnalysisStatusAPIView(View):
     async def get(self, request, job_id):
         # Check whether the job exists before opening the stream.
         status = await sync_to_async(
@@ -40,7 +40,7 @@ class AnalysisStatusAPIView(APIView):
         )(job_id)
 
         if status is None:
-            return Response(
+            return JsonResponse(
                 {"error": "Job not found"},
                 status=404,
             )
@@ -70,7 +70,7 @@ class AnalysisStatusAPIView(APIView):
 
                 if status != last_status:
                     event_data = json.dumps({
-                        "job_id": job_id,
+                        "job_id": str(job_id),
                         "status": status,
                     })
 
@@ -88,7 +88,7 @@ class AnalysisStatusAPIView(APIView):
                     )(job_id)
 
                     event_data = json.dumps({
-                        "job_id": job_id,
+                        "job_id": str(job_id),
                         "status": status,
                         "result": result,
                     })
