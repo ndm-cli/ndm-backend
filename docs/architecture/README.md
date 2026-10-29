@@ -3,4 +3,4 @@
 This directory contains documentation for the architecture of the backend system, including its components, design patterns, and overall structure.
 
 ## Contents
-- [Analyze Endpoint](analyze-endpoint.md) – Describes the core endpoint responsible for handling package analysis requests.
+- [Analyze Endpoint](analyze-v2.md) – Describes the core endpoint responsible for handling package analysis requests.
