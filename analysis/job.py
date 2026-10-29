@@ -4,7 +4,6 @@ import logging
 
 from asgiref.sync import sync_to_async
 from django.utils import timezone
-from rest_framework.response import Response
 
 from analysis.services import analyze_package, get_cached_analysis, save_analysis, build_response, \
     package_analysis_lock, lock_wait, package_analysis_unlock, keep_package_analysis_lock_alive, \
@@ -13,7 +12,7 @@ from analysis.services import analyze_package, get_cached_analysis, save_analysi
 
 logger = logging.getLogger(__name__)
 
-async def process_analysis_job(job_id:str, package:str, version:str, lock_key:str, complete_key:str):
+async def process_analysis_job(job_id:str, package:str, version:str, lock_key:str, complete_key:str) -> None:
     """
     Process an analysis job for a given package and version.
     This function handles the entire lifecycle of the analysis job, including acquiring locks,
@@ -51,10 +50,7 @@ async def process_analysis_job(job_id:str, package:str, version:str, lock_key:st
                 )
                 store_job_result(job_id, {
                     "error": "Analysis queue is full. Please try again later."})  # Store the job result in Redis
-                return Response(
-                    {"error": "Analysis queue is full. Please try again later."},
-                    status=503,
-                )
+                return
 
             if decision["status"] == "queued":  # If the analysis is queued, wait for a slot to become available
                 slot_lock = await wait_for_analysis_slot(job_id, timeout=300)
@@ -66,10 +62,7 @@ async def process_analysis_job(job_id:str, package:str, version:str, lock_key:st
                     store_job_result(job_id, {
                         "error": "Analysis queue timed out. Please try again later."})  # Store the job result in Redis
                     store_job_status(job_id, "timeout")  # Store the job status as timeout in Redis
-                    return Response(
-                        {"error": "Analysis queue timed out. Please try again later."},
-                        status=504,
-                    )
+                    return
 
             else:  # If the analysis can be run immediately, acquire the slot lock from the decision
                 slot_lock = decision["slot_lock"]
@@ -125,27 +118,17 @@ async def process_analysis_job(job_id:str, package:str, version:str, lock_key:st
             store_job_status(job_id, "timeout")  # Store the job status as timeout in Redis
             store_job_result(job_id, {
                 "error": "Analysis is taking too long. Please try again later."})  # Store the job result in Redis
-            return Response(
-                {
-                    "error": "Analysis is taking too long. Please try again later."
-                },
-                status=504,
-            )
+            return
 
         analysis_waited = await get_cached_analysis(package=package, version=version)  # Check if the package is cached
         if analysis_waited:
             store_job_status(job_id, "complete")  # Store the job status as complete in Redis
             store_job_result(job_id, analysis_waited)  # Store the job result in Redis
-            return Response(analysis_waited)  # Return the cached result if the analysis is completed and cached
+            return
         else:
             store_job_result(job_id, { "error": "Analysis failed or timed out. Please try again later."})  # Store the job result in Redis
             store_job_status(job_id, "failed_to_complete")  # Store the job status as failed in Redis
-            return Response(
-                {
-                    "error": "Analysis failed or timed out. Please try again later."
-                },
-                status=500,
-            )
+            return
 
     store_job_result(job_id, build_response(
         package=package,
@@ -156,13 +139,4 @@ async def process_analysis_job(job_id:str, package:str, version:str, lock_key:st
         duration_ms=duration_ms,
     ))  # Store the job result in Redis
     store_job_status(job_id, "complete")  # Store the job status as complete in Redis
-    return Response(  # Return the analysis result (not cached, as it was just computed)
-        build_response(
-            package=package,
-            version=version,
-            analysis=analysis_result,
-            cached=False,
-            created_at=timezone.now(),
-            duration_ms=duration_ms,
-        )
-    )
+    return
