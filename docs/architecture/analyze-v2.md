@@ -6,7 +6,7 @@ Client
   │
   ├─ POST /api/v1/analyze
   │
-  └─ bekommt:
+  └─ gets:
         job_id
         status=started
 
@@ -20,8 +20,8 @@ Backend
   ├─ Queue
   ├─ Slot
   ├─ Analyse
-  ├─ Speichert Status
-  └─ Speichert Result
+  ├─ stores Status
+  └─ stores Result
 ```
 1. The client sends a POST request to the analyze endpoint with the package information.
 2. The backend validates the request and enqueues the analysis job and sends back a job_id and status=started.
