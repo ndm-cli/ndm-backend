@@ -7,7 +7,7 @@ from analysis.serializers import AnalyzeSerializer, AnalyzeResponseSerializer
 ANALYZE_RESPONSE_EXAMPLE = {
                         "package": "requests",
                         "version": "2.32.3",
-                        "cached": False,
+                        "cached": True,
                         "created_at": "2026-08-05T16:30:14Z",
                         "duration_ms": 183,
                         "analysis": {
@@ -36,6 +36,11 @@ ANALYZE_RESPONSE_EXAMPLE_VERSION_NOT_FOUND = {
     "version": f"Version X does not exist."
 }
 
+ANALYZE_RESPONSE_ANALYSIS_STARTED = {
+    "job_id": "1234567890abcdef",
+    "status": "started",
+}
+
 ANALYZE_SCHEMA = extend_schema(
     summary="Analyze a Node.js package",
     description=(
@@ -52,6 +57,16 @@ ANALYZE_SCHEMA = extend_schema(
                 OpenApiExample(
                     "Success",
                     value=ANALYZE_RESPONSE_EXAMPLE,
+                )
+            ],
+        ),
+        202: OpenApiResponse(
+            response=AnalyzeResponseSerializer,
+            description="Analysis started, but not yet completed.",
+            examples=[
+                OpenApiExample(
+                    "Analysis started",
+                    value=ANALYZE_RESPONSE_ANALYSIS_STARTED,
                 )
             ],
         ),
