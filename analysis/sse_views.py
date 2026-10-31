@@ -32,6 +32,9 @@ TERMINAL_STATUSES = {
 
 
 class AnalysisStatusAPIView(View):
+    """
+    A view that streams the status of a job using Server-Sent Events (SSE).
+    """
     async def get(self, request, job_id):
         # Check whether the job exists before opening the stream.
         status = await sync_to_async(
@@ -113,7 +116,9 @@ class AnalysisStatusAPIView(View):
         return response
 
 class AnalysisResultAPIView(APIView):
-
+    """
+    A view that returns the result of a completed job.
+    """
     async def get(self, request, job_id):
         result = get_job_result(job_id)
 
