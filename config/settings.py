@@ -14,6 +14,7 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 
+from analysis.openapi import ANALYSIS_OPENAPI_PATHS
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -248,14 +249,17 @@ UNFOLD = {
     "SHOW_UI_WARNINGS": True,
 }
 
+
 SPECTACULAR_SETTINGS = {
     'TITLE': 'NDM Backend',
     'DESCRIPTION': 'API documentation for the NDM Backend',
     'VERSION': '1.2.0-alpha',
     'SERVE_PUBLIC': True,
     'SERVE_INCLUDE_SCHEMA': False,
-    # OTHER SETTINGS
+
     "DISABLE_ERRORS_AND_WARNINGS": True,
+
+    "APPEND_PATHS": ANALYSIS_OPENAPI_PATHS,
 }
 
 ANALYSIS_CACHE_RETENTION_DAYS = 90
