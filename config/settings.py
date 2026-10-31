@@ -236,15 +236,6 @@ CACHES = {
 
 REDIS_PASSWORD = os.environ["REDIS_PASSWORD"]
 
-
-REST_FRAMEWORK = {
-    "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,
-    "DEFAULT_PARSER_CLASSES": [
-        "rest_framework.parsers.JSONParser",
-    ],
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-}
-
 UNFOLD = {
     "SITE_TITLE": "NDM Admin",
     "SITE_HEADER": "NDM Backend",
@@ -256,15 +247,20 @@ UNFOLD = {
 SPECTACULAR_SETTINGS = {
     'TITLE': 'NDM Backend',
     'DESCRIPTION': 'API documentation for the NDM Backend',
-    'VERSION': '1.2.0-alpha',
+    'VERSION': '2.0.0-alpha',
     'SERVE_PUBLIC': True,
     'SERVE_INCLUDE_SCHEMA': False,
 
     "DISABLE_ERRORS_AND_WARNINGS": True,
 
     "APPEND_PATHS": ANALYSIS_OPENAPI_PATHS,
+    "SERVE_AUTHENTICATION": [],
+    "SERVE_PERMISSIONS": [
+        "rest_framework.permissions.AllowAny",
+    ],
 }
 
+# ----- NDM Settings -----
 ANALYSIS_CACHE_RETENTION_DAYS = 90
 
 NDM_MAX_CONCURRENT_ANALYSES = int(
@@ -292,6 +288,18 @@ if NDM_API_KEY is None:
                    "Otherwise, set NDM_API_KEY in the environment variables.\n"
                    "It is recommended to set an API key in production environments.\n"
                    "It is a major security risk to run the backend without an API key in production.")
+
+
+REST_FRAMEWORK = {
+    "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,
+    "DEFAULT_PARSER_CLASSES": [
+        "rest_framework.parsers.JSONParser",
+    ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "core.authentication.NDMAuthentication",
+    ) if NDM_API_KEY else (),
+}
 
 # Log settings
 LOGGING = {
