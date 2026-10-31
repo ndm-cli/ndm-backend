@@ -12,9 +12,12 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 import os
+import logging
 from dotenv import load_dotenv
 
 from analysis.openapi import ANALYSIS_OPENAPI_PATHS
+
+logger = logging.getLogger(__name__)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -281,6 +284,14 @@ if NDM_ANALYSIS_QUEUE_MAX_SIZE < 1:
     raise ValueError(
         "NDM_ANALYSIS_QUEUE_MAX_SIZE must be at least 1"
     )
+
+NDM_API_KEY = os.getenv("NDM_API_KEY", None)
+if NDM_API_KEY is None:
+    logger.warning("NDM backend is running without an API key.\n"
+                   "When this was intended, ignore this warning.\n"
+                   "Otherwise, set NDM_API_KEY in the environment variables.\n"
+                   "It is recommended to set an API key in production environments.\n"
+                   "It is a major security risk to run the backend without an API key in production.")
 
 # Log settings
 LOGGING = {
