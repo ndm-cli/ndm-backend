@@ -42,9 +42,9 @@ ANALYZE_RESPONSE_ANALYSIS_STARTED = {
 }
 
 ANALYZE_SCHEMA = extend_schema(
-    summary="Analyze a Node.js package",
+    summary="Start a package analysis / Get cached result",
     description=(
-        "Runs a package analysis inside a sandbox.\n\n"
+        "Starts a package analysis inside a sandbox in a background task.\n\n"
         "If the requested package/version already exists in the cache, "
         "the cached result is returned instead."
     ),
