@@ -282,12 +282,6 @@ if NDM_ANALYSIS_QUEUE_MAX_SIZE < 1:
     )
 
 NDM_API_KEY = os.getenv("NDM_API_KEY", None)
-if NDM_API_KEY is None:
-    logger.warning("NDM backend is running without an API key.\n"
-                   "When this was intended, ignore this warning.\n"
-                   "Otherwise, set NDM_API_KEY in the environment variables.\n"
-                   "It is recommended to set an API key in production environments.\n"
-                   "It is a major security risk to run the backend without an API key in production.")
 
 
 REST_FRAMEWORK = {
@@ -339,12 +333,16 @@ LOGGING = {
         "analysis": {
             "handlers": ["console"],
             "level": "INFO",
-            "propagate": True,
+            "propagate": False,
         },
         "core": {
             "handlers": ["console"],
             "level": "INFO",
-            "propagate": True,
+            "propagate": False,
+        },
+        "root": {
+            "handlers": ["console"],
+            "level": "WARNING",
         },
     },
 }
