@@ -3,6 +3,7 @@ import requests
 from django.shortcuts import render
 from django.db import connections
 from django.db.utils import OperationalError
+from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -91,6 +92,12 @@ def check_opensandbox():
     },
 )
 class HealthCheckView(APIView):
+    """
+    API View to check the health of the backend, postgres and opensandbox.
+    """
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
     def get(self, request):
         postgres_status = check_postgres()
         opensandbox_status = check_opensandbox()

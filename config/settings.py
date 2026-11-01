@@ -12,9 +12,12 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 import os
+import logging
 from dotenv import load_dotenv
 
 from analysis.openapi import ANALYSIS_OPENAPI_PATHS
+
+logger = logging.getLogger(__name__)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -233,15 +236,6 @@ CACHES = {
 
 REDIS_PASSWORD = os.environ["REDIS_PASSWORD"]
 
-
-REST_FRAMEWORK = {
-    "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,
-    "DEFAULT_PARSER_CLASSES": [
-        "rest_framework.parsers.JSONParser",
-    ],
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-}
-
 UNFOLD = {
     "SITE_TITLE": "NDM Admin",
     "SITE_HEADER": "NDM Backend",
@@ -253,15 +247,20 @@ UNFOLD = {
 SPECTACULAR_SETTINGS = {
     'TITLE': 'NDM Backend',
     'DESCRIPTION': 'API documentation for the NDM Backend',
-    'VERSION': '1.2.0-alpha',
+    'VERSION': '2.0.0-alpha',
     'SERVE_PUBLIC': True,
     'SERVE_INCLUDE_SCHEMA': False,
 
     "DISABLE_ERRORS_AND_WARNINGS": True,
 
     "APPEND_PATHS": ANALYSIS_OPENAPI_PATHS,
+    "SERVE_AUTHENTICATION": [],
+    "SERVE_PERMISSIONS": [
+        "rest_framework.permissions.AllowAny",
+    ],
 }
 
+# ----- NDM Settings -----
 ANALYSIS_CACHE_RETENTION_DAYS = 90
 
 NDM_MAX_CONCURRENT_ANALYSES = int(
@@ -282,20 +281,37 @@ if NDM_ANALYSIS_QUEUE_MAX_SIZE < 1:
         "NDM_ANALYSIS_QUEUE_MAX_SIZE must be at least 1"
     )
 
+NDM_API_KEY = os.getenv("NDM_API_KEY", None)
+
+
+REST_FRAMEWORK = {
+    "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,
+    "DEFAULT_PARSER_CLASSES": [
+        "rest_framework.parsers.JSONParser",
+    ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "core.authentication.NDMAuthentication",
+    ) if NDM_API_KEY else (),
+}
+
 # Log settings
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
-        "verbose": {
-            "format": "{levelname} {asctime} {module} {process:d} {thread:d} {message}",
-            "style": "{",
-        },
-        "simple": {
-            "format": "{levelname} {message}",
-            "style": "{",
+    "simple": {
+        "()": "colorlog.ColoredFormatter",
+        "format": "%(log_color)s%(levelname)s%(reset)s %(message)s",
+        "log_colors": {
+            "DEBUG": "cyan",
+            "INFO": "green",
+            "WARNING": "yellow",
+            "ERROR": "red",
+            "CRITICAL": "bold_red",
         },
     },
+},
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
@@ -313,6 +329,20 @@ LOGGING = {
             "handlers": ["console"],
             "level": "ERROR",
             "propagate": False,
+        },
+        "analysis": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "core": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "root": {
+            "handlers": ["console"],
+            "level": "WARNING",
         },
     },
 }
