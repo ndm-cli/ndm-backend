@@ -306,15 +306,18 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
-        "verbose": {
-            "format": "{levelname} {asctime} {module} {process:d} {thread:d} {message}",
-            "style": "{",
-        },
-        "simple": {
-            "format": "{levelname} {message}",
-            "style": "{",
+    "simple": {
+        "()": "colorlog.ColoredFormatter",
+        "format": "%(log_color)s%(levelname)s%(reset)s %(message)s",
+        "log_colors": {
+            "DEBUG": "cyan",
+            "INFO": "green",
+            "WARNING": "yellow",
+            "ERROR": "red",
+            "CRITICAL": "bold_red",
         },
     },
+},
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
@@ -332,6 +335,16 @@ LOGGING = {
             "handlers": ["console"],
             "level": "ERROR",
             "propagate": False,
+        },
+        "analysis": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": True,
+        },
+        "core": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": True,
         },
     },
 }
