@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 BASE_URL = "https://api.ndm-cli.dev"
 SSE_Timeout = 30  # seconds
 
-PACKAGES = [
+PACKAGES = [ # The Package set to use
     {"package": "express", "version": "5.1.0"},
     {"package": "lodash", "version": "4.17.21"},
     {"package": "axios", "version": "1.7.9"},
@@ -21,10 +21,16 @@ PACKAGES = [
 ]
 
 def analyze_start(package: str, version: str | None) -> dict:
+    """
+    Start the analysis for a given package and version.
+    :param package: The name of the package to analyze.
+    :param version: The version of the package to analyze.
+    :return: A dictionary containing the status code, job ID (if applicable).
+    """
     data = {"package": package, "version": version if version else None}
     analyze_url = f"{BASE_URL}/api/v1/analyze/"
 
-    response = httpx.post(url=analyze_url, json=data)
+    response = httpx.post(url=analyze_url, json=data) # Send a POST request to the analysis endpoint with the package and version data.
 
     status_code = response.status_code
     if status_code == 200:
@@ -59,6 +65,10 @@ def analyze_start(package: str, version: str | None) -> dict:
         return results
 
 def ask_concurrency() -> int:
+    """
+    Prompt the user to input the desired concurrency level for the test.
+    :return: The desired concurrency level.
+    """
     while True:
         try:
             concurrency_ask = int(
@@ -82,6 +92,13 @@ def ask_concurrency() -> int:
             print("Please enter a valid integer.")
 
 def analyze_status(job_id: str):
+    """
+    Get the status of an analysis job by its job ID.
+    Uses Server-Sent Events (SSE) to receive updates on the job status.
+    And stores the events in a list of dictionaries.
+    :param job_id: The ID of the job to check.
+    :return: A dictionary containing the status of the job.
+    """
     status_url = f"{BASE_URL}/api/v1/status/{job_id}/"
 
     results = {
@@ -101,9 +118,16 @@ def analyze_status(job_id: str):
     return results
 
 def one_request(package: str, version: str | None):
+    """
+    Perform a single analysis request for a given package and version.
+    Manages the request, when to use sse.
+    :param package: The name of the package to analyze.
+    :param version: The version of the package to analyze.
+    :return: A dictionary containing status information and timing about the request.
+    """
     start = time.perf_counter()
     analyze = analyze_start(package, version if version else None)
-    results = {
+    results = { # The result dictionary to return
         "package": package,
         "version": version,
         "status_code": None,
@@ -140,6 +164,11 @@ def one_request(package: str, version: str | None):
     return None
 
 def run_round(concurrency_round: int):
+    """
+    Run a round of analysis requests with the specified concurrency level.
+    :param concurrency_round: The number of concurrent requests to make.
+    :return: A tuple containing the summary and results of the round.
+    """
     print(f"\nStarting test with concurrency={concurrency_round}")
     print(f"Number of requests: {len(PACKAGES)}")
 
@@ -155,7 +184,7 @@ def run_round(concurrency_round: int):
         for future in as_completed(futures):
             result = future.result()
             results.append(result)
-            print(
+            print( # Print the result of each request in a formatted manner
                 f"  {result['package']:12} "
                 f"{result['duration_seconds']:7.2f}s "
                 f"HTTP={result['status_code']} "
