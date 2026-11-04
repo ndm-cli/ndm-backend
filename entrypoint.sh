@@ -18,5 +18,4 @@ gunicorn config.asgi:application \
     --bind 0.0.0.0:8000 \
     --workers 4 \
     --error-logfile - \
-    --access-logfile - \
-    --log-config-json config/uvicorn_logging.json
+    --access-logfile -
