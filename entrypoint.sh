@@ -14,8 +14,9 @@ fi
 
 echo "Starting Gunicorn..."
 gunicorn config.asgi:application \
-    -k uvicorn.workers.UvicornWorker \
+    -k uvicorn_worker.UvicornWorker \
     --bind 0.0.0.0:8000 \
     --workers 4 \
     --error-logfile - \
-    --access-logfile -
+    --access-logfile - \
+    --log-config config/uvicorn_logging.json
