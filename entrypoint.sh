@@ -19,4 +19,4 @@ gunicorn config.asgi:application \
     --workers 4 \
     --error-logfile - \
     --access-logfile - \
-    --log-config config/uvicorn_logging.json
+    --log-config-json config/uvicorn_logging.json
