@@ -17,6 +17,7 @@ dependencies = [
     "djangorestframework>=3.17.2",
     "drf-spectacular>=0.30.0",
     "gunicorn>=26.2.0",
+    "guvicorn-logger>=0.1.17",
     "httpx>=0.28.1",
     "httpx-sse>=0.4.3",
     "opensandbox>=1.1.0",
