@@ -18,5 +18,4 @@ gunicorn config.asgi:application \
     --bind 0.0.0.0:8000 \
     --workers 4 \
     --error-logfile - \
-    --access-logfile - \
-    --logger-class config.colored_gunicorn.ColoredLogger
+    --access-logfile -
