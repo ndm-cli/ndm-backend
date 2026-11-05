@@ -19,4 +19,4 @@ gunicorn config.asgi:application \
     --workers 4 \
     --error-logfile - \
     --access-logfile - \
-    --logger-class config.colored_gunicorn.ColoredLogger
+    --log-config config.log_config.yaml
