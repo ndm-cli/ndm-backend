@@ -12,7 +12,7 @@ def compress_a_day_of_monitor_checks(monitor: Monitor, date) -> MonitorStorageCo
     """
     existing = MonitorStorageCompressed.objects.filter(
         monitor=monitor,
-        date=date,
+        checked_at=date,
     ).first()
 
     if existing:
@@ -44,10 +44,10 @@ def compress_a_day_of_monitor_checks(monitor: Monitor, date) -> MonitorStorageCo
 
     compressed_record = MonitorStorageCompressed.objects.create(
         monitor=monitor,
-        date=date,
-        total_checks=total_checks,
-        up_checks=up_checks,
-        down_checks=down_checks,
+        checked_at=date,
+        total_count=total_checks,
+        up_count=up_checks,
+        down_count=down_checks,
         uptime_percentage=uptime_percentage,
     )
 

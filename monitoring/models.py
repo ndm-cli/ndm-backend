@@ -66,7 +66,7 @@ class MonitorStorageCompressed(models.Model):
         related_name="compressed_checks",
     )
 
-    checked_at = models.DateTimeField()
+    checked_at = models.DateField()
 
     up_count = models.PositiveIntegerField(default=0)
     down_count = models.PositiveIntegerField(default=0)
