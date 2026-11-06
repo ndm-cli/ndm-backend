@@ -71,5 +71,7 @@ class MonitorStorageCompressed(models.Model):
     up_count = models.PositiveIntegerField(default=0)
     down_count = models.PositiveIntegerField(default=0)
     total_count = models.PositiveIntegerField(default=0)
+    uptime_percentage = models.FloatField(default=0.0)
+
     def __str__(self) -> str:
         return f"{self.monitor.name} - {self.checked_at.date()} - Up: {self.up_count} - Down: {self.down_count}"

@@ -40,6 +40,7 @@ def compress_a_day_of_monitor_checks(monitor: Monitor, date) -> MonitorStorageCo
     total_checks = stats["total"]
     up_checks = stats["up"]
     down_checks = total_checks - up_checks
+    uptime_percentage = (up_checks / total_checks) * 100
 
     compressed_record = MonitorStorageCompressed.objects.create(
         monitor=monitor,
@@ -47,6 +48,7 @@ def compress_a_day_of_monitor_checks(monitor: Monitor, date) -> MonitorStorageCo
         total_checks=total_checks,
         up_checks=up_checks,
         down_checks=down_checks,
+        uptime_percentage=uptime_percentage,
     )
 
     return compressed_record
