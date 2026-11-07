@@ -1,8 +1,10 @@
-from django.core.management.base import BaseCommand
+from inspect import FullArgSpec
+
+from django.core.management.base import BaseCommand, CommandError
 from datetime import date as date_class
 from datetime import timedelta
 
-from monitoring.models import Monitor
+from monitoring.models import Monitor, MonitorCheck
 from monitoring.services import compress_and_delete_day
 
 
@@ -17,14 +19,24 @@ class Command(BaseCommand):
         )
         parser.add_argument(
             "--last-week",
-            type=bool,
+            action="store_true",
             help="If set, compress and delete checks of the day 7 days ago from today.",
+        )
+        parser.add_argument(
+            "--all",
+            action="store_true",
+            help="If set, compress and delete checks for all monitors.",
         )
 
     def handle(self, *args, **options):
+        compress_all = options["all"]
+
         if options["last_week"]:
             target_date = date_class.today() - timedelta(days=7)
-        else:
+        elif not compress_all:
+            if not options["date"]:
+                raise CommandError("You must provide --date, --last-week or --all.")
+
             target_date = date_class.fromisoformat(options["date"])
 
         monitors = Monitor.objects.all()
@@ -33,19 +45,34 @@ class Command(BaseCommand):
 
         for monitor in monitors:
             try:
-                compress_and_delete_day(monitor, target_date)
+                if compress_all:
+                    dates = (
+                        MonitorCheck.objects
+                        .filter(monitor=monitor)
+                        .dates("checked_at", "day")
+                    )
+
+                    for target_date in dates:
+                        compress_and_delete_day(monitor, target_date)
+
+                    self.stdout.write(
+                        self.style.SUCCESS(
+                            f"✓ {monitor.name}: Compressed and deleted all checks."
+                        )
+                    )
+
+                else:
+                    compress_and_delete_day(monitor, target_date)
+
+                    self.stdout.write(
+                        self.style.SUCCESS(
+                            f"✓ {monitor.name}: Compressed and deleted checks for {target_date}."
+                        )
+                    )
+
             except Exception as exc:
                 self.stdout.write(
-                    self.style.ERROR(
-                        f"✗ {monitor.name}: {exc}"
-                    )
+                    self.style.ERROR(f"✗ {monitor.name}: {exc}")
                 )
-                continue
-
-            self.stdout.write(
-                self.style.SUCCESS(
-                    f"✓ {monitor.name}: Compressed and deleted checks for {target_date}"
-                )
-            )
 
         self.stdout.write(self.style.SUCCESS("Finished."))
