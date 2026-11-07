@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand
 from datetime import date as date_class
+from datetime import timedelta
 
 from monitoring.models import Monitor
 from monitoring.services import compress_and_delete_day
@@ -14,9 +15,17 @@ class Command(BaseCommand):
             type=str,
             help="The date for which to compress and delete the checks (format: YYYY-MM-DD)",
         )
+        parser.add_argument(
+            "--last-week",
+            type=bool,
+            help="If set, compress and delete checks of the day 7 days ago from today.",
+        )
 
     def handle(self, *args, **options):
-        target_date = date_class.fromisoformat(options["date"])
+        if options["last_week"]:
+            target_date = date_class.today() - timedelta(days=7)
+        else:
+            target_date = date_class.fromisoformat(options["date"])
 
         monitors = Monitor.objects.all()
 
