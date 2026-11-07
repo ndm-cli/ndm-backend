@@ -75,3 +75,11 @@ class MonitorStorageCompressed(models.Model):
 
     def __str__(self) -> str:
         return f"{self.monitor.name} - {self.checked_at.date()} - Up: {self.up_count} - Down: {self.down_count}"
+
+    class Meta:
+        ordering = ["-checked_at"]
+        indexes = [
+            models.Index(fields=["monitor", "-checked_at"]),
+        ]
+        verbose_name = "Storage Compressed"
+        verbose_name_plural = "Storage Compressed"
