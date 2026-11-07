@@ -96,3 +96,74 @@ async def analyze_package(package: str, version: str) -> dict:
 
     finally:
         await sandbox.destroy()
+
+
+
+async def run_seccheck_test() -> dict:
+    config = ConnectionConfig(
+        domain="opensandbox:8090",
+        api_key=os.environ["OPENSANDBOX_SERVER_API_KEY"],
+    )
+
+    sandbox = await Sandbox.create(
+        "node:24-alpine",
+        connection_config=config,
+    )
+
+    sandbox_docker_name = f"sandbox-{sandbox.id}"
+
+    try:
+        test_command = r"""
+node -e '
+const fs = require("node:fs");
+const { spawnSync } = require("node:child_process");
+
+const file = "/tmp/ndm-seccheck-test.txt";
+
+// 1. Datei schreiben
+fs.writeFileSync(file, "NDM_SECCHECK_TEST");
+
+// 2. Datei lesen
+const content = fs.readFileSync(file, "utf8");
+console.log("FILE_READ:", content);
+
+// 3. Unterprozess starten
+const child = spawnSync("/bin/sh", [
+    "-c",
+    "printf child-process-ok"
+], { encoding: "utf8" });
+
+console.log("CHILD_PROCESS:", child.stdout.trim());
+
+if (child.status !== 0) {
+    process.exit(1);
+}
+'
+"""
+
+        execution = await sandbox.commands.run(test_command)
+
+        output = "".join(
+            log.text for log in execution.logs.stdout
+        )
+
+        errors = "".join(
+            log.text for log in execution.logs.stderr
+        )
+
+        return {
+            "status": "success",
+            "sandbox_docker_name": sandbox_docker_name,
+            "output": output,
+            "errors": errors,
+        }
+
+    except Exception as exc:
+        return {
+            "status": "error",
+            "sandbox_docker_name": sandbox_docker_name,
+            "message": str(exc),
+        }
+
+    finally:
+        await sandbox.destroy()

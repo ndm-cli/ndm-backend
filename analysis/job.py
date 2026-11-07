@@ -5,7 +5,7 @@ import logging
 from asgiref.sync import sync_to_async
 from django.utils import timezone
 
-from analysis.services import analyze_package, get_cached_analysis, save_analysis, build_response, \
+from analysis.services import run_seccheck_test, get_cached_analysis, save_analysis, build_response, \
     package_analysis_lock, lock_wait, package_analysis_unlock, keep_package_analysis_lock_alive, \
     keep_analysis_slot_alive, release_analysis_slot, wait_for_analysis_slot, \
     try_claim_slot_or_enqueue, store_job_status, store_job_result
@@ -75,9 +75,9 @@ async def process_analysis_job(job_id:str, package:str, version:str, lock_key:st
                     store_job_status(job_id, "running")  # Store the job status as running in Redis
                     start = time.perf_counter()  # Start the timer for the analysis duration
 
-                    analysis_result = await analyze_package(  # run analysis
-                        package=package,
-                        version=version
+                    analysis_result = await run_seccheck_test(  # run test
+                        # package=package,
+                        # version=version
                     )
 
                     duration_ms = round(

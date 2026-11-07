@@ -1,4 +1,4 @@
-from .sandbox import analyze_package
+from .sandbox import analyze_package, run_seccheck_test
 from .package_resolver import resolve_package
 from .cache import get_cached_analysis, save_analysis
 from .response import build_response
