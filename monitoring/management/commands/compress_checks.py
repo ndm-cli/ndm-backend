@@ -31,6 +31,9 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         compress_all = options["all"]
 
+        if compress_all and options["last_week"] or compress_all and options["date"] or options["last_week"] and options["date"]:
+            raise CommandError("you can't have more than one flag")
+
         if options["last_week"]:
             target_date = date_class.today() - timedelta(days=7)
         elif not compress_all:
