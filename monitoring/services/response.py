@@ -58,6 +58,24 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
 
     current_status = get_status(recent_total, recent_up)
 
+    daily_uncompressed = {}
+    for check in checks:
+        date = check.checked_at.date()
+
+        if date not in daily_uncompressed:
+            daily_uncompressed[date] = {
+                "checks_total": 0,
+                "checks_up": 0,
+            }
+
+        daily_uncompressed[date]["checks_total"] += 1
+
+        if check.is_up:
+            daily_uncompressed[date]["checks_up"] += 1
+
+        print(f"Uncompressed data for {check.checked_at}: {daily_uncompressed[check.checked_at.date()]}")
+
+
     daily = {}
 
     for check in checks_compressed:
@@ -72,10 +90,27 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
     days_data = []
     for offset in range(days - 1, -1, -1):
         date = (now - timedelta(days=offset)).date()
+        data_uncompressed = daily_uncompressed.get(date)
+
+        if data_uncompressed is not None:
+            percentage = (
+                    data_uncompressed["checks_up"] / data_uncompressed["checks_total"] * 100
+            )
+            days_data.append({
+                "date": date,
+                "status": get_status(
+                    data_uncompressed["checks_total"],
+                    data_uncompressed["checks_up"],
+                ),
+                "percentage": round(percentage, 2),
+                "checks_total": data_uncompressed["checks_total"],
+                "checks_up": data_uncompressed["checks_up"],
+            })
+            continue
+
         data = daily.get(date)
 
         if data is None:
-            print(f"No data for date: {date}")
             days_data.append({
                 "date": date,
                 "status": "no_data",
