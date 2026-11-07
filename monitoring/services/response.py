@@ -45,8 +45,6 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
         checked_at__gte=start,
     ).order_by("checked_at")
 
-    print(f"Found {checks.count()} checks and {checks_compressed.count()} compressed checks for monitor {monitor.id} in the last {days} days.")
-
     latest_check = checks.last()
 
     recent_checks = list(
@@ -73,9 +71,6 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
         if check.is_up:
             daily_uncompressed[date]["checks_up"] += 1
 
-        print(f"Uncompressed data for {check.checked_at}: {daily_uncompressed[check.checked_at.date()]}")
-
-
     daily = {}
 
     for check in checks_compressed:
@@ -85,7 +80,6 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
             "checks_total": check.total_count,
             "checks_up": check.up_count,
         }
-        print(f"Compressed data for {check.checked_at}: {daily[check.checked_at.date()]}")
 
     days_data = []
     for offset in range(days - 1, -1, -1):
@@ -119,7 +113,6 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
                 "checks_up": 0,
             })
             continue
-        print("Data for date:", date, data)
 
         days_data.append({
             "date": date,
