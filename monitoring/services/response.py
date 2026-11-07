@@ -74,7 +74,7 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
     daily = {}
 
     for check in checks_compressed:
-        daily[check.checked_at.date()] = {
+        daily[check.checked_at] = {
             "status": get_status(check.total_count, check.up_count),
             "percentage": check.uptime_percentage,
             "checks_total": check.total_count,
