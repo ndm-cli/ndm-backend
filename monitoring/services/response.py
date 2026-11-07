@@ -1,6 +1,6 @@
 from datetime import timedelta
 from django.utils import timezone
-from monitoring.models import Monitor, MonitorCheck
+from monitoring.models import Monitor, MonitorCheck, MonitorStorageCompressed
 
 
 def get_status(checks_total: int, checks_up: int) -> str:
@@ -40,6 +40,13 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
         checked_at__gte=start,
     ).order_by("checked_at")
 
+    checks_compressed = MonitorStorageCompressed.objects.filter(
+        monitor=monitor,
+        checked_at__gte=start,
+    ).order_by("checked_at")
+
+    print(f"Found {checks.count()} checks and {checks_compressed.count()} compressed checks for monitor {monitor.id} in the last {days} days.")
+
     latest_check = checks.last()
 
     recent_checks = list(
@@ -53,27 +60,22 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
 
     daily = {}
 
-    for check in checks:
-        date = check.checked_at.date()
-
-        if date not in daily:
-            daily[date] = {
-                "checks_total": 0,
-                "checks_up": 0,
-            }
-
-        daily[date]["checks_total"] += 1
-
-        if check.is_up:
-            daily[date]["checks_up"] += 1
+    for check in checks_compressed:
+        daily[check.checked_at.date()] = {
+            "status": get_status(check.total_count, check.up_count),
+            "percentage": check.uptime_percentage,
+            "checks_total": check.total_count,
+            "checks_up": check.up_count,
+        }
+        print(f"Compressed data for {check.checked_at}: {daily[check.checked_at.date()]}")
 
     days_data = []
-
     for offset in range(days - 1, -1, -1):
         date = (now - timedelta(days=offset)).date()
         data = daily.get(date)
 
         if data is None:
+            print(f"No data for date: {date}")
             days_data.append({
                 "date": date,
                 "status": "no_data",
@@ -82,18 +84,12 @@ def build_uptime_response(monitor: Monitor, days: int = 90):
                 "checks_up": 0,
             })
             continue
-
-        percentage = (
-                data["checks_up"] / data["checks_total"] * 100
-        )
+        print("Data for date:", date, data)
 
         days_data.append({
             "date": date,
-            "status": get_status(
-                data["checks_total"],
-                data["checks_up"],
-            ),
-            "percentage": round(percentage, 2),
+            "status": data["status"],
+            "percentage": data["percentage"],
             "checks_total": data["checks_total"],
             "checks_up": data["checks_up"],
         })
