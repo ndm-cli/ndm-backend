@@ -116,28 +116,101 @@ async def run_seccheck_test() -> dict:
         test_command = r"""
 node -e '
 const fs = require("node:fs");
+const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-const file = "/tmp/ndm-seccheck-test.txt";
+const dir = "/tmp/ndm-seccheck-full-test-" + process.pid;
+const file = path.join(dir, "parent.txt");
+const renamed = path.join(dir, "renamed.txt");
 
-// 1. Datei schreiben
-fs.writeFileSync(file, "NDM_SECCHECK_TEST");
+function check(condition, message) {
+    if (!condition) {
+        console.error("TEST_FAILED:", message);
+        process.exit(1);
+    }
+}
 
-// 2. Datei lesen
+// 1. Dateioperationen: erstellen, schreiben, lesen, umbenennen, löschen
+fs.mkdirSync(dir);
+fs.writeFileSync(file, "NDM_PARENT_FILE_TEST");
+
 const content = fs.readFileSync(file, "utf8");
-console.log("FILE_READ:", content);
+check(content === "NDM_PARENT_FILE_TEST", "Parent file read failed");
 
-// 3. Unterprozess starten
-const child = spawnSync("/bin/sh", [
+fs.renameSync(file, renamed);
+check(fs.existsSync(renamed), "File rename failed");
+
+fs.unlinkSync(renamed);
+check(!fs.existsSync(renamed), "File deletion failed");
+
+console.log("FILE_OPERATIONS: OK");
+
+// 2. Child-Prozess mit eigenen Dateioperationen und Grandchild
+const childScript = `
+const fs = require("node:fs");
+const { spawnSync } = require("node:child_process");
+
+const file = "/tmp/ndm-seccheck-child-" + process.pid + ".txt";
+
+fs.writeFileSync(file, "NDM_CHILD_FILE_TEST");
+const content = fs.readFileSync(file, "utf8");
+
+if (content !== "NDM_CHILD_FILE_TEST") process.exit(2);
+
+fs.unlinkSync(file);
+
+const grandchild = spawnSync("/bin/sh", [
     "-c",
-    "printf child-process-ok"
+    "/bin/echo NDM_GRANDCHILD_OK"
 ], { encoding: "utf8" });
 
-console.log("CHILD_PROCESS:", child.stdout.trim());
+if (grandchild.status !== 0) process.exit(3);
 
-if (child.status !== 0) {
-    process.exit(1);
-}
+console.log("CHILD_FILE_OPERATIONS: OK");
+console.log(grandchild.stdout.trim());
+`;
+
+const child = spawnSync(process.execPath, ["-e", childScript], {
+    encoding: "utf8",
+    timeout: 15000
+});
+
+check(!child.error, "Child process could not start");
+check(child.status === 0, "Child process failed: " + child.stderr);
+check(child.stdout.includes("NDM_GRANDCHILD_OK"), "Grandchild output missing");
+
+console.log("CHILD_PROCESS: OK");
+console.log("CHILD_OUTPUT:", child.stdout.trim());
+
+// 3. Netzwerk: echte HTTPS-Anfrage nach außen
+(async () => {
+    try {
+        const response = await fetch("https://example.com/", {
+            signal: AbortSignal.timeout(10000)
+        });
+
+        console.log("NETWORK_STATUS:", response.status);
+        console.log("NETWORK_OK:", response.ok);
+        await response.arrayBuffer();
+    } catch (error) {
+        console.log("NETWORK_ERROR:", error.message);
+        console.log("NETWORK_OK: false");
+    }
+
+    // 4. Zusätzliche Prozess- und Dateisystemprüfung
+    const processCheck = spawnSync("/bin/sh", [
+        "-c",
+        "/bin/echo NDM_SHELL_TEST"
+    ], { encoding: "utf8" });
+
+    check(processCheck.status === 0, "Shell process failed");
+
+    fs.rmSync(dir, { recursive: true, force: true });
+
+    console.log("SHELL_PROCESS: OK");
+    console.log("CLEANUP: OK");
+    console.log("NDM_TEST_FINISHED");
+})();
 '
 """
 
