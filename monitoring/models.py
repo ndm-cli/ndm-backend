@@ -74,7 +74,7 @@ class MonitorStorageCompressed(models.Model):
     uptime_percentage = models.FloatField(default=0.0)
 
     def __str__(self) -> str:
-        return f"{self.monitor.name} - {self.checked_at.date()} - Up: {self.up_count} - Down: {self.down_count}"
+        return f"{self.monitor.name} - {self.checked_at} - Up: {self.up_count} - Down: {self.down_count}"
 
     class Meta:
         ordering = ["-checked_at"]
