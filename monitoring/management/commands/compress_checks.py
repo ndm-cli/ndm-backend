@@ -61,7 +61,7 @@ class Command(BaseCommand):
             try:
                 target_date = date_class.fromisoformat(options["date"])
             except ValueError:
-                raise CommandError("Invalid date format. Use YYYY-MM-DD.")
+                raise CommandError("Invalid date format. Use YYYY-MM-DD.") from None
 
         elif older_than is not None:
             cutoff_date = date_class.today() - timedelta(days=older_than)

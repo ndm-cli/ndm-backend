@@ -1,6 +1,5 @@
 import statistics
 import time
-from asyncio import as_completed
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import httpx

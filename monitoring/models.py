@@ -73,9 +73,6 @@ class MonitorStorageCompressed(models.Model):
     total_count = models.PositiveIntegerField(default=0)
     uptime_percentage = models.FloatField(default=0.0)
 
-    def __str__(self) -> str:
-        return f"{self.monitor.name} - {self.checked_at} - Up: {self.up_count} - Down: {self.down_count}"
-
     class Meta:
         ordering = ["-checked_at"]
         indexes = [
@@ -83,3 +80,6 @@ class MonitorStorageCompressed(models.Model):
         ]
         verbose_name = "Storage Compressed"
         verbose_name_plural = "Storage Compressed"
+
+    def __str__(self) -> str:
+        return f"{self.monitor.name} - {self.checked_at} - Up: {self.up_count} - Down: {self.down_count}"
