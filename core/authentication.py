@@ -1,11 +1,11 @@
+from secrets import compare_digest
+
 from django.conf import settings
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
-from secrets import compare_digest
 
 
 class NDMAuthentication(BaseAuthentication):
-
     def authenticate(self, request):
         api_key = settings.NDM_API_KEY
 
@@ -19,6 +19,7 @@ class NDMAuthentication(BaseAuthentication):
             raise AuthenticationFailed("Invalid or missing API key.")
 
         return NDMAPIClient(), api_key
+
 
 class NDMAPIClient:
     pass

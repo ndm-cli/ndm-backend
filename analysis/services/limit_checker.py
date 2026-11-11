@@ -1,11 +1,9 @@
 import asyncio
 
 from asgiref.sync import sync_to_async
-from django.core.cache import cache
 from django.conf import settings
-
+from django.core.cache import cache
 from redis.exceptions import LockNotOwnedError
-
 
 LOCK_TTL = 120
 LOCK_RENEW_INTERVAL = 30

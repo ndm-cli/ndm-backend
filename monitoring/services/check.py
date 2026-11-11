@@ -3,7 +3,9 @@ import time
 import redis
 import requests
 from django.conf import settings
+
 from monitoring.models import Monitor, MonitorCheck
+
 
 def check_monitor_master(monitor: Monitor) -> MonitorCheck:
     """
@@ -56,6 +58,7 @@ def check_monitor_http(monitor: Monitor) -> MonitorCheck:
             status_code=None,
             error=str(exc),
         )
+
 
 def check_monitor_redis(monitor: Monitor) -> MonitorCheck:
     """Check a Redis monitor and store the result."""

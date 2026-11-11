@@ -16,30 +16,16 @@ class Command(BaseCommand):
             try:
                 check = check_monitor_master(monitor)
             except Exception as exc:
-                self.stdout.write(
-                    self.style.ERROR(
-                        f"✗ {monitor.name}: {exc}"
-                    )
-                )
+                self.stdout.write(self.style.ERROR(f"✗ {monitor.name}: {exc}"))
                 continue
 
             if check.is_up:
                 self.stdout.write(
-                    self.style.SUCCESS(
-                        f"✓ {monitor.name}: "
-                        f"{check.status_code} "
-                        f"({check.response_time_ms} ms)"
-                    )
+                    self.style.SUCCESS(f"✓ {monitor.name}: {check.status_code} ({check.response_time_ms} ms)")
                 )
             else:
                 error = f" - {check.error}" if check.error else ""
 
-                self.stdout.write(
-                    self.style.ERROR(
-                        f"✗ {monitor.name}: "
-                        f"{check.status_code or 'ERROR'}"
-                        f"{error}"
-                    )
-                )
+                self.stdout.write(self.style.ERROR(f"✗ {monitor.name}: {check.status_code or 'ERROR'}{error}"))
 
         self.stdout.write(self.style.SUCCESS("Finished."))

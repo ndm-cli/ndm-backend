@@ -1,40 +1,38 @@
 from drf_spectacular.utils import (
-    extend_schema,
     OpenApiExample,
     OpenApiResponse,
+    extend_schema,
 )
-from analysis.serializers import AnalyzeSerializer, AnalyzeResponseSerializer
+
+from analysis.serializers import AnalyzeResponseSerializer, AnalyzeSerializer
+
 ANALYZE_RESPONSE_EXAMPLE = {
-                        "package": "requests",
-                        "version": "2.32.3",
-                        "cached": True,
-                        "created_at": "2026-08-05T16:30:14Z",
-                        "duration_ms": 183,
-                        "analysis": {
-                            "status": "success",
-                            "scores": {
-                                "overall": 18,
-                                "filesystem": 20,
-                                "network": 30,
-                                "processes": 50,
-                                "secrets": 0,
-                            },
-                            "summary": {
-                                "risk": "low",
-                                "recommendation": "Safe to use",
-                            },
-                            "timeline": [],
-                            "details": {},
-                        },
+    "package": "requests",
+    "version": "2.32.3",
+    "cached": True,
+    "created_at": "2026-08-05T16:30:14Z",
+    "duration_ms": 183,
+    "analysis": {
+        "status": "success",
+        "scores": {
+            "overall": 18,
+            "filesystem": 20,
+            "network": 30,
+            "processes": 50,
+            "secrets": 0,
+        },
+        "summary": {
+            "risk": "low",
+            "recommendation": "Safe to use",
+        },
+        "timeline": [],
+        "details": {},
+    },
 }
 
-ANALYZE_RESPONSE_EXAMPLE_PACKAGE_NOT_FOUND = {
-    "package": "Package does not exist."
-}
+ANALYZE_RESPONSE_EXAMPLE_PACKAGE_NOT_FOUND = {"package": "Package does not exist."}
 
-ANALYZE_RESPONSE_EXAMPLE_VERSION_NOT_FOUND = {
-    "version": f"Version X does not exist."
-}
+ANALYZE_RESPONSE_EXAMPLE_VERSION_NOT_FOUND = {"version": "Version X does not exist."}
 
 ANALYZE_RESPONSE_ANALYSIS_STARTED = {
     "job_id": "1234567890abcdef",
@@ -81,8 +79,8 @@ ANALYZE_SCHEMA = extend_schema(
                 OpenApiExample(
                     "Invalid version",
                     value=ANALYZE_RESPONSE_EXAMPLE_VERSION_NOT_FOUND,
-                )
-            ]
+                ),
+            ],
         ),
     },
 )

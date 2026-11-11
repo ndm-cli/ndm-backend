@@ -2,16 +2,14 @@ import asyncio
 import json
 
 from adrf.views import APIView
-from rest_framework.response import Response
-
+from asgiref.sync import sync_to_async
 from django.http import JsonResponse, StreamingHttpResponse
 from django.views import View
-
-from analysis.services import get_job_status, get_job_result
-
-from asgiref.sync import sync_to_async
-
 from rest_framework.negotiation import BaseContentNegotiation
+from rest_framework.response import Response
+
+from analysis.services import get_job_result, get_job_status
+
 
 class IgnoreContentNegotiation(BaseContentNegotiation):
     def select_parser(self, request, parsers):
@@ -35,6 +33,7 @@ class AnalysisStatusAPIView(View):
     """
     A view that streams the status of a job using Server-Sent Events (SSE).
     """
+
     async def get(self, request, job_id):
         # Check whether the job exists before opening the stream.
         status = await sync_to_async(
@@ -58,29 +57,21 @@ class AnalysisStatusAPIView(View):
                 )(job_id)
 
                 if status is None:
-                    yield (
-                        "event: error\n"
-                        'data: {"error": "Job not found"}\n\n'
-                    )
+                    yield ('event: error\ndata: {"error": "Job not found"}\n\n')
                     break
 
                 # Support either a string or a dictionary status.
-                status_value = (
-                    status.get("status")
-                    if isinstance(status, dict)
-                    else status
-                )
+                status_value = status.get("status") if isinstance(status, dict) else status
 
                 if status != last_status:
-                    event_data = json.dumps({
-                        "job_id": str(job_id),
-                        "status": status,
-                    })
-
-                    yield (
-                        "event: status\n"
-                        f"data: {event_data}\n\n"
+                    event_data = json.dumps(
+                        {
+                            "job_id": str(job_id),
+                            "status": status,
+                        }
                     )
+
+                    yield (f"event: status\ndata: {event_data}\n\n")
 
                     last_status = status
 
@@ -90,16 +81,15 @@ class AnalysisStatusAPIView(View):
                         thread_sensitive=False,
                     )(job_id)
 
-                    event_data = json.dumps({
-                        "job_id": str(job_id),
-                        "status": status,
-                        "result": result,
-                    })
-
-                    yield (
-                        "event: completed\n"
-                        f"data: {event_data}\n\n"
+                    event_data = json.dumps(
+                        {
+                            "job_id": str(job_id),
+                            "status": status,
+                            "result": result,
+                        }
                     )
+
+                    yield (f"event: completed\ndata: {event_data}\n\n")
 
                     break
 
@@ -115,10 +105,12 @@ class AnalysisStatusAPIView(View):
 
         return response
 
+
 class AnalysisResultAPIView(APIView):
     """
     A view that returns the result of a completed job.
     """
+
     async def get(self, request, job_id):
         result = get_job_result(job_id)
 

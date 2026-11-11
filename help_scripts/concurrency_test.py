@@ -1,15 +1,14 @@
 import statistics
-from asyncio import as_completed
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import httpx
-import time
 from httpx_sse import connect_sse
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 BASE_URL = "https://api.ndm-cli.dev"
 SSE_Timeout = 30  # seconds
 
-PACKAGES = [ # The Package set to use
+PACKAGES = [  # The Package set to use
     {"package": "express", "version": "5.1.0"},
     {"package": "lodash", "version": "4.17.21"},
     {"package": "axios", "version": "1.7.9"},
@@ -19,6 +18,7 @@ PACKAGES = [ # The Package set to use
     {"package": "ms", "version": "2.1.3"},
     {"package": "uuid", "version": "11.0.3"},
 ]
+
 
 def analyze_start(package: str, version: str | None) -> dict:
     """
@@ -30,7 +30,9 @@ def analyze_start(package: str, version: str | None) -> dict:
     data = {"package": package, "version": version if version else None}
     analyze_url = f"{BASE_URL}/api/v1/analyze/"
 
-    response = httpx.post(url=analyze_url, json=data) # Send a POST request to the analysis endpoint with the package and version data.
+    response = httpx.post(
+        url=analyze_url, json=data
+    )  # Send a POST request to the analysis endpoint with the package and version data.
 
     status_code = response.status_code
     if status_code == 200:
@@ -64,6 +66,7 @@ def analyze_start(package: str, version: str | None) -> dict:
         }
         return results
 
+
 def ask_concurrency() -> int:
     """
     Prompt the user to input the desired concurrency level for the test.
@@ -71,25 +74,21 @@ def ask_concurrency() -> int:
     """
     while True:
         try:
-            concurrency_ask = int(
-                input("Your concurrency (z. B. 3, 4, 5, 6): ")
-            )
+            concurrency_ask = int(input("Your concurrency (z. B. 3, 4, 5, 6): "))
 
             if concurrency_ask < 1:
                 print("Concurrency must be greater than 0.")
                 continue
 
             if concurrency_ask > len(PACKAGES):
-                print(
-                    f"There are only {len(PACKAGES)} parallel Requests "
-                    "with the current package list possible."
-                )
+                print(f"There are only {len(PACKAGES)} parallel Requests with the current package list possible.")
                 continue
 
             return concurrency_ask
 
         except ValueError:
             print("Please enter a valid integer.")
+
 
 def analyze_status(job_id: str):
     """
@@ -117,6 +116,7 @@ def analyze_status(job_id: str):
                 results["body"].append(event)
     return results
 
+
 def one_request(package: str, version: str | None):
     """
     Perform a single analysis request for a given package and version.
@@ -127,7 +127,7 @@ def one_request(package: str, version: str | None):
     """
     start = time.perf_counter()
     analyze = analyze_start(package, version if version else None)
-    results = { # The result dictionary to return
+    results = {  # The result dictionary to return
         "package": package,
         "version": version,
         "status_code": None,
@@ -138,7 +138,6 @@ def one_request(package: str, version: str | None):
     }
 
     if analyze:
-
         if analyze["status_code"] == 200:
             results["status_code"] = analyze["status_code"]
             results["duration_seconds"] = round(time.perf_counter() - start, 3)
@@ -163,6 +162,7 @@ def one_request(package: str, version: str | None):
             return f"Unexpected status code: {analyze['status_code']}"
     return None
 
+
 def run_round(concurrency_round: int):
     """
     Run a round of analysis requests with the specified concurrency level.
@@ -176,15 +176,12 @@ def run_round(concurrency_round: int):
     round_start = time.perf_counter()
 
     with ThreadPoolExecutor(max_workers=concurrency_round) as executor:
-        futures = [
-            executor.submit(one_request, package["package"], package["version"])
-            for package in PACKAGES
-        ]
+        futures = [executor.submit(one_request, package["package"], package["version"]) for package in PACKAGES]
 
         for future in as_completed(futures):
             result = future.result()
             results.append(result)
-            print( # Print the result of each request in a formatted manner
+            print(  # Print the result of each request in a formatted manner
                 f"  {result['package']:12} "
                 f"{result['duration_seconds']:7.2f}s "
                 f"HTTP={result['status_code']} "
@@ -193,25 +190,15 @@ def run_round(concurrency_round: int):
                 f"success={result['success']}"
             )
     total_seconds = round(time.perf_counter() - round_start, 3)
-    durations = [
-        r["duration_seconds"]
-        for r in results
-        if r["duration_seconds"] is not None
-    ]
+    durations = [r["duration_seconds"] for r in results if r["duration_seconds"] is not None]
     summary = {
         "concurrency": concurrency,
         "requests": len(results),
         "successful": sum(r["success"] for r in results),
         "cache_hits": sum(r["cached"] is True for r in results),
         "total_seconds": total_seconds,
-        "mean_seconds": (
-            round(statistics.mean(durations), 3)
-            if durations else None
-        ),
-        "median_seconds": (
-            round(statistics.median(durations), 3)
-            if durations else None
-        ),
+        "mean_seconds": (round(statistics.mean(durations), 3) if durations else None),
+        "median_seconds": (round(statistics.median(durations), 3) if durations else None),
         "max_seconds": max(durations) if durations else None,
     }
 
@@ -221,14 +208,12 @@ def run_round(concurrency_round: int):
 
     return summary, results
 
+
 if __name__ == "__main__":
-    concurrency:int = ask_concurrency()
+    concurrency: int = ask_concurrency()
 
     print(f"\nPackages: {len(PACKAGES)}")
     print(f"Concurrency: {concurrency}")
-    input(
-        "\nremove the relevant Analysis-Cache-Data "
-        "from the PostgreSQL and press ENTER to start..."
-    )
+    input("\nremove the relevant Analysis-Cache-Data from the PostgreSQL and press ENTER to start...")
 
     summary_round, results_round = run_round(concurrency)

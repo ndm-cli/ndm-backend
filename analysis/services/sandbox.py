@@ -1,11 +1,12 @@
 import os
 from pathlib import Path
 
-from opensandbox.sandbox import Sandbox
 from opensandbox.config import ConnectionConfig
 from opensandbox.models.filesystem import WriteEntry
+from opensandbox.sandbox import Sandbox
 
 JSCODE_DIR = Path(__file__).resolve().parent.parent.parent / "JSCode"
+
 
 async def analyze_package(package: str, version: str) -> dict:
     """
@@ -32,31 +33,25 @@ async def analyze_package(package: str, version: str) -> dict:
     sandbox_docker_name = f"sandbox-{sandbox.id}"
 
     try:
-        await sandbox.commands.run(
-            "mkdir -p /tmp/project"
-        )
+        await sandbox.commands.run("mkdir -p /tmp/project")
 
-        await sandbox.files.write_files([
-            WriteEntry(
-                path="/tmp/project/main.js",
-                data=code,
-                mode=644,
-            )
-        ])
+        await sandbox.files.write_files(
+            [
+                WriteEntry(
+                    path="/tmp/project/main.js",
+                    data=code,
+                    mode=644,
+                )
+            ]
+        )
 
         install_package = await sandbox.commands.run(
             f"cd /tmp/project && npm init -y && npm install {package}@{version}"
         )
 
-        install_output = "".join(
-            log.text
-            for log in install_package.logs.stdout
-        )
+        install_output = "".join(log.text for log in install_package.logs.stdout)
 
-        install_errors = "".join(
-            log.text
-            for log in install_package.logs.stderr
-        )
+        install_errors = "".join(log.text for log in install_package.logs.stderr)
 
         if install_errors:
             return {
@@ -65,19 +60,11 @@ async def analyze_package(package: str, version: str) -> dict:
                 "message": install_errors,
             }
 
-        execution = await sandbox.commands.run(
-            f"node /tmp/project/main.js {package}"
-        )
+        execution = await sandbox.commands.run(f"node /tmp/project/main.js {package}")
 
-        output = "".join(
-            log.text
-            for log in execution.logs.stdout
-        )
+        output = "".join(log.text for log in execution.logs.stdout)
 
-        errors = "".join(
-            log.text
-            for log in execution.logs.stderr
-        )
+        errors = "".join(log.text for log in execution.logs.stderr)
 
         return {
             "status": "success",

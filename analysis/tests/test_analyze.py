@@ -1,10 +1,10 @@
-from unittest.mock import patch, AsyncMock, MagicMock
+import asyncio
+from unittest.mock import AsyncMock, patch
 
-from django.test import TestCase, AsyncClient
+from django.test import AsyncClient, TestCase
 
 from analysis.models import Analysis
 
-import asyncio
 
 class AnalyzeAPIViewTests(TestCase):
     def setUp(self):
@@ -34,9 +34,9 @@ class AnalyzeAPIViewTests(TestCase):
     @patch("analysis.views.process_analysis_job", new_callable=AsyncMock)
     @patch("analysis.views.resolve_package", new_callable=AsyncMock)
     async def test_analyze_package(
-            self,
-            mock_resolve,
-            mock_process_job,
+        self,
+        mock_resolve,
+        mock_process_job,
     ):
         mock_resolve.return_value = {
             "package": self.package,

@@ -1,8 +1,7 @@
-from inspect import FullArgSpec
-
-from django.core.management.base import BaseCommand, CommandError
 from datetime import date as date_class
 from datetime import timedelta
+
+from django.core.management.base import BaseCommand, CommandError
 
 from monitoring.models import Monitor, MonitorCheck
 from monitoring.services import compress_and_delete_day
@@ -48,9 +47,7 @@ class Command(BaseCommand):
         ]
 
         if sum(selected_options) != 1:
-            raise CommandError(
-                "You must provide exactly one of: --date, --last-week, --all or --older-than."
-            )
+            raise CommandError("You must provide exactly one of: --date, --last-week, --all or --older-than.")
 
         if older_than is not None and older_than < 0:
             raise CommandError("--older-than must be greater than or equal to 0.")
@@ -62,7 +59,7 @@ class Command(BaseCommand):
             try:
                 target_date = date_class.fromisoformat(options["date"])
             except ValueError:
-                raise CommandError("Invalid date format. Use YYYY-MM-DD.")
+                raise CommandError("Invalid date format. Use YYYY-MM-DD.") from None
 
         elif older_than is not None:
             cutoff_date = date_class.today() - timedelta(days=older_than)
@@ -74,46 +71,26 @@ class Command(BaseCommand):
         for monitor in monitors:
             try:
                 if compress_all or older_than is not None:
-                    dates = (
-                        MonitorCheck.objects
-                        .filter(monitor=monitor)
-                        .dates("checked_at", "day")
-                    )
+                    dates = MonitorCheck.objects.filter(monitor=monitor).dates("checked_at", "day")
 
                     if older_than is not None:
-                        dates = [
-                            check_date
-                            for check_date in dates
-                            if check_date < cutoff_date
-                        ]
+                        dates = [check_date for check_date in dates if check_date < cutoff_date]
 
                     for target_date in dates:
                         compress_and_delete_day(monitor, target_date)
 
-                    message = (
-                        "all checks"
-                        if compress_all
-                        else f"checks older than {older_than} days"
-                    )
+                    message = "all checks" if compress_all else f"checks older than {older_than} days"
 
-                    self.stdout.write(
-                        self.style.SUCCESS(
-                            f"✓ {monitor.name}: Compressed and deleted {message}."
-                        )
-                    )
+                    self.stdout.write(self.style.SUCCESS(f"✓ {monitor.name}: Compressed and deleted {message}."))
 
                 else:
                     compress_and_delete_day(monitor, target_date)
 
                     self.stdout.write(
-                        self.style.SUCCESS(
-                            f"✓ {monitor.name}: Compressed and deleted checks for {target_date}."
-                        )
+                        self.style.SUCCESS(f"✓ {monitor.name}: Compressed and deleted checks for {target_date}.")
                     )
 
             except Exception as exc:
-                self.stdout.write(
-                    self.style.ERROR(f"✗ {monitor.name}: {exc}")
-                )
+                self.stdout.write(self.style.ERROR(f"✗ {monitor.name}: {exc}"))
 
         self.stdout.write(self.style.SUCCESS("Finished."))
