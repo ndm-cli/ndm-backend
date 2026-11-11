@@ -33,3 +33,31 @@ dev = [
     "djangorestframework-stubs>=3.18.1",
     "ruff>=0.17.4",
 ]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle
+    "F",     # Pyflakes
+    "I",     # isort
+    "UP",    # pyupgrade
+    "B",     # flake8-bugbear
+    "DJ",    # flake8-django
+]
+
+ignore = [
+    "E501",  # Line length (handled by formatter)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*.py" = [
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "DJ",
+]
