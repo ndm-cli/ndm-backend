@@ -1,9 +1,11 @@
 from django.shortcuts import render
-from monitoring.services import build_uptime_response
-from monitoring.models import Monitor
-from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from monitoring.models import Monitor
 from monitoring.openapi import UPTIME_SCHEMA
+from monitoring.services import build_uptime_response
+
 # Create your views here.
 
 def uptime_view(request):

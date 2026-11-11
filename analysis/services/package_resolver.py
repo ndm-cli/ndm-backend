@@ -1,6 +1,5 @@
-import requests
-from rest_framework.exceptions import ValidationError
 import httpx
+from rest_framework.exceptions import ValidationError
 
 NPM_REGISTRY = "https://registry.npmjs.org"
 

@@ -3,7 +3,9 @@ import time
 import redis
 import requests
 from django.conf import settings
+
 from monitoring.models import Monitor, MonitorCheck
+
 
 def check_monitor_master(monitor: Monitor) -> MonitorCheck:
     """

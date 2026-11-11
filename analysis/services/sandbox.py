@@ -1,9 +1,9 @@
 import os
 from pathlib import Path
 
-from opensandbox.sandbox import Sandbox
 from opensandbox.config import ConnectionConfig
 from opensandbox.models.filesystem import WriteEntry
+from opensandbox.sandbox import Sandbox
 
 JSCODE_DIR = Path(__file__).resolve().parent.parent.parent / "JSCode"
 

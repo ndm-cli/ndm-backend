@@ -10,9 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
-from pathlib import Path
-import os
 import logging
+import os
+from pathlib import Path
+
 from dotenv import load_dotenv
 
 from analysis.openapi import ANALYSIS_OPENAPI_PATHS

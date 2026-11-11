@@ -1,14 +1,13 @@
 import asyncio
 import json
 import time
-from typing import Any, Dict, Optional
+from typing import Any
 
 from django.conf import settings
 from django.core.cache import cache
 from redis.exceptions import RedisError
 
 from analysis.services.limit_checker import acquire_analysis_slot, release_analysis_slot
-
 
 QUEUE_KEY = "ndm:analysis:queue"
 QUEUE_TTL_SECONDS = 3600
@@ -36,7 +35,7 @@ def _redis_client():
     return cache.client.get_client()
 
 
-def _serialize_job(job_id: str, payload: Optional[Dict[str, Any]] = None) -> str:
+def _serialize_job(job_id: str, payload: dict[str, Any] | None = None) -> str:
     return json.dumps(
         {
             "job_id": job_id,
@@ -47,7 +46,7 @@ def _serialize_job(job_id: str, payload: Optional[Dict[str, Any]] = None) -> str
     )
 
 
-def queue_analysis_job(job_id: str, payload: Optional[Dict[str, Any]] = None) -> bool:
+def queue_analysis_job(job_id: str, payload: dict[str, Any] | None = None) -> bool:
     """Append a job to the Redis FIFO queue if there is capacity."""
     client = _redis_client()
     item = _serialize_job(job_id, payload)
@@ -114,7 +113,7 @@ def reserve_queue_head(job_id: str) -> bool:
     )
 
 
-def queue_front_job_id() -> Optional[str]:
+def queue_front_job_id() -> str | None:
     """Return the job id currently at the front of the queue."""
     item = _redis_client().lindex(QUEUE_KEY, 0)
     if item is None:
@@ -199,7 +198,7 @@ def _cleanup_waiting_job(job_id: str) -> None:
     remove_queued_job(job_id)
 
 
-def try_claim_slot_or_enqueue(job_id: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def try_claim_slot_or_enqueue(job_id: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
     """Serialize queue-state checks and direct slot acquisition to avoid overtaking queued work.
 
     If Redis is temporarily unavailable, we fall back to direct slot acquisition instead of
@@ -232,10 +231,10 @@ def try_claim_slot_or_enqueue(job_id: str, payload: Optional[Dict[str, Any]] = N
 __all__ = [
     "queue_analysis_job",
     "queue_front_job_id",
-    "queue_length",
     "queue_has_pending_jobs",
+    "queue_length",
     "remove_queued_job",
     "reserve_queue_head",
-    "wait_for_analysis_slot",
     "try_claim_slot_or_enqueue",
+    "wait_for_analysis_slot",
 ]

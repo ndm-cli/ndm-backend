@@ -1,9 +1,8 @@
 from unittest.mock import AsyncMock, patch
 
+import httpx
 from django.test import SimpleTestCase
 from rest_framework.exceptions import ValidationError
-
-import httpx
 
 from analysis.services.package_resolver import resolve_package
 

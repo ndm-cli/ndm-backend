@@ -1,8 +1,7 @@
-from inspect import FullArgSpec
-
-from django.core.management.base import BaseCommand, CommandError
 from datetime import date as date_class
 from datetime import timedelta
+
+from django.core.management.base import BaseCommand, CommandError
 
 from monitoring.models import Monitor, MonitorCheck
 from monitoring.services import compress_and_delete_day

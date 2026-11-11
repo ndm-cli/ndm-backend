@@ -1,6 +1,9 @@
-from monitoring.models import Monitor, MonitorCheck
 from datetime import datetime
+
 from django.utils import timezone
+
+from monitoring.models import Monitor, MonitorCheck
+
 
 def delete_a_day_of_monitor_checks(monitor: Monitor, date) -> None:
     """

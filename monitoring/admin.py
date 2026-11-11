@@ -2,6 +2,7 @@ from django.contrib import admin
 from unfold.admin import ModelAdmin
 
 from monitoring.models import Monitor, MonitorCheck, MonitorStorageCompressed
+
 # Register your models here.
 
 @admin.register(Monitor)

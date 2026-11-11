@@ -1,14 +1,14 @@
 import asyncio
-import uuid
 import logging
+import uuid
 
-from rest_framework.response import Response
 from adrf.views import APIView
+from rest_framework.response import Response
 
-from analysis.serializers import AnalyzeSerializer
-from analysis.services import resolve_package, get_cached_analysis
-from analysis.openapi import ANALYZE_SCHEMA
 from analysis.job import process_analysis_job
+from analysis.openapi import ANALYZE_SCHEMA
+from analysis.serializers import AnalyzeSerializer
+from analysis.services import get_cached_analysis, resolve_package
 
 logger = logging.getLogger(__name__)
 

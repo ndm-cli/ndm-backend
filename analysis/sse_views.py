@@ -2,16 +2,14 @@ import asyncio
 import json
 
 from adrf.views import APIView
-from rest_framework.response import Response
-
+from asgiref.sync import sync_to_async
 from django.http import JsonResponse, StreamingHttpResponse
 from django.views import View
-
-from analysis.services import get_job_status, get_job_result
-
-from asgiref.sync import sync_to_async
-
 from rest_framework.negotiation import BaseContentNegotiation
+from rest_framework.response import Response
+
+from analysis.services import get_job_result, get_job_status
+
 
 class IgnoreContentNegotiation(BaseContentNegotiation):
     def select_parser(self, request, parsers):

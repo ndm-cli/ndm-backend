@@ -1,7 +1,7 @@
 from drf_spectacular.utils import (
-    extend_schema,
     OpenApiExample,
     OpenApiResponse,
+    extend_schema,
 )
 
 UPTIME_RESPONSE_EXAMPLE = {

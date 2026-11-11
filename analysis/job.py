@@ -1,14 +1,26 @@
-import time
 import asyncio
 import logging
+import time
 
 from asgiref.sync import sync_to_async
 from django.utils import timezone
 
-from analysis.services import analyze_package, get_cached_analysis, save_analysis, build_response, \
-    package_analysis_lock, lock_wait, package_analysis_unlock, keep_package_analysis_lock_alive, \
-    keep_analysis_slot_alive, release_analysis_slot, wait_for_analysis_slot, \
-    try_claim_slot_or_enqueue, store_job_status, store_job_result
+from analysis.services import (
+    analyze_package,
+    build_response,
+    get_cached_analysis,
+    keep_analysis_slot_alive,
+    keep_package_analysis_lock_alive,
+    lock_wait,
+    package_analysis_lock,
+    package_analysis_unlock,
+    release_analysis_slot,
+    save_analysis,
+    store_job_result,
+    store_job_status,
+    try_claim_slot_or_enqueue,
+    wait_for_analysis_slot,
+)
 
 logger = logging.getLogger(__name__)
 

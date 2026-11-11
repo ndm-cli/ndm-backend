@@ -3,6 +3,7 @@ from unfold.admin import ModelAdmin
 
 from analysis.models import Analysis
 
+
 @admin.register(Analysis)
 class AnalysisAdmin(ModelAdmin):
     list_display = ('package', 'version', 'created_at', 'last_accessed')

@@ -1,5 +1,7 @@
 from datetime import timedelta
+
 from django.utils import timezone
+
 from monitoring.models import Monitor, MonitorCheck, MonitorStorageCompressed
 
 

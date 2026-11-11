@@ -1,10 +1,10 @@
 import statistics
+import time
 from asyncio import as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import httpx
-import time
 from httpx_sse import connect_sse
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 BASE_URL = "https://api.ndm-cli.dev"
 SSE_Timeout = 30  # seconds

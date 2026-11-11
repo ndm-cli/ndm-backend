@@ -1,5 +1,6 @@
 from django.urls import path
-from monitoring.views import uptime_view, UptimeAPIView
+
+from monitoring.views import UptimeAPIView, uptime_view
 
 urlpatterns = [
 

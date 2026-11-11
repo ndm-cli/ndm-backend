@@ -1,7 +1,8 @@
+from secrets import compare_digest
+
 from django.conf import settings
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
-from secrets import compare_digest
 
 
 class NDMAuthentication(BaseAuthentication):

@@ -1,9 +1,11 @@
 from drf_spectacular.utils import (
-    extend_schema,
     OpenApiExample,
     OpenApiResponse,
+    extend_schema,
 )
-from analysis.serializers import AnalyzeSerializer, AnalyzeResponseSerializer
+
+from analysis.serializers import AnalyzeResponseSerializer, AnalyzeSerializer
+
 ANALYZE_RESPONSE_EXAMPLE = {
                         "package": "requests",
                         "version": "2.32.3",
@@ -33,7 +35,7 @@ ANALYZE_RESPONSE_EXAMPLE_PACKAGE_NOT_FOUND = {
 }
 
 ANALYZE_RESPONSE_EXAMPLE_VERSION_NOT_FOUND = {
-    "version": f"Version X does not exist."
+    "version": "Version X does not exist."
 }
 
 ANALYZE_RESPONSE_ANALYSIS_STARTED = {

@@ -1,7 +1,10 @@
-from monitoring.models import Monitor, MonitorCheck, MonitorStorageCompressed
 from datetime import datetime
-from django.utils import timezone
+
 from django.db.models import Count, Q
+from django.utils import timezone
+
+from monitoring.models import Monitor, MonitorCheck, MonitorStorageCompressed
+
 
 def compress_a_day_of_monitor_checks(monitor: Monitor, date) -> MonitorStorageCompressed:
     """

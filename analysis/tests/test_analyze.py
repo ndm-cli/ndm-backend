@@ -1,10 +1,10 @@
-from unittest.mock import patch, AsyncMock, MagicMock
+import asyncio
+from unittest.mock import AsyncMock, patch
 
-from django.test import TestCase, AsyncClient
+from django.test import AsyncClient, TestCase
 
 from analysis.models import Analysis
 
-import asyncio
 
 class AnalyzeAPIViewTests(TestCase):
     def setUp(self):
