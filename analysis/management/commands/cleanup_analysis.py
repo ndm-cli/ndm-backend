@@ -26,27 +26,19 @@ class Command(BaseCommand):
     def handle(self, *args, **options) -> None:
         cutoff = timezone.now() - timedelta(days=settings.ANALYSIS_CACHE_RETENTION_DAYS)
 
-        queryset = Analysis.objects.filter(last_accessed__lt=cutoff) # get analyses that have not been accessed for X days
+        queryset = Analysis.objects.filter(
+            last_accessed__lt=cutoff
+        )  # get analyses that have not been accessed for X days
         count = queryset.count()
 
-        if options["dry_run"]: # the dry-run flag
-            self.stdout.write(
-                self.style.WARNING(
-                    f"Dry run: Would delete {count} analyses."
-                )
-            )
+        if options["dry_run"]:  # the dry-run flag
+            self.stdout.write(self.style.WARNING(f"Dry run: Would delete {count} analyses."))
             return
 
-        if count == 0: # If no expired analyses are found
-            self.stdout.write(
-                self.style.SUCCESS("No expired analyses found.")
-            )
+        if count == 0:  # If no expired analyses are found
+            self.stdout.write(self.style.SUCCESS("No expired analyses found."))
             return
 
-        deleted_count, _ = queryset.delete() # delete the expired analyses
+        deleted_count, _ = queryset.delete()  # delete the expired analyses
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Deleted {deleted_count} analyses."
-            )
-        )
+        self.stdout.write(self.style.SUCCESS(f"Deleted {deleted_count} analyses."))

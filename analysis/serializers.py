@@ -24,6 +24,7 @@ class AnalyzeSerializer(serializers.Serializer):
 
         return value
 
+
 # This serializer is only used for drf-spectacular
 class AnalyzeResponseSerializer(serializers.Serializer):
     package = serializers.CharField()

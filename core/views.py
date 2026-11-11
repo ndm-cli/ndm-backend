@@ -17,7 +17,7 @@ from core.serializers import HealthCheckResponseSerializer
 # Helper Functions
 def check_postgres():
     try:
-        connection = connections['default']
+        connection = connections["default"]
         connection.cursor()  # versucht DB-Verbindung aufzubauen
         return "healthy"
     except OperationalError:
@@ -35,6 +35,7 @@ def check_opensandbox():
 
     except requests.RequestException:
         return "unhealthy"
+
 
 # Create your views here.
 
@@ -73,7 +74,7 @@ def check_opensandbox():
                         "postgres": "unhealthy",
                         "opensandbox": "healthy",
                     },
-                )
+                ),
             ],
         ),
         404: OpenApiResponse(
@@ -94,6 +95,7 @@ class HealthCheckView(APIView):
     """
     API View to check the health of the backend, postgres and opensandbox.
     """
+
     authentication_classes = []
     permission_classes = [AllowAny]
 
@@ -110,4 +112,3 @@ class HealthCheckView(APIView):
             },
             status=status.HTTP_200_OK,
         )
-

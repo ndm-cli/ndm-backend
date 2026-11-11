@@ -5,11 +5,13 @@ from monitoring.models import Monitor, MonitorCheck, MonitorStorageCompressed
 
 # Register your models here.
 
+
 @admin.register(Monitor)
 class MonitorAdmin(ModelAdmin):
     list_display = ["name", "url", "enabled"]
     list_filter = ["enabled", "created_at"]
     search_fields = ["name", "url"]
+
 
 @admin.register(MonitorCheck)
 class MonitorCheckAdmin(ModelAdmin):
@@ -17,6 +19,7 @@ class MonitorCheckAdmin(ModelAdmin):
     list_filter = ["is_up", "checked_at"]
     search_fields = ["monitor__name"]
     autocomplete_fields = ["monitor"]
+
 
 @admin.register(MonitorStorageCompressed)
 class MonitorCompressedAdmin(ModelAdmin):

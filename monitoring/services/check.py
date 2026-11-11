@@ -59,6 +59,7 @@ def check_monitor_http(monitor: Monitor) -> MonitorCheck:
             error=str(exc),
         )
 
+
 def check_monitor_redis(monitor: Monitor) -> MonitorCheck:
     """Check a Redis monitor and store the result."""
 

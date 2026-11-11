@@ -30,6 +30,7 @@ async def get_cached_analysis(package: str, version: str) -> dict | None:
         duration_ms=analysis.duration_ms,
     )
 
+
 async def save_analysis(
     package: str,
     version: str,
@@ -37,7 +38,5 @@ async def save_analysis(
     duration_ms: int,
 ) -> None:
     await Analysis.objects.aupdate_or_create(
-        package=package,
-        version=version,
-        defaults={"result": result, "duration_ms": duration_ms}
+        package=package, version=version, defaults={"result": result, "duration_ms": duration_ms}
     )

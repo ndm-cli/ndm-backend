@@ -6,7 +6,6 @@ from rest_framework.exceptions import AuthenticationFailed
 
 
 class NDMAuthentication(BaseAuthentication):
-
     def authenticate(self, request):
         api_key = settings.NDM_API_KEY
 
@@ -20,6 +19,7 @@ class NDMAuthentication(BaseAuthentication):
             raise AuthenticationFailed("Invalid or missing API key.")
 
         return NDMAPIClient(), api_key
+
 
 class NDMAPIClient:
     pass

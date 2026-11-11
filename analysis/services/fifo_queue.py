@@ -168,7 +168,6 @@ async def wait_for_analysis_slot(job_id: str, timeout: int = DEFAULT_QUEUE_TIMEO
     deadline = time.monotonic() + timeout
 
     try:
-
         while time.monotonic() < deadline:
             front_job_id = await asyncio.to_thread(queue_front_job_id)
             if front_job_id == job_id:

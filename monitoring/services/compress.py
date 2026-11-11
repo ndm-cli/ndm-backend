@@ -21,19 +21,19 @@ def compress_a_day_of_monitor_checks(monitor: Monitor, date) -> MonitorStorageCo
     if existing:
         return existing
 
-    start = timezone.make_aware(datetime.combine(date, datetime.min.time())) # min time of the day aware to the timezone
-    end = timezone.make_aware(datetime.combine(date, datetime.max.time())) # max time of the day aware to the timezone
+    start = timezone.make_aware(
+        datetime.combine(date, datetime.min.time())
+    )  # min time of the day aware to the timezone
+    end = timezone.make_aware(datetime.combine(date, datetime.max.time()))  # max time of the day aware to the timezone
 
-    checks = MonitorCheck.objects.filter( # get all checks for the monitor on the specified date
+    checks = MonitorCheck.objects.filter(  # get all checks for the monitor on the specified date
         monitor=monitor,
         checked_at__gte=start,
         checked_at__lte=end,
     )
 
     if not checks.exists():
-        raise ValueError(
-            f"No checks found for monitor {monitor.id} on {date}"
-        )
+        raise ValueError(f"No checks found for monitor {monitor.id} on {date}")
 
     stats = checks.aggregate(
         total=Count("id"),

@@ -13,8 +13,10 @@ def store_job_status(job_id: str, status: str, **extra) -> None:
         timeout=JOB_STATUS_TTL,
     )
 
+
 def get_job_status(job_id: str):
     return cache.get(f"ndm:analysis:job:{job_id}")
+
 
 def store_job_result(job_id: str, result: dict) -> None:
     cache.set(
@@ -22,6 +24,7 @@ def store_job_result(job_id: str, result: dict) -> None:
         result,
         timeout=JOB_STATUS_TTL,
     )
+
 
 def get_job_result(job_id: str):
     return cache.get(f"ndm:analysis:job:{job_id}:result")

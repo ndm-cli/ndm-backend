@@ -41,6 +41,7 @@ async def keep_package_analysis_lock_alive(lock) -> None:
             # The lock expired or is no longer owned by this task.
             return
 
+
 def package_analysis_unlock(lock, complete_key: str) -> None:
     """Signal completion and release the lock."""
 

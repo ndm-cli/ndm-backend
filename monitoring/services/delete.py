@@ -12,8 +12,10 @@ def delete_a_day_of_monitor_checks(monitor: Monitor, date) -> None:
     :param date: the date for which to delete the checks (should be a date object, not datetime)
     :return: None
     """
-    start = timezone.make_aware(datetime.combine(date, datetime.min.time())) # min time of the day aware to the timezone
-    end = timezone.make_aware(datetime.combine(date, datetime.max.time())) # max time of the day aware to the timezone
+    start = timezone.make_aware(
+        datetime.combine(date, datetime.min.time())
+    )  # min time of the day aware to the timezone
+    end = timezone.make_aware(datetime.combine(date, datetime.max.time()))  # max time of the day aware to the timezone
 
     # Delete all checks for the monitor on the specified date
     MonitorCheck.objects.filter(

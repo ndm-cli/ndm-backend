@@ -8,9 +8,10 @@ from analysis.services.package_resolver import resolve_package
 
 
 class PackageResolverTests(SimpleTestCase):
-
     @patch(
-        "analysis.services.package_resolver.httpx.AsyncClient.get",new_callable=AsyncMock,)
+        "analysis.services.package_resolver.httpx.AsyncClient.get",
+        new_callable=AsyncMock,
+    )
     async def test_resolves_latest_version(self, mock_get):
         mock_get.return_value = httpx.Response(
             200,
@@ -41,7 +42,10 @@ class PackageResolverTests(SimpleTestCase):
             timeout=10,
         )
 
-    @patch("analysis.services.package_resolver.httpx.AsyncClient.get", new_callable=AsyncMock, )
+    @patch(
+        "analysis.services.package_resolver.httpx.AsyncClient.get",
+        new_callable=AsyncMock,
+    )
     async def test_resolves_requested_version(self, mock_get):
         mock_get.return_value = httpx.Response(
             200,
@@ -71,7 +75,10 @@ class PackageResolverTests(SimpleTestCase):
             },
         )
 
-    @patch("analysis.services.package_resolver.httpx.AsyncClient.get", new_callable=AsyncMock, )
+    @patch(
+        "analysis.services.package_resolver.httpx.AsyncClient.get",
+        new_callable=AsyncMock,
+    )
     async def test_rejects_nonexistent_version(self, mock_get):
         mock_get.return_value = httpx.Response(
             200,
@@ -96,7 +103,10 @@ class PackageResolverTests(SimpleTestCase):
                 "999.999.999",
             )
 
-    @patch("analysis.services.package_resolver.httpx.AsyncClient.get", new_callable=AsyncMock, )
+    @patch(
+        "analysis.services.package_resolver.httpx.AsyncClient.get",
+        new_callable=AsyncMock,
+    )
     async def test_rejects_nonexistent_package(self, mock_get):
         mock_get.return_value = httpx.Response(
             404,
@@ -109,7 +119,10 @@ class PackageResolverTests(SimpleTestCase):
         with self.assertRaises(ValidationError):
             await resolve_package("this-package-does-not-exist")
 
-    @patch("analysis.services.package_resolver.httpx.AsyncClient.get", new_callable=AsyncMock, )
+    @patch(
+        "analysis.services.package_resolver.httpx.AsyncClient.get",
+        new_callable=AsyncMock,
+    )
     async def test_raises_for_unexpected_http_error(self, mock_get):
         mock_get.return_value = httpx.Response(
             500,
@@ -122,7 +135,10 @@ class PackageResolverTests(SimpleTestCase):
         with self.assertRaises(httpx.HTTPStatusError):
             await resolve_package("express")
 
-    @patch("analysis.services.package_resolver.httpx.AsyncClient.get", new_callable=AsyncMock, )
+    @patch(
+        "analysis.services.package_resolver.httpx.AsyncClient.get",
+        new_callable=AsyncMock,
+    )
     async def test_requests_correct_package(self, mock_get):
         mock_get.return_value = httpx.Response(
             200,
