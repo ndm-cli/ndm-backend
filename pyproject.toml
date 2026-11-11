@@ -31,4 +31,5 @@ dependencies = [
 [dependency-groups]
 dev = [
     "djangorestframework-stubs>=3.18.1",
+    "ruff>=0.17.4",
 ]
