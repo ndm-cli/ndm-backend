@@ -4,6 +4,7 @@ from httpx_sse import connect_sse
 BASE_URL = "https://api.ndm-cli.dev"
 SSE_Timeout = 30  # seconds
 
+
 def analyze_start(package: str, version: str | None):
     """
     Start the analysis for a given package and version.
@@ -48,6 +49,7 @@ def analyze_start(package: str, version: str | None):
         }
         return results
 
+
 def analyze_status(job_id: str):
     """
     Print the current status received from the SSE endpoint for a given job ID.
@@ -62,6 +64,7 @@ def analyze_status(job_id: str):
             for sse in event_source.iter_sse():
                 print(sse.event, sse.data, sse.id, sse.retry)
 
+
 def main():
     """
     Main function to prompt the user for a package and version, start the analysis, and print the results.
@@ -70,24 +73,27 @@ def main():
     # Ask the user for package and version input
     package = str(input("Package: "))
     version = str(input("Version (leave blank for latest): "))
-    analyze = analyze_start(package, version if version else None) # Start the analysis for the given package and version
+    analyze = analyze_start(
+        package, version if version else None
+    )  # Start the analysis for the given package and version
 
     if analyze:
-        if analyze["status_code"] == 200: # If the analysis is cached
+        if analyze["status_code"] == 200:  # If the analysis is cached
             print("Analysis Result (cached):")
             print(analyze["body"])
             return
 
-        elif analyze["status_code"] == 202: # If the analysis background job is started
-            if analyze["job_id"]: # If a job ID is returned, print the job ID and check the status of the job
+        elif analyze["status_code"] == 202:  # If the analysis background job is started
+            if analyze["job_id"]:  # If a job ID is returned, print the job ID and check the status of the job
                 print("Analysis job started. Job ID:", analyze["job_id"])
                 analyze_status(analyze["job_id"])
-            else: # If no job ID is returned, print an error message
+            else:  # If no job ID is returned, print an error message
                 print("No job ID!?")
                 print(f"Status code: {analyze['status_code']}")
 
-        else: # If the status code is unexpected, print an error message
+        else:  # If the status code is unexpected, print an error message
             print("Unexpected status code:", analyze["status_code"])
+
 
 if __name__ == "__main__":
     main()

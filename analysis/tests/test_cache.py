@@ -8,7 +8,6 @@ from analysis.services.cache import (
 
 
 class CacheTests(TestCase):
-
     def setUp(self):
         self.package = "express"
         self.version = "5.1.0"

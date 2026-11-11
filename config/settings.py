@@ -10,9 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
-from pathlib import Path
-import os
 import logging
+import os
+from pathlib import Path
+
 from dotenv import load_dotenv
 
 from analysis.openapi import ANALYSIS_OPENAPI_PATHS
@@ -24,12 +25,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
+
 def env_list(key):
-    return [
-        item.strip()
-        for item in os.getenv(key, "").split(",")
-        if item.strip()
-    ]
+    return [item.strip() for item in os.getenv(key, "").split(",") if item.strip()]
+
 
 def env_bool(key: str, default=False):
     value = os.getenv(key)
@@ -41,6 +40,7 @@ def env_bool(key: str, default=False):
         "yes",
         "on",
     )
+
 
 required_envs = [
     "POSTGRES_DB",
@@ -77,53 +77,51 @@ ALLOWED_HOSTS = env_list("ALLOWED_HOSTS")
 
 INSTALLED_APPS = [
     # Django
-    'unfold',
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-
+    "unfold",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
     # Third party
-    'rest_framework',
-    'drf_spectacular',
-
+    "rest_framework",
+    "drf_spectacular",
     # Local
-    'core.apps.CoreConfig',
-    'analysis.apps.AnalysisConfig',
-    'monitoring.apps.MonitoringConfig',
+    "core.apps.CoreConfig",
+    "analysis.apps.AnalysisConfig",
+    "monitoring.apps.MonitoringConfig",
 ]
 
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = 'config.urls'
+ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / "templates"],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'config.context_processors.site_links',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "config.context_processors.site_links",
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'config.wsgi.application'
+WSGI_APPLICATION = "config.wsgi.application"
 
 
 # Database
@@ -141,7 +139,7 @@ DATABASES = {
         "OPTIONS": {
             "connect_timeout": 10,
             "application_name": "ndm_backend",
-        }
+        },
     }
 }
 
@@ -151,16 +149,16 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
@@ -168,9 +166,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "UTC"
 
 USE_I18N = True
 
@@ -189,13 +187,13 @@ STATICFILES_DIRS = [
 ]
 
 # Footer / site links (can be customized per-deployment)
-SITE_LICENSE_URL = os.getenv('SITE_LICENSE_URL', '#')
-SITE_GITHUB_URL = os.getenv('SITE_GITHUB_URL', '#')
-SITE_IMPRESSUM_URL = os.getenv('SITE_IMPRESSUM_URL', '#')
+SITE_LICENSE_URL = os.getenv("SITE_LICENSE_URL", "#")
+SITE_GITHUB_URL = os.getenv("SITE_GITHUB_URL", "#")
+SITE_IMPRESSUM_URL = os.getenv("SITE_IMPRESSUM_URL", "#")
 
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
-CI_ENV = env_bool("CI_ENV", default=False) # New CI environment variable to indicate if running in CI/CD pipeline
+CI_ENV = env_bool("CI_ENV", default=False)  # New CI environment variable to indicate if running in CI/CD pipeline
 
 if IS_PROD and not CI_ENV:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -245,14 +243,12 @@ UNFOLD = {
 
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'NDM Backend',
-    'DESCRIPTION': 'API documentation for the NDM Backend',
-    'VERSION': '2.0.0-alpha',
-    'SERVE_PUBLIC': True,
-    'SERVE_INCLUDE_SCHEMA': False,
-
+    "TITLE": "NDM Backend",
+    "DESCRIPTION": "API documentation for the NDM Backend",
+    "VERSION": "2.0.0-alpha",
+    "SERVE_PUBLIC": True,
+    "SERVE_INCLUDE_SCHEMA": False,
     "DISABLE_ERRORS_AND_WARNINGS": True,
-
     "APPEND_PATHS": ANALYSIS_OPENAPI_PATHS,
     "SERVE_AUTHENTICATION": [],
     "SERVE_PERMISSIONS": [
@@ -263,23 +259,15 @@ SPECTACULAR_SETTINGS = {
 # ----- NDM Settings -----
 ANALYSIS_CACHE_RETENTION_DAYS = 90
 
-NDM_MAX_CONCURRENT_ANALYSES = int(
-    os.getenv("NDM_MAX_CONCURRENT_ANALYSES", "4")
-)
+NDM_MAX_CONCURRENT_ANALYSES = int(os.getenv("NDM_MAX_CONCURRENT_ANALYSES", "4"))
 
 if NDM_MAX_CONCURRENT_ANALYSES < 1:
-    raise ValueError(
-        "NDM_MAX_CONCURRENT_ANALYSES must be at least 1"
-    )
+    raise ValueError("NDM_MAX_CONCURRENT_ANALYSES must be at least 1")
 
-NDM_ANALYSIS_QUEUE_MAX_SIZE = int(
-    os.getenv("NDM_ANALYSIS_QUEUE_MAX_SIZE", "100")
-)
+NDM_ANALYSIS_QUEUE_MAX_SIZE = int(os.getenv("NDM_ANALYSIS_QUEUE_MAX_SIZE", "100"))
 
 if NDM_ANALYSIS_QUEUE_MAX_SIZE < 1:
-    raise ValueError(
-        "NDM_ANALYSIS_QUEUE_MAX_SIZE must be at least 1"
-    )
+    raise ValueError("NDM_ANALYSIS_QUEUE_MAX_SIZE must be at least 1")
 
 NDM_API_KEY = os.getenv("NDM_API_KEY", None)
 
@@ -290,9 +278,7 @@ REST_FRAMEWORK = {
         "rest_framework.parsers.JSONParser",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_AUTHENTICATION_CLASSES": (
-        "core.authentication.NDMAuthentication",
-    ) if NDM_API_KEY else (),
+    "DEFAULT_AUTHENTICATION_CLASSES": ("core.authentication.NDMAuthentication",) if NDM_API_KEY else (),
 }
 
 # Log settings
@@ -300,18 +286,18 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
-    "simple": {
-        "()": "colorlog.ColoredFormatter",
-        "format": "%(log_color)s%(levelname)s%(reset)s %(message)s",
-        "log_colors": {
-            "DEBUG": "cyan",
-            "INFO": "green",
-            "WARNING": "yellow",
-            "ERROR": "red",
-            "CRITICAL": "bold_red",
+        "simple": {
+            "()": "colorlog.ColoredFormatter",
+            "format": "%(log_color)s%(levelname)s%(reset)s %(message)s",
+            "log_colors": {
+                "DEBUG": "cyan",
+                "INFO": "green",
+                "WARNING": "yellow",
+                "ERROR": "red",
+                "CRITICAL": "bold_red",
+            },
         },
     },
-},
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",

@@ -2,6 +2,7 @@ from django.db import models
 
 # Create your models here.
 
+
 class Monitor(models.Model):
     class CheckType(models.TextChoices):
         HTTP = "http", "HTTP / HTTPS"
@@ -55,3 +56,34 @@ class MonitorCheck(models.Model):
 
     def __str__(self):
         return f"{self.monitor.name} - {self.checked_at}"
+
+
+class MonitorStorageCompressed(models.Model):
+    """
+    This model is used to compress monitor checks and store the same information in a more efficient way.
+    For that the model will store the monitor, the date of the check and the number of checks that were up and down in that day.
+    """
+
+    monitor = models.ForeignKey(
+        Monitor,
+        on_delete=models.CASCADE,
+        related_name="compressed_checks",
+    )
+
+    checked_at = models.DateField()
+
+    up_count = models.PositiveIntegerField(default=0)
+    down_count = models.PositiveIntegerField(default=0)
+    total_count = models.PositiveIntegerField(default=0)
+    uptime_percentage = models.FloatField(default=0.0)
+
+    class Meta:
+        ordering = ["-checked_at"]
+        indexes = [
+            models.Index(fields=["monitor", "-checked_at"]),
+        ]
+        verbose_name = "Storage Compressed"
+        verbose_name_plural = "Storage Compressed"
+
+    def __str__(self) -> str:
+        return f"{self.monitor.name} - {self.checked_at} - Up: {self.up_count} - Down: {self.down_count}"

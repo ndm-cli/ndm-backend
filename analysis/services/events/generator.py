@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 class EventGenerator:
@@ -17,7 +17,7 @@ class EventGenerator:
         metadata: dict | None = None,
     ) -> dict:
         return {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "phase": phase,
             "category": category,
             "action": action,

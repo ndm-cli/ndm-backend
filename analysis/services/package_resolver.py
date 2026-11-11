@@ -1,6 +1,5 @@
-import requests
-from rest_framework.exceptions import ValidationError
 import httpx
+from rest_framework.exceptions import ValidationError
 
 NPM_REGISTRY = "https://registry.npmjs.org"
 
@@ -27,10 +26,8 @@ async def resolve_package(package: str, version: str | None = None) -> dict:
             timeout=10,
         )
 
-    if response.status_code == 404: # TODO: more invalid response handling
-        raise ValidationError({
-            "package": "Package does not exist."
-        })
+    if response.status_code == 404:  # TODO: more invalid response handling
+        raise ValidationError({"package": "Package does not exist."})
 
     response.raise_for_status()
 
@@ -39,18 +36,10 @@ async def resolve_package(package: str, version: str | None = None) -> dict:
     # No version requested -> use latest
     if not version:
         latest = metadata["dist-tags"]["latest"]
-        return {
-            "package": package,
-            "version": latest
-        }
+        return {"package": package, "version": latest}
 
     # Version requested -> validate it
     if version not in metadata["versions"]:
-        raise ValidationError({
-            "version": f"Version '{version}' does not exist."
-        })
+        raise ValidationError({"version": f"Version '{version}' does not exist."})
 
-    return {
-        "package": package,
-        "version": version
-    }
+    return {"package": package, "version": version}

@@ -5,7 +5,6 @@ from asgiref.sync import sync_to_async
 from django.core.cache import cache
 from redis.exceptions import LockNotOwnedError
 
-
 LOCK_TTL = 120
 LOCK_RENEW_INTERVAL = 30
 COMPLETION_TTL = 120
@@ -41,6 +40,7 @@ async def keep_package_analysis_lock_alive(lock) -> None:
         except LockNotOwnedError:
             # The lock expired or is no longer owned by this task.
             return
+
 
 def package_analysis_unlock(lock, complete_key: str) -> None:
     """Signal completion and release the lock."""
