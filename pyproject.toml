@@ -61,3 +61,8 @@ ignore = [
     "B",
     "DJ",
 ]
+
+[tool.ruff.format]
+exclude = [
+    "**/migrations/*.py",
+]
