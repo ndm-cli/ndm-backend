@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from analysis.services import (
     analyze_package,
+    run_seccheck_test,
     build_response,
     get_cached_analysis,
     keep_analysis_slot_alive,
@@ -92,8 +93,9 @@ async def process_analysis_job(job_id: str, package: str, version: str, lock_key
                     store_job_status(job_id, "running")  # Store the job status as running in Redis
                     start = time.perf_counter()  # Start the timer for the analysis duration
 
-                    analysis_result = await analyze_package(  # run analysis
-                        package=package, version=version
+                    analysis_result = await run_seccheck_test(  # run test
+                        # package=package,
+                        # version=version
                     )
 
                     duration_ms = round(

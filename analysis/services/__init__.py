@@ -26,7 +26,7 @@ from .redis_sse import (
     store_job_status,
 )
 from .response import build_response
-from .sandbox import analyze_package
+from .sandbox import analyze_package, run_seccheck_test
 
 __all__ = [
     "get_cached_analysis",
@@ -51,4 +51,5 @@ __all__ = [
     "store_job_status",
     "build_response",
     "analyze_package",
+    "run_seccheck_test",
 ]
