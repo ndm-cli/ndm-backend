@@ -18,8 +18,6 @@ dependencies = [
     "drf-spectacular>=0.30.0",
     "gunicorn>=26.2.0",
     "guvicorn-logger>=0.1.17",
-    "httpx>=0.28.1",
-    "httpx-sse>=0.4.3",
     "opensandbox>=1.1.0",
     "psycopg[binary]>=3.3.5",
     "python-dotenv>=1.2.2",
@@ -31,6 +29,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "djangorestframework-stubs>=3.18.1",
+    "httpx>=0.28.1",
+    "httpx-sse>=0.4.3",
     "ruff>=0.17.4",
 ]
 

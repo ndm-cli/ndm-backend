@@ -469,8 +469,6 @@ dependencies = [
     { name = "drf-spectacular" },
     { name = "gunicorn" },
     { name = "guvicorn-logger" },
-    { name = "httpx" },
-    { name = "httpx-sse" },
     { name = "opensandbox" },
     { name = "psycopg", extra = ["binary"] },
     { name = "python-dotenv" },
@@ -482,6 +480,8 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "djangorestframework-stubs" },
+    { name = "httpx" },
+    { name = "httpx-sse" },
     { name = "ruff" },
 ]
 
@@ -496,8 +496,6 @@ requires-dist = [
     { name = "drf-spectacular", specifier = ">=0.30.0" },
     { name = "gunicorn", specifier = ">=26.2.0" },
     { name = "guvicorn-logger", specifier = ">=0.1.17" },
-    { name = "httpx", specifier = ">=0.28.1" },
-    { name = "httpx-sse", specifier = ">=0.4.3" },
     { name = "opensandbox", specifier = ">=1.1.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.5" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
@@ -509,6 +507,8 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "djangorestframework-stubs", specifier = ">=3.18.1" },
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "httpx-sse", specifier = ">=0.4.3" },
     { name = "ruff", specifier = ">=0.17.4" },
 ]
 
