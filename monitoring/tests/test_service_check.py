@@ -1,4 +1,4 @@
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 import redis
 import requests
@@ -6,13 +6,13 @@ from django.test import TestCase
 
 from monitoring.models import Monitor, MonitorCheck
 from monitoring.services.check import (
-    check_monitor_master,
     check_monitor_http,
+    check_monitor_master,
     check_monitor_redis,
 )
 
-class HTTPMonitorTests(TestCase):
 
+class HTTPMonitorTests(TestCase):
     def setUp(self):
         self.monitor = Monitor.objects.create(
             name="Test HTTP",
@@ -60,8 +60,8 @@ class HTTPMonitorTests(TestCase):
         self.assertIsNone(result.response_time_ms)
         self.assertEqual(result.error, "Connection failed")
 
-class RedisMonitorTests(TestCase):
 
+class RedisMonitorTests(TestCase):
     def setUp(self):
         self.monitor = Monitor.objects.create(
             name="Test Redis",
@@ -90,9 +90,7 @@ class RedisMonitorTests(TestCase):
     @patch("monitoring.services.check.redis.Redis.from_url")
     def test_redis_connection_error(self, mock_from_url):
         mock_client = MagicMock()
-        mock_client.ping.side_effect = redis.exceptions.ConnectionError(
-            "Redis unavailable"
-        )
+        mock_client.ping.side_effect = redis.exceptions.ConnectionError("Redis unavailable")
         mock_from_url.return_value = mock_client
 
         result = check_monitor_redis(self.monitor)
@@ -103,8 +101,8 @@ class RedisMonitorTests(TestCase):
 
         mock_client.close.assert_called_once()
 
-class MasterMonitorTests(TestCase):
 
+class MasterMonitorTests(TestCase):
     def setUp(self):
         self.monitor = Monitor.objects.create(
             name="Test Master",

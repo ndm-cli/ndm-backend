@@ -1,4 +1,3 @@
-
 from datetime import datetime, time, timedelta
 from unittest.mock import patch
 
@@ -7,13 +6,12 @@ from django.utils import timezone
 
 from monitoring.models import Monitor, MonitorCheck, MonitorStorageCompressed
 from monitoring.services.response import (
-    get_status,
     build_uptime_response,
+    get_status,
 )
 
 
 class GetStatusTests(SimpleTestCase):
-
     def test_no_data(self):
         self.assertEqual(get_status(0, 0), "no_data")
 
@@ -37,7 +35,6 @@ class GetStatusTests(SimpleTestCase):
 
 
 class BuildUptimeResponseTests(TestCase):
-
     def setUp(self):
         self.now = timezone.now()
 
@@ -69,9 +66,7 @@ class BuildUptimeResponseTests(TestCase):
         """
         Creates a MonitorCheck with a specific timestamp.
         """
-        checked_at = timezone.make_aware(
-            datetime.combine(day, time(hour=hour, minute=minute))
-        )
+        checked_at = timezone.make_aware(datetime.combine(day, time(hour=hour, minute=minute)))
 
         check = MonitorCheck.objects.create(
             monitor=monitor,
@@ -81,9 +76,7 @@ class BuildUptimeResponseTests(TestCase):
             error="",
         )
 
-        MonitorCheck.objects.filter(pk=check.pk).update(
-            checked_at=checked_at
-        )
+        MonitorCheck.objects.filter(pk=check.pk).update(checked_at=checked_at)
 
         check.refresh_from_db()
         return check
@@ -163,9 +156,7 @@ class BuildUptimeResponseTests(TestCase):
         today = self.now.date()
 
         self.create_check(self.monitor, today, True, hour=10)
-        latest = self.create_check(
-            self.monitor, today, False, hour=14
-        )
+        latest = self.create_check(self.monitor, today, False, hour=14)
 
         response = build_uptime_response(self.monitor, days=3)
 
@@ -186,17 +177,11 @@ class BuildUptimeResponseTests(TestCase):
 
         # 8 older failed checks
         for minute in range(8):
-            self.create_check(
-                self.monitor, today, False,
-                hour=1, minute=minute
-            )
+            self.create_check(self.monitor, today, False, hour=1, minute=minute)
 
         # 12 latest successful checks
         for minute in range(12):
-            self.create_check(
-                self.monitor, today, True,
-                hour=2, minute=minute
-            )
+            self.create_check(self.monitor, today, True, hour=2, minute=minute)
 
         response = build_uptime_response(self.monitor, days=3)
 
@@ -227,9 +212,7 @@ class BuildUptimeResponseTests(TestCase):
         self.assertEqual(today_data["checks_total"], 3)
         self.assertEqual(today_data["checks_up"], 2)
 
-        self.assertEqual(
-            response["uptime"]["percentage"], 66.67
-        )
+        self.assertEqual(response["uptime"]["percentage"], 66.67)
 
     # ---------------------------------------------------------
     # Compressed checks
@@ -258,9 +241,7 @@ class BuildUptimeResponseTests(TestCase):
         self.assertEqual(yesterday_data["checks_total"], 10)
         self.assertEqual(yesterday_data["checks_up"], 8)
 
-        self.assertEqual(
-            response["uptime"]["percentage"], 80.0
-        )
+        self.assertEqual(response["uptime"]["percentage"], 80.0)
 
     # ---------------------------------------------------------
     # Mixed compressed and uncompressed checks
@@ -308,12 +289,8 @@ class BuildUptimeResponseTests(TestCase):
 
         response = build_uptime_response(self.monitor, days=3)
 
-        self.assertEqual(
-            response["uptime"]["percentage"], 100.0
-        )
-        self.assertEqual(
-            response["uptime"]["days"][-1]["checks_total"], 1
-        )
+        self.assertEqual(response["uptime"]["percentage"], 100.0)
+        self.assertEqual(response["uptime"]["days"][-1]["checks_total"], 1)
 
     def test_other_monitor_checks_are_ignored(self):
         """
@@ -326,9 +303,5 @@ class BuildUptimeResponseTests(TestCase):
 
         response = build_uptime_response(self.monitor, days=3)
 
-        self.assertEqual(
-            response["uptime"]["percentage"], 100.0
-        )
-        self.assertEqual(
-            response["current"]["status"], "up"
-        )
+        self.assertEqual(response["uptime"]["percentage"], 100.0)
+        self.assertEqual(response["current"]["status"], "up")

@@ -1,9 +1,10 @@
-from monitoring.models import Monitor
 from django.test import TestCase
 from django.urls import reverse
 
-class UptimeViewTests(TestCase):
+from monitoring.models import Monitor
 
+
+class UptimeViewTests(TestCase):
     def setUp(self):
         self.monitor = Monitor.objects.create(
             name="Test Monitor",
@@ -39,8 +40,8 @@ class UptimeViewTests(TestCase):
         self.assertIn(self.monitor.id, monitor_ids)
         self.assertNotIn(disabled_monitor.id, monitor_ids)
 
-class UptimeAPIViewTests(TestCase):
 
+class UptimeAPIViewTests(TestCase):
     def setUp(self):
         self.monitor = Monitor.objects.create(
             name="Test Monitor",
@@ -69,10 +70,7 @@ class UptimeAPIViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
-        monitor_ids = [
-            uptime["monitor"]["id"]
-            for uptime in response.data
-        ]
+        monitor_ids = [uptime["monitor"]["id"] for uptime in response.data]
 
         self.assertIn(self.monitor.id, monitor_ids)
         self.assertNotIn(disabled_monitor.id, monitor_ids)

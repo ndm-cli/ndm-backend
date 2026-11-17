@@ -1,7 +1,9 @@
 from datetime import datetime
+
 from django.test import SimpleTestCase
 
 from analysis.services.response import build_response
+
 
 class ResponseBuilderTests(SimpleTestCase):
     def test_build_response(self):
@@ -14,7 +16,14 @@ class ResponseBuilderTests(SimpleTestCase):
         created_at = datetime.now()
         duration = 150
 
-        response = build_response(package=package, version=version, analysis=analysis, cached=cached, created_at=created_at, duration_ms=duration)
+        response = build_response(
+            package=package,
+            version=version,
+            analysis=analysis,
+            cached=cached,
+            created_at=created_at,
+            duration_ms=duration,
+        )
 
         self.assertEqual(response["package"], package)
         self.assertEqual(response["version"], version)

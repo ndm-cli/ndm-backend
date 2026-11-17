@@ -1,10 +1,8 @@
-
 from datetime import date, datetime, time, timedelta
+from unittest.mock import patch
 
 from django.test import TestCase
 from django.utils import timezone
-
-from unittest.mock import patch
 
 from monitoring.models import Monitor, MonitorCheck, MonitorStorageCompressed
 from monitoring.services import (
@@ -15,7 +13,6 @@ from monitoring.services import (
 
 
 class MonitorCompressionTests(TestCase):
-
     def setUp(self):
         self.monitor = Monitor.objects.create(
             name="Test HTTP",
@@ -39,9 +36,7 @@ class MonitorCompressionTests(TestCase):
         """
         Creates a MonitorCheck with a specific timestamp.
         """
-        checked_at = timezone.make_aware(
-            datetime.combine(day, time(hour=hour))
-        )
+        checked_at = timezone.make_aware(datetime.combine(day, time(hour=hour)))
 
         check = MonitorCheck.objects.create(
             monitor=monitor,
@@ -53,9 +48,7 @@ class MonitorCompressionTests(TestCase):
 
         # Override checked_at because auto_now_add may ignore
         # the value supplied during object creation.
-        MonitorCheck.objects.filter(pk=check.pk).update(
-            checked_at=checked_at
-        )
+        MonitorCheck.objects.filter(pk=check.pk).update(checked_at=checked_at)
 
         return check
 
@@ -72,18 +65,14 @@ class MonitorCompressionTests(TestCase):
         self.create_check(self.monitor, self.test_date, True)
         self.create_check(self.monitor, self.test_date, False)
 
-        result = compress_a_day_of_monitor_checks(
-            self.monitor, self.test_date
-        )
+        result = compress_a_day_of_monitor_checks(self.monitor, self.test_date)
 
         self.assertEqual(result.total_count, 4)
         self.assertEqual(result.up_count, 3)
         self.assertEqual(result.down_count, 1)
         self.assertEqual(result.uptime_percentage, 75.0)
 
-        self.assertEqual(
-            MonitorStorageCompressed.objects.count(), 1
-        )
+        self.assertEqual(MonitorStorageCompressed.objects.count(), 1)
 
     def test_compress_all_successful_checks(self):
         """
@@ -92,9 +81,7 @@ class MonitorCompressionTests(TestCase):
         for _ in range(5):
             self.create_check(self.monitor, self.test_date, True)
 
-        result = compress_a_day_of_monitor_checks(
-            self.monitor, self.test_date
-        )
+        result = compress_a_day_of_monitor_checks(self.monitor, self.test_date)
 
         self.assertEqual(result.total_count, 5)
         self.assertEqual(result.up_count, 5)
@@ -108,9 +95,7 @@ class MonitorCompressionTests(TestCase):
         for _ in range(5):
             self.create_check(self.monitor, self.test_date, False)
 
-        result = compress_a_day_of_monitor_checks(
-            self.monitor, self.test_date
-        )
+        result = compress_a_day_of_monitor_checks(self.monitor, self.test_date)
 
         self.assertEqual(result.total_count, 5)
         self.assertEqual(result.up_count, 0)
@@ -122,13 +107,9 @@ class MonitorCompressionTests(TestCase):
         Raises ValueError if no checks exist for the specified day.
         """
         with self.assertRaises(ValueError):
-            compress_a_day_of_monitor_checks(
-                self.monitor, self.test_date
-            )
+            compress_a_day_of_monitor_checks(self.monitor, self.test_date)
 
-        self.assertEqual(
-            MonitorStorageCompressed.objects.count(), 0
-        )
+        self.assertEqual(MonitorStorageCompressed.objects.count(), 0)
 
     def test_existing_compressed_record(self):
         """
@@ -144,28 +125,20 @@ class MonitorCompressionTests(TestCase):
             uptime_percentage=80.0,
         )
 
-        result = compress_a_day_of_monitor_checks(
-            self.monitor, self.test_date
-        )
+        result = compress_a_day_of_monitor_checks(self.monitor, self.test_date)
 
         self.assertEqual(result.pk, existing.pk)
-        self.assertEqual(
-            MonitorStorageCompressed.objects.count(), 1
-        )
+        self.assertEqual(MonitorStorageCompressed.objects.count(), 1)
 
     def test_compress_only_specified_day(self):
         """
         Only checks belonging to the specified day are compressed.
         """
         self.create_check(self.monitor, self.test_date, True)
-        self.create_check(
-            self.monitor, self.test_date + timedelta(days=1), True
-        )
+        self.create_check(self.monitor, self.test_date + timedelta(days=1), True)
         self.create_check(self.other_monitor, self.test_date, True)
 
-        result = compress_a_day_of_monitor_checks(
-            self.monitor, self.test_date
-        )
+        result = compress_a_day_of_monitor_checks(self.monitor, self.test_date)
 
         self.assertEqual(result.total_count, 1)
 
@@ -180,14 +153,10 @@ class MonitorCompressionTests(TestCase):
         self.create_check(self.monitor, self.test_date, True)
         self.create_check(self.monitor, self.test_date, False)
 
-        delete_a_day_of_monitor_checks(
-            self.monitor, self.test_date
-        )
+        delete_a_day_of_monitor_checks(self.monitor, self.test_date)
 
         self.assertEqual(
-            MonitorCheck.objects.filter(
-                monitor=self.monitor
-            ).count(),
+            MonitorCheck.objects.filter(monitor=self.monitor).count(),
             0,
         )
 
@@ -197,31 +166,21 @@ class MonitorCompressionTests(TestCase):
         """
         self.create_check(self.monitor, self.test_date, True)
 
-        self.create_check(
-            self.monitor, self.test_date + timedelta(days=1), True
-        )
+        self.create_check(self.monitor, self.test_date + timedelta(days=1), True)
 
-        self.create_check(
-            self.other_monitor, self.test_date, True
-        )
+        self.create_check(self.other_monitor, self.test_date, True)
 
-        delete_a_day_of_monitor_checks(
-            self.monitor, self.test_date
-        )
+        delete_a_day_of_monitor_checks(self.monitor, self.test_date)
 
         self.assertEqual(MonitorCheck.objects.count(), 2)
 
         self.assertEqual(
-            MonitorCheck.objects.filter(
-                monitor=self.monitor
-            ).count(),
+            MonitorCheck.objects.filter(monitor=self.monitor).count(),
             1,
         )
 
         self.assertEqual(
-            MonitorCheck.objects.filter(
-                monitor=self.other_monitor
-            ).count(),
+            MonitorCheck.objects.filter(monitor=self.other_monitor).count(),
             1,
         )
 
@@ -237,9 +196,7 @@ class MonitorCompressionTests(TestCase):
         self.create_check(self.monitor, self.test_date, True)
         self.create_check(self.monitor, self.test_date, False)
 
-        compress_and_delete_day(
-            self.monitor, self.test_date
-        )
+        compress_and_delete_day(self.monitor, self.test_date)
 
         compressed = MonitorStorageCompressed.objects.get(
             monitor=self.monitor,
@@ -252,9 +209,7 @@ class MonitorCompressionTests(TestCase):
         self.assertEqual(compressed.uptime_percentage, 66.67)
 
         self.assertEqual(
-            MonitorCheck.objects.filter(
-                monitor=self.monitor
-            ).count(),
+            MonitorCheck.objects.filter(monitor=self.monitor).count(),
             0,
         )
 
@@ -263,18 +218,12 @@ class MonitorCompressionTests(TestCase):
         Does not delete anything if compression fails.
         """
         with self.assertRaises(ValueError):
-            compress_and_delete_day(
-                self.monitor, self.test_date
-            )
+            compress_and_delete_day(self.monitor, self.test_date)
 
         self.assertEqual(MonitorCheck.objects.count(), 0)
-        self.assertEqual(
-            MonitorStorageCompressed.objects.count(), 0
-        )
+        self.assertEqual(MonitorStorageCompressed.objects.count(), 0)
 
-    @patch(
-        "monitoring.services.compress_and_delete.delete_a_day_of_monitor_checks"
-    )
+    @patch("monitoring.services.compress_and_delete.delete_a_day_of_monitor_checks")
     def test_compress_and_delete_rolls_back_on_delete_error(self, mock_delete):
         """
         Rolls back the compression if deleting the original checks fails.
