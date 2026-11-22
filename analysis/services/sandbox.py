@@ -83,7 +83,6 @@ async def analyze_package(package: str, version: str) -> dict:
             f"cd /tmp/project && npm init -y && npm install {package}@{version}"
         )
 
-        install_output = "".join(log.text for log in install_package.logs.stdout)
         install_errors = "".join(log.text for log in install_package.logs.stderr)
 
         if install_errors:
@@ -94,17 +93,12 @@ async def analyze_package(package: str, version: str) -> dict:
             }
         else:
             execution = await sandbox.commands.run(f"node /tmp/project/main.js {package}")
-
-            output = "".join(log.text for log in execution.logs.stdout)
             errors = "".join(log.text for log in execution.logs.stderr)
 
             result = {
                 "status": "success",
-                "sandbox_docker_name": sandbox_docker_name,
                 "implementation": "still in development",
-                "output": output,
                 "errors": errors,
-                "installation_output": install_output,
             }
 
     except Exception as e:
