@@ -58,15 +58,15 @@ async def analyze_package(package: str, version: str) -> dict:
     )
 
     sandbox_docker_name = f"sandbox-{sandbox.id}"
-    docker_id = None
+    logger.info(f"Sandbox_docker_name: {sandbox_docker_name}")
+    # Wait 3 Seconds, so the container can be found with Docker!
+    await asyncio.sleep(3)
+    docker_id = get_docker_id(sandbox_docker_name)
+    logger.info(f"Docker_ID: {docker_id}")
+
     result = None
 
     try:
-        docker_id = await asyncio.to_thread(
-            get_docker_id,
-            sandbox_docker_name,
-        )
-
         await sandbox.commands.run("mkdir -p /tmp/project")
 
         await sandbox.files.write_files(
