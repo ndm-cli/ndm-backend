@@ -1,6 +1,7 @@
 import json
 from collections import Counter
 from pathlib import Path
+import re
 
 
 def _get_context(fields: dict) -> dict:
@@ -22,10 +23,14 @@ def _get_file_path(fields: dict, event_type: str) -> str | None:
     return path
 
 
-def _get_extension(path: str) -> str:
+def _get_extension(path: str) -> str | None:
     name = Path(path).name
     suffix = Path(name).suffix.lower()
-    return suffix if suffix else "[no extension]"
+
+    if not re.fullmatch(r"\.[a-z]{1,5}", suffix):
+        return None
+
+    return suffix
 
 
 def analyze_metrics(log_file: Path) -> dict:
@@ -133,7 +138,17 @@ def analyze_metrics(log_file: Path) -> dict:
             elif event_type == "MESSAGE_SYSCALL_EXECVE":
                 process_events["execve_events"] += 1
 
-    extensions = Counter(_get_extension(path) for path in opened_files | read_files | written_files)
+    extensions = Counter(
+        extension
+        for path in opened_files | read_files | written_files
+            if (extension := _get_extension(path)) is not None
+    )
+
+    extensions = {
+        extension: count
+        for extension, count in extensions.items()
+            if count >= 2
+    }
 
     return {
         "data_access": {
