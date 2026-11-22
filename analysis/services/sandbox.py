@@ -3,6 +3,7 @@ import logging
 import os
 from pathlib import Path
 
+from django.conf import settings
 from opensandbox.config import ConnectionConfig
 from opensandbox.models.filesystem import WriteEntry
 from opensandbox.sandbox import Sandbox
@@ -12,9 +13,9 @@ from analysis.services.metrics import analyze_metrics
 
 logger = logging.getLogger(__name__)
 
-JSCODE_DIR = Path(__file__).resolve().parent.parent.parent / "JSCode"
-LOG_DIR = Path(os.getenv("SECCHECK_LOG_DIRECTORY", "/var/log/ndm-seccheck"))
-LOG_WAIT_SECONDS = 10
+JSCODE_DIR = settings.JSCODE_DIR
+LOG_DIR = settings.LOG_DIR
+LOG_WAIT_SECONDS = settings.LOG_WAIT_SECONDS
 
 
 def get_docker_id(container_name: str) -> str:

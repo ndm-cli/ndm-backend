@@ -272,6 +272,9 @@ if NDM_ANALYSIS_QUEUE_MAX_SIZE < 1:
 
 NDM_API_KEY = os.getenv("NDM_API_KEY", None)
 
+JSCODE_DIR = Path(__file__).resolve().parent.parent.parent / "JSCode"
+LOG_DIR = Path(os.getenv("SECCHECK_LOG_DIRECTORY", "/var/log/ndm-seccheck"))
+LOG_WAIT_SECONDS = 10
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,
