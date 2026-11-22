@@ -133,10 +133,7 @@ def analyze_metrics(log_file: Path) -> dict:
             elif event_type == "MESSAGE_SYSCALL_EXECVE":
                 process_events["execve_events"] += 1
 
-    extensions = Counter(
-        _get_extension(path)
-        for path in opened_files | read_files | written_files
-    )
+    extensions = Counter(_get_extension(path) for path in opened_files | read_files | written_files)
 
     return {
         "data_access": {
@@ -158,10 +155,7 @@ def analyze_metrics(log_file: Path) -> dict:
             "unique_targets": len(network_targets),
             "ips": sorted(network_ips),
             "ports": sorted(network_ports),
-            "targets": [
-                {"ip": ip, "port": port}
-                for ip, port in sorted(network_targets)
-            ],
+            "targets": [{"ip": ip, "port": port} for ip, port in sorted(network_targets)],
         },
         "process": {
             "executed_processes": len(processes),

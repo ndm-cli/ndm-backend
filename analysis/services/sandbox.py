@@ -3,14 +3,12 @@ import logging
 import os
 from pathlib import Path
 
-import docker
-
 from opensandbox.config import ConnectionConfig
 from opensandbox.models.filesystem import WriteEntry
 from opensandbox.sandbox import Sandbox
 
+import docker
 from analysis.services.metrics import analyze_metrics
-
 
 logger = logging.getLogger(__name__)
 
@@ -85,12 +83,8 @@ async def analyze_package(package: str, version: str) -> dict:
             f"cd /tmp/project && npm init -y && npm install {package}@{version}"
         )
 
-        install_output = "".join(
-            log.text for log in install_package.logs.stdout
-        )
-        install_errors = "".join(
-            log.text for log in install_package.logs.stderr
-        )
+        install_output = "".join(log.text for log in install_package.logs.stdout)
+        install_errors = "".join(log.text for log in install_package.logs.stderr)
 
         if install_errors:
             result = {
@@ -99,16 +93,10 @@ async def analyze_package(package: str, version: str) -> dict:
                 "message": install_errors,
             }
         else:
-            execution = await sandbox.commands.run(
-                f"node /tmp/project/main.js {package}"
-            )
+            execution = await sandbox.commands.run(f"node /tmp/project/main.js {package}")
 
-            output = "".join(
-                log.text for log in execution.logs.stdout
-            )
-            errors = "".join(
-                log.text for log in execution.logs.stderr
-            )
+            output = "".join(log.text for log in execution.logs.stdout)
+            errors = "".join(log.text for log in execution.logs.stderr)
 
             result = {
                 "status": "success",
