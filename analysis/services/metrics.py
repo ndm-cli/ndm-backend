@@ -1,7 +1,7 @@
 import json
+import re
 from collections import Counter
 from pathlib import Path
-import re
 
 
 def _get_context(fields: dict) -> dict:
@@ -141,14 +141,10 @@ def analyze_metrics(log_file: Path) -> dict:
     extensions = Counter(
         extension
         for path in opened_files | read_files | written_files
-            if (extension := _get_extension(path)) is not None
+        if (extension := _get_extension(path)) is not None
     )
 
-    extensions = {
-        extension: count
-        for extension, count in extensions.items()
-            if count >= 2
-    }
+    extensions = {extension: count for extension, count in extensions.items() if count >= 2}
 
     return {
         "data_access": {
