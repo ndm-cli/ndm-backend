@@ -20,6 +20,6 @@ This command should be run by a cron job or a scheduled task to ensure that the 
 Here is an example for a cron job that runs the command every 5 minutes:
 
 ```shell
-# NDM uptime checks – enable when the monitoring image is deployed
+# NDM uptime checks
 */5 * * * * docker exec ndm-backend python manage.py check_monitors
 ```

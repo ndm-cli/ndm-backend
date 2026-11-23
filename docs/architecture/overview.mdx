@@ -1,0 +1,171 @@
+# Architecture
+
+The NDM backend is designed as a separate service rather than being directly integrated into the CLI.
+
+Its architecture is divided into three main layers, each responsible for a different part of the analysis process:
+
+* **API Layer** – Handles incoming requests and communication with the NDM CLI.
+* **Analysis Layer** – Coordinates package analysis and sandbox execution.
+* **Infrastructure Layer** – Provides storage, caching, queue management and concurrency control.
+
+This separation keeps the backend modular and makes individual components easier to maintain, extend and test.
+
+## API Layer
+
+The API Layer provides the interface between the NDM CLI and the backend.
+
+It is responsible for receiving incoming HTTP requests, validating input data and returning structured responses.
+
+Its main responsibilities include:
+
+### REST API
+
+The backend exposes a REST API that allows the NDM CLI to submit package analysis requests.
+
+Incoming requests are validated before being passed to the analysis layer. The API also handles the communication of analysis results back to the client.
+
+### Server-Sent Events (SSE)
+
+The backend also provides an SSE endpoint for streaming real-time analysis updates to the CLI.
+
+Instead of waiting for an entire analysis to finish, the client can receive updates about the current state of an analysis.
+
+This allows the CLI to display progress and status information while an analysis is still running.
+
+## Analysis Layer
+
+The Analysis Layer contains the core functionality of the backend.
+
+It coordinates the complete analysis process, from preparing a package to executing it inside an isolated environment and evaluating the resulting data.
+
+Its main responsibilities include:
+
+### Package Resolution
+
+Before an analysis can begin, the requested package needs to be resolved.
+
+The backend retrieves the required package information and prepares it for execution.
+
+### Analysis Execution
+
+The analysis process is coordinated by the backend and executed inside an isolated sandbox environment.
+
+This separates package execution from the main backend application and helps prevent analyzed packages from directly interacting with the host environment.
+
+### Result Processing
+
+After execution, the collected data is processed and interpreted by the analysis logic.
+
+The backend evaluates the collected information and generates a structured analysis result that can be stored and returned to the CLI.
+
+## Infrastructure Layer
+
+The Infrastructure Layer provides the services and mechanisms required to operate the backend reliably.
+
+It handles persistent data storage, caching, sandbox management and the coordination of concurrent analysis tasks.
+
+Its main components include:
+
+### PostgreSQL
+
+PostgreSQL is used as the primary relational database.
+
+It stores persistent application data, including completed package analysis results.
+
+### Redis
+
+Redis provides caching and coordination mechanisms.
+
+It is used to manage analysis locks and coordinate concurrent tasks. This helps prevent multiple workers from unnecessarily processing the same package simultaneously.
+
+#### Queue Management
+
+The backend uses a FIFO (First In, First Out) queue to manage incoming analysis tasks.
+
+This ensures that queued tasks are processed in the order they arrive, while the concurrency management system controls how many analyses can execute simultaneously.
+
+#### Concurrency Management
+
+To prevent the server from becoming overloaded, the backend enforces a configurable maximum number of concurrent analyses.
+
+Redis-based locks and coordination mechanisms ensure that available execution slots are managed correctly.
+
+This allows multiple analyses to run simultaneously without exceeding the configured limit or interfering with each other.
+
+### OpenSandbox
+
+OpenSandbox provides the isolated execution environments required for package analysis.
+
+The backend communicates with the OpenSandbox service to create and manage sandboxes in which packages can be analyzed separately from the main application.
+
+## Data Flow
+
+The three layers work together to process an analysis request.
+
+A typical analysis follows this sequence:
+
+1. **Request:** The NDM CLI sends a package name and version to the REST API.
+2. **Validation:** The API validates the incoming request.
+3. **Cache Check:** The backend checks whether a result for the requested package is already available.
+4. **Queue Management:** If a new analysis is required, the task is registered and managed by the queue.
+5. **Execution:** Once an execution slot becomes available, the analysis layer starts the package analysis inside an isolated sandbox and locks the package to prevent multiple sandboxes to analyze the same package simultaneously.
+6. **Processing:** The collected data is evaluated and converted into a structured result.
+7. **Storage:** The completed result is stored in PostgreSQL.
+8. **Response:** The backend makes the result available to the CLI, while SSE provides real-time status updates during processing.
+
+This architecture allows the backend to handle multiple analysis requests while keeping package execution isolated and resource consumption controlled.
+
+## Analysis Workflow
+
+The following diagram illustrates the lifecycle of an analysis request,
+from the initial API request to the final result.
+
+```mermaid
+flowchart TD
+    A["NDM CLI: Send analysis request"] --> B["Validate request"]
+    B --> C{"Request valid?"}
+
+    C -->|No| E["Return validation error"]
+    C -->|Yes| D["Resolve package and version"]
+
+    D --> F{"Package resolved?"}
+    F -->|No| G["Return resolution error"]
+    F -->|Yes| H["Check PostgreSQL for cached analysis"]
+
+    H --> I{"Analysis cached?"}
+    I -->|Yes| J["Return cached result"]
+    I -->|No| K["Create analysis job"]
+
+    K --> L["Acquire package lock in Redis"]
+    L --> M{"Lock acquired?"}
+    M -->|No| N["Wait for existing analysis"]
+    N --> O["Check for completed result"]
+    O -->|Found| J
+    O -->|Not found| N
+
+    M -->|Yes| P["Enter FIFO queue"]
+    P --> Q{"Execution slot available?"}
+    Q -->|No| R["Wait for execution slot"]
+    R --> Q
+    Q -->|Yes| S["Acquire execution slot"]
+
+    S --> T["Start analysis job"]
+    T --> U["Create OpenSandbox sandbox"]
+    U --> V["Install requested package"]
+    V --> W["Execute analysis code"]
+    W --> X["Process analysis results"]
+    X --> Y["Clean up sandbox"]
+    Y --> Z["Save result in PostgreSQL"]
+
+    Z --> AA["Complete analysis job"]
+    AA --> AB["Send final result through SSE"]
+
+    K -.-> AC["Return Job ID to CLI"]
+    AC -.-> AD["CLI connects to SSE endpoint"]
+    AD -.-> AE["Display analysis updates"]
+
+    classDef error fill:#fce8e6,stroke:#c62828,color:#333
+    classDef success fill:#e6f4ea,stroke:#2e7d32,color:#333
+    class E,G error
+    class J,AA,AB success
+```
