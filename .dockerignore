@@ -18,7 +18,14 @@ media/
 .DS_Store
 
 docs/
-tests/
+*/tests/
+help_scripts/
 
 .env
 .env.*
+
+README.md
+CONTRIBUTING.md
+LICENSE
+
+.dockerignore
