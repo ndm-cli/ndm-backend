@@ -15,3 +15,11 @@ python manage.py cleanup_analysis
 ## Configuration
 
 The retention period for cached analyses can be configured in the Django settings file using the `ANALYSIS_CACHE_RETENTION_DAYS` setting. The default value is 90 days.
+
+## Usage
+This command should be run by a cron job or a scheduled task to ensure that the checks are compressed regularly. Here is an example for a cron job that runs the command every day at midnight:
+
+```shell
+# NDM cleanup analysis
+0 0 * * * docker exec ndm-backend python manage.py cleanup_analysis
+```

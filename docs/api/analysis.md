@@ -16,6 +16,7 @@ This endpoint is the heart of the NDM backend.
 It runs the package in a sandboxed environment and collects the results of the analysis.
 
 ## Response
+<!-- TODO: Add the cached option and the analysis results to the response. -->
 Status: 200 OK
 
 ```json
@@ -29,24 +30,8 @@ Status: 200 OK
 
   "analysis": { // The analysis results (not implemented yet)
     "status": "success",
-
-    "scores": {
-      "overall": 18,
-
-      "filesystem": 20,
-      "network": 30,
-      "processes": 50,
-      "secrets": 0
-    },
-
-    "summary": {
-      "risk": "low",
-      "recommendation": "Safe to use"
-    },
-
-    "timeline": [],
-
-    "details": {}
+    "implementation": "still in development",
+    //... more fields will be added here in the future
   }
 }
 ```
