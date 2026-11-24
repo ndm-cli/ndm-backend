@@ -66,11 +66,3 @@ jobs:
           uv run python manage.py test 2>&1 | tee ci-error-log.txt
           TEST_EXIT_CODE=${PIPESTATUS[0]}
           exit $TEST_EXIT_CODE
-
-      - name: Create Issue on Failure
-        if: failure()
-        uses: peter-evans/create-issue-from-file@99b87c35610e986ad2034a7b0518a9b3ebea541b # v4.0.0
-        with:
-          title: "CI Failure in PR #${{ github.event.pull_request.number }}: ${{ github.event.pull_request.title }}"
-          content-filepath: ./ci-error-log.txt
-          labels: bug, ci
