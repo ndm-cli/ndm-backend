@@ -1,7 +1,6 @@
 const packageName = require.main === module ? process.argv[2] : null;
 
 if (require.main === module && !packageName) {
-  console.error("Please provide a package name: node UniversalPackageRunner.js <package-name>");
   process.exit(1);
 }
 
@@ -22,7 +21,6 @@ if (packageName) {
   try {
     pkg = require(packageName);
   } catch (err) {
-    console.error(`Failed to load package "${packageName}":`, err.message);
     originalExit(1);
   }
 }
