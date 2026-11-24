@@ -1,0 +1,131 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ndm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ndm-postgres-data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  redis:
+    image: redis:7-alpine
+    container_name: ndm-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "no"
+      - --requirepass
+      - ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - --no-auth-warning
+        - -a
+        - ${REDIS_PASSWORD}
+        - ping
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - backend
+
+  backend:
+    image: ghcr.io/ndm-cli/ndm-backend:latest
+    container_name: ndm-backend
+    restart: unless-stopped
+    pull_policy: always
+    depends_on:
+      - postgres
+    env_file:
+      - .env
+    volumes:
+      - ndm-static:/app/staticfiles
+      - seccheck-logs:/var/log/ndm-seccheck:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - backend
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  seccheck:
+    image: ghcr.io/ndm-cli/ndm-seccheck:latest
+    container_name: ndm-seccheck
+    restart: unless-stopped
+    pull_policy: always
+    environment:
+      SECCHECK_SOCKET_PATH: /var/run/ndm-seccheck/seccheck.sock
+      SECCHECK_LOG_DIRECTORY: /var/log/ndm-seccheck
+    volumes:
+      - /var/run/ndm-seccheck:/var/run/ndm-seccheck
+      - seccheck-logs:/var/log/ndm-seccheck
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+
+  opensandbox:
+    image: opensandbox/server:latest
+    container_name: ndm-opensandbox
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8090:8090"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    configs:
+      - source: opensandbox-config
+        target: /etc/opensandbox/config.toml
+    environment:
+      SANDBOX_CONFIG_PATH: /etc/opensandbox/config.toml
+      OPENSANDBOX_SERVER_API_KEY: ${OPENSANDBOX_SERVER_API_KEY}
+    networks:
+      - backend
+
+configs:
+  opensandbox-config:
+    content: |
+      [server]
+      host = "0.0.0.0"
+      port = 8090
+
+      [proxy]
+      resolve_internal = false
+
+      [runtime]
+      type = "docker"
+      execd_image = "opensandbox/execd:v1.1.0"
+
+      [secure_runtime]
+      type = "gvisor"
+      docker_runtime = "runsc-seccheck"
+
+      [docker]
+      network_mode = "bridge"
+      host_ip = "host.docker.internal"
+      port_range_min = 40000
+      port_range_max = 60000
+      drop_capabilities = ["AUDIT_WRITE", "MKNOD", "NET_ADMIN", "NET_RAW", "SYS_ADMIN", "SYS_MODULE", "SYS_PTRACE", "SYS_TIME", "SYS_TTY_CONFIG"]
+      no_new_privileges = true
+      pids_limit = 4096
+
+      [ingress]
+      mode = "direct"
+
+volumes:
+  ndm-postgres-data:
+    name: ndm-postgres-data
+  ndm-static:
+    name: ndm-static
+
+networks:
+  backend:
+    internal: true
