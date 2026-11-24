@@ -1,7 +1,6 @@
 const packageName = require.main === module ? process.argv[2] : null;
 
 if (require.main === module && !packageName) {
-  console.error("Please provide a package name: node UniversalPackageRunner.js <package-name>");
   process.exit(1);
 }
 
@@ -22,7 +21,6 @@ if (packageName) {
   try {
     pkg = require(packageName);
   } catch (err) {
-    console.error(`Failed to load package "${packageName}":`, err.message);
     originalExit(1);
   }
 }
@@ -276,9 +274,6 @@ function invokeWithTimeout(fn, args, invocationType, parentContext, timeoutMs = 
 
 async function runAll() {
   if (!pkg) return;
-  
-  console.log(`\n🔍 Discovered ${functionRegistry.length} function(s) in "${packageName}".`);
-  console.log(`🚀 Executing functions...\n`);
 
   let successCount = 0;
   let failCount = 0;
@@ -313,23 +308,14 @@ async function runAll() {
         2000
       );
 
-      console.log(`✅ SUCCESS [${fnMeta.invocationType}]: ${fnMeta.getCallSnippet()}`);
       successCount++;
     } catch (err) {
-      console.log(`❌ FAIL    [${fnMeta.invocationType}]: ${fnMeta.getCallSnippet()}`);
-      console.log(`   ↳ Reason: ${err && err.message ? err.message.split("\n")[0] : String(err)}`);
       failCount++;
     }
   }
 
   // Allow pending background async operations to settle safely
   await new Promise((resolve) => setTimeout(resolve, 200));
-
-  console.log(`\n===================================`);
-  console.log(`📊 SUMMARY FOR ${packageName.toUpperCase()}`);
-  console.log(`Successful: ${successCount}`);
-  console.log(`Failed:     ${failCount}`);
-  console.log(`===================================\n`);
 
   originalExit(0);
 }
