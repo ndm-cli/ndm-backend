@@ -109,6 +109,7 @@ ANALYZE_SCHEMA = extend_schema(
     },
 )
 
+
 ANALYSIS_OPENAPI_PATHS = {
     "/api/v1/status/{job_id}/": {
         "get": {
@@ -138,7 +139,82 @@ ANALYSIS_OPENAPI_PATHS = {
                     "content": {
                         "text/event-stream": {
                             "schema": {
-                                "type": "string", #TODO: Add all examples of the events that can be sent in the stream
+                                "type": "string",
+                                "example": (
+                                    "event: status\n"
+                                    'data: {"job_id": "12345", "status": {"status":"queued"}}\n\n'
+                                    "event: status\n"
+                                    'data: {"job_id": "12345", "status": {"status":"direct"}}\n\n'
+                                    "event: status\n"
+                                    'data: {"job_id": "12345", "status": {"status": "running"}}\n\n'
+                                    "event: completed\n"
+                                    'data: {"job_id": "12345", "status": {"status": "complete"}, "result": {...}}\n\n'
+                                ),
+                            },
+                            "examples": {
+                                "queued": {
+                                    "summary": "Job queued",
+                                    "value": (
+                                        'event: status\n'
+                                        'data: {"job_id": "12345", "status": {"status":"queued"}}\n\n'
+                                    ),
+                                },
+                                "direct": {
+                                    "summary": "Job started directly",
+                                    "value": (
+                                        'event: status\n'
+                                        'data: {"job_id": "12345", "status": {"status":"direct"}}\n\n'
+                                    ),
+                                },
+                                "running": {
+                                    "summary": "Job running",
+                                    "value": (
+                                        'event: status\n'
+                                        'data: {"job_id": "12345", "status": {"status": "running"}}\n\n'
+                                    ),
+                                },
+                                "waiting_for_completion": {
+                                    "summary": "Job waiting for completion (another instance is running)",
+                                    "value": (
+                                        'event: status\n'
+                                        'data: {"job_id": "12345", "status": {"status": "waiting_for_completion"}}\n\n'
+                                    ),
+                                },
+                                "completed": {
+                                    "summary": "Job completed",
+                                    "value": (
+                                        'event: completed\n'
+                                        'data: {"job_id": "12345", "status": {"status": "complete"}, "result": {...}}\n\n'
+                                    ),
+                                },
+                                "failed": {
+                                    "summary": "Job failed",
+                                    "value": (
+                                        'event: completed\n'
+                                        'data: {"job_id": "12345", "status": {"status": "failed"}, "result": {...}}\n\n'
+                                    ),
+                                },
+                                "failed_to_complete": {
+                                    "summary": "Job failed to complete",
+                                    "value": (
+                                        'event: completed\n'
+                                        'data: {"job_id": "12345", "status": {"status": "failed_to_complete"}, "result": {...}}\n\n'
+                                    ),
+                                },
+                                "timeout": {
+                                    "summary": "Job timed out",
+                                    "value": (
+                                        'event: completed\n'
+                                        'data: {"job_id": "12345", "status": {"status": "timeout"}, "result": {...}}\n\n'
+                                    ),
+                                },
+                                "queue_full": {
+                                    "summary": "Job queue full",
+                                    "value": (
+                                        'event: completed\n'
+                                        'data: {"job_id": "12345", "status": {"status": "queue_full"}, "result": {...}}\n\n'
+                                    ),
+                                },
                             },
                         },
                     },
