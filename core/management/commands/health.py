@@ -1,0 +1,21 @@
+from django.core.management.base import BaseCommand, CommandError
+from core.views import check_postgres, check_opensandbox
+
+class Command(BaseCommand):
+    help = "Checks the backend health."
+
+    def handle(self, *args, **options):
+        try:
+            # Run health checks here
+            postgres_status = check_postgres()
+            self.stdout.write(f"Postgres status: {postgres_status}")
+
+            opensandbox_status = check_opensandbox()
+            self.stdout.write(f"OpenSandbox status: {opensandbox_status}")
+
+            if postgres_status != "healthy" or opensandbox_status != "healthy":
+                raise CommandError("Backend health check failed.")
+
+            self.stdout.write(self.style.SUCCESS("Backend is healthy."))
+        except Exception as exc:
+            raise CommandError(f"Health check failed: {exc}") from exc
