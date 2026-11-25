@@ -33,3 +33,11 @@ class AnalyzeResponseSerializer(serializers.Serializer):
     created_at = serializers.DateTimeField()
     duration_ms = serializers.IntegerField(allow_null=True)
     analysis = serializers.JSONField()
+
+class AnalyzeResponseStartedSerializer(serializers.Serializer):
+    job_id = serializers.CharField()
+    status = serializers.CharField()
+
+class AnalyzeResponseErrorSerializer(serializers.Serializer):
+    package = serializers.CharField(required=False)
+    version = serializers.CharField(required=False)
