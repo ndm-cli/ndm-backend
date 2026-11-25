@@ -32,6 +32,7 @@ class AnalyzeNetworkMetricsSerializer(serializers.Serializer):
     unique_ports = serializers.IntegerField()
     unique_targets = serializers.IntegerField()
 
+
 class AnalyzeDataAccessMetricsSerializer(serializers.Serializer):
     read_files = serializers.IntegerField()
     opened_files = serializers.IntegerField()
@@ -39,16 +40,19 @@ class AnalyzeDataAccessMetricsSerializer(serializers.Serializer):
     written_files = serializers.IntegerField()
     file_extensions = serializers.DictField(child=serializers.IntegerField())
 
+
 class AnalyzeProcessMetricsSerializer(serializers.Serializer):
     fork_events = serializers.IntegerField()
     clone_events = serializers.IntegerField()
     execve_events = serializers.IntegerField()
     executed_processes = serializers.IntegerField()
 
+
 class AnalyzeDataQualityMetricsSerializer(serializers.Serializer):
     total_events = serializers.IntegerField()
     dropped_events = serializers.IntegerField()
     malformed_events = serializers.IntegerField()
+
 
 class AnalyzeMetricsSerializer(serializers.Serializer):
     network = AnalyzeNetworkMetricsSerializer()
@@ -56,11 +60,13 @@ class AnalyzeMetricsSerializer(serializers.Serializer):
     process = AnalyzeProcessMetricsSerializer()
     data_quality = AnalyzeDataQualityMetricsSerializer()
 
+
 class AnalyzeAnalysisSerializer(serializers.Serializer):
     errors = serializers.CharField()
     status = serializers.CharField()
     metrics = AnalyzeMetricsSerializer()
     implementation = serializers.CharField()
+
 
 class AnalyzeResponseSerializer(serializers.Serializer):
     package = serializers.CharField()
@@ -70,9 +76,11 @@ class AnalyzeResponseSerializer(serializers.Serializer):
     duration_ms = serializers.IntegerField(allow_null=True)
     analysis = AnalyzeAnalysisSerializer()
 
+
 class AnalyzeResponseStartedSerializer(serializers.Serializer):
     job_id = serializers.CharField(allow_blank=True)
     status = serializers.CharField(allow_blank=True)
+
 
 class AnalyzeResponseErrorSerializer(serializers.Serializer):
     package = serializers.CharField(required=False)

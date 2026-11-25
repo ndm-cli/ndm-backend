@@ -3,12 +3,12 @@ import logging
 import os
 from pathlib import Path
 
+import docker
 from django.conf import settings
 from opensandbox.config import ConnectionConfig
 from opensandbox.models.filesystem import WriteEntry
 from opensandbox.sandbox import Sandbox
 
-import docker
 from analysis.services.metrics import analyze_metrics
 
 logger = logging.getLogger(__name__)

@@ -4,54 +4,36 @@ from drf_spectacular.utils import (
     extend_schema,
 )
 
-from analysis.serializers import AnalyzeResponseSerializer, AnalyzeSerializer, AnalyzeResponseStartedSerializer, AnalyzeResponseErrorSerializer
+from analysis.serializers import (
+    AnalyzeResponseErrorSerializer,
+    AnalyzeResponseSerializer,
+    AnalyzeResponseStartedSerializer,
+    AnalyzeSerializer,
+)
 
 ANALYZE_RESPONSE_EXAMPLE = {
-  "package": "ms",
-  "version": "2.1.3",
-  "cached": True,
-
-  "analysis": {
-    "errors": "",
-    "status": "success",
-    "metrics": {
-      "network": {
-        "unique_ips": 26,
-        "unique_ports": 3,
-        "connect_events": 120,
-        "unique_targets": 29
-      },
-      "process": {
-        "fork_events": 32,
-        "clone_events": 59,
-        "execve_events": 44,
-        "executed_processes": 15
-      },
-      "data_access": {
-        "read_files": 606,
-        "opened_files": 2015,
-        "unique_files": 2021,
-        "written_files": 17,
-        "file_extensions": {
-          ".js": 564,
-          ".md": 2,
-          ".cjs": 2,
-          ".log": 2,
-          ".conf": 4,
-          ".json": 265
-        }
-      },
-      "data_quality": {
-        "total_events": 16150,
-        "dropped_events": 0,
-        "malformed_events": 0
-      }
+    "package": "ms",
+    "version": "2.1.3",
+    "cached": True,
+    "analysis": {
+        "errors": "",
+        "status": "success",
+        "metrics": {
+            "network": {"unique_ips": 26, "unique_ports": 3, "connect_events": 120, "unique_targets": 29},
+            "process": {"fork_events": 32, "clone_events": 59, "execve_events": 44, "executed_processes": 15},
+            "data_access": {
+                "read_files": 606,
+                "opened_files": 2015,
+                "unique_files": 2021,
+                "written_files": 17,
+                "file_extensions": {".js": 564, ".md": 2, ".cjs": 2, ".log": 2, ".conf": 4, ".json": 265},
+            },
+            "data_quality": {"total_events": 16150, "dropped_events": 0, "malformed_events": 0},
+        },
+        "implementation": "still in development",
     },
-    "implementation": "still in development"
-  },
-
-  "created_at": "2026-11-22T16:03:14.066257+00:00",
-  "duration_ms": 12340
+    "created_at": "2026-11-22T16:03:14.066257+00:00",
+    "duration_ms": 12340,
 }
 
 ANALYZE_RESPONSE_EXAMPLE_PACKAGE_NOT_FOUND = {"package": "Package does not exist."}
@@ -155,63 +137,60 @@ ANALYSIS_OPENAPI_PATHS = {
                                 "queued": {
                                     "summary": "Job queued",
                                     "value": (
-                                        'event: status\n'
-                                        'data: {"job_id": "12345", "status": {"status":"queued"}}\n\n'
+                                        'event: status\ndata: {"job_id": "12345", "status": {"status":"queued"}}\n\n'
                                     ),
                                 },
                                 "direct": {
                                     "summary": "Job started directly",
                                     "value": (
-                                        'event: status\n'
-                                        'data: {"job_id": "12345", "status": {"status":"direct"}}\n\n'
+                                        'event: status\ndata: {"job_id": "12345", "status": {"status":"direct"}}\n\n'
                                     ),
                                 },
                                 "running": {
                                     "summary": "Job running",
                                     "value": (
-                                        'event: status\n'
-                                        'data: {"job_id": "12345", "status": {"status": "running"}}\n\n'
+                                        'event: status\ndata: {"job_id": "12345", "status": {"status": "running"}}\n\n'
                                     ),
                                 },
                                 "waiting_for_completion": {
                                     "summary": "Job waiting for completion (another instance is running)",
                                     "value": (
-                                        'event: status\n'
+                                        "event: status\n"
                                         'data: {"job_id": "12345", "status": {"status": "waiting_for_completion"}}\n\n'
                                     ),
                                 },
                                 "completed": {
                                     "summary": "Job completed",
                                     "value": (
-                                        'event: completed\n'
+                                        "event: completed\n"
                                         'data: {"job_id": "12345", "status": {"status": "complete"}, "result": {...}}\n\n'
                                     ),
                                 },
                                 "failed": {
                                     "summary": "Job failed",
                                     "value": (
-                                        'event: completed\n'
+                                        "event: completed\n"
                                         'data: {"job_id": "12345", "status": {"status": "failed"}, "result": {...}}\n\n'
                                     ),
                                 },
                                 "failed_to_complete": {
                                     "summary": "Job failed to complete",
                                     "value": (
-                                        'event: completed\n'
+                                        "event: completed\n"
                                         'data: {"job_id": "12345", "status": {"status": "failed_to_complete"}, "result": {...}}\n\n'
                                     ),
                                 },
                                 "timeout": {
                                     "summary": "Job timed out",
                                     "value": (
-                                        'event: completed\n'
+                                        "event: completed\n"
                                         'data: {"job_id": "12345", "status": {"status": "timeout"}, "result": {...}}\n\n'
                                     ),
                                 },
                                 "queue_full": {
                                     "summary": "Job queue full",
                                     "value": (
-                                        'event: completed\n'
+                                        "event: completed\n"
                                         'data: {"job_id": "12345", "status": {"status": "queue_full"}, "result": {...}}\n\n'
                                     ),
                                 },
