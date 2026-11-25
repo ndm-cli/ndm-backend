@@ -1,5 +1,7 @@
 from django.core.management.base import BaseCommand, CommandError
-from core.views import check_postgres, check_opensandbox
+
+from core.views import check_opensandbox, check_postgres
+
 
 class Command(BaseCommand):
     help = "Checks the backend health."

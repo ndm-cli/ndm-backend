@@ -91,7 +91,7 @@ def check_opensandbox():
         ),
     },
 )
-class HealthCheckView(APIView): # TODO: Add Redis
+class HealthCheckView(APIView):  # TODO: Add Redis
     """
     API View to check the health of the backend, postgres and opensandbox.
     """
