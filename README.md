@@ -33,7 +33,7 @@ It provides:
 
 # Contents
 - [Installation](#installation)
-- [Docker Setup](#docker-setup)
+- [Docker Setup](docs/docker/README.md)
 - [Documentation](docs/README.md)
 - [Contribution](CONTRIBUTING.md)
 - [Website](#website)
@@ -84,7 +84,7 @@ uv run manage.py runserver
 ```
 
 # Docker Setup
-You can find all the information about a Docker setup in the [docker folder](docker/README.md).
+You can find all the information about the Docker setup in the [docker documentation](docs/docker/README.md).
 
 ---
 

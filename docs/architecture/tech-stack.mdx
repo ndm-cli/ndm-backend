@@ -1,0 +1,224 @@
+# Tech Stack
+
+The NDM backend is built using a combination of technologies to deploy fast and make the backend easy to maintain and extend.
+
+The technologies can be categorized into three main groups:
+
+* programming languages,
+* frameworks, packages,
+* infrastructure components and
+* custom tools.
+
+## Programming Languages
+
+The backend is primarily built using Python, with some JavaScript code used for package analysis inside the sandbox environment.
+
+### Python
+
+The main programming language used in the backend is Python.
+
+Python 3.13 was chosen because it provides the latest language improvements and is fully supported by all dependencies used in the backend.
+
+Python was chosen for its fast development capabilities, ease of use, and extensive ecosystem of libraries and frameworks.
+
+### JavaScript
+
+The backend also contains some JavaScript code.
+
+This code is used to execute the analysis of packages inside the sandbox environment.
+
+No Packages are used to analyze a package beside the package itself. The backend does not use any external packages to analyze a package.
+
+## Frameworks and Packages
+
+The backend is built using the Django framework, Django REST Framework and other supporting packages.
+
+### Django
+
+Django is a high-level Python web framework that encourages rapid development and clean, pragmatic design.
+
+It was chosen, because it provides a ton of built-in-features, such as an very good ORM and beautiful admin interface.
+
+And because Django is a very popular framework with a large community, it is easy to find solutions to problems and find extra packages.
+
+We choose Django over FastAPI or Flask, because Django is a more mature framework with a larger community and more built-in features.
+
+### Django REST Framework
+
+Because the backend is already built using Django it is logical to use the Django REST Framework to implement the REST API used by the NDM CLI.
+
+It is the standard way to implement REST APIs in Django and provides a lot of built-in features, such as serializers, viewsets, and authentication.
+
+Most endpoints are implemented using adrf instead of the standard DRF views.
+
+adrf extends Django REST Framework with support for asynchronous request handling, allowing the backend to integrate seamlessly with Django's ASGI architecture.
+
+This is particularly useful for endpoints that perform I/O-bound operations, such as database access, communication with Redis, and streaming responses via Server-Sent Events (SSE).
+
+### FastAPI
+
+FastAPI is used for lightweight internal services that do not require the full Django stack.
+
+It was chosen because of its simple setup, excellent developer experience, and native support for asynchronous request handling.
+
+In the NDM infrastructure, FastAPI is used for deployment automation and operational tooling.
+
+### Unfold admin
+
+Unfold admin is a package that provides a beautiful and easy to use admin interface for Django.
+
+We used it to improve the admin interface of the backend and make it more user-friendly.
+
+With it we can customize the admin interface easily and it just looks gorgeous.
+
+### httpx
+
+We used httpx to add test scripts to the backend. With the script you can test the api endpoints without the need to use the CLI tool.
+
+With httpx we can easily send HTTP requests and with the addon of httpx-sse we can also test the SSE endpoints.
+
+### colorlog and guvicorn-logger
+
+Who doesn't like colors? We used colorlog and guvicorn-logger to add colors to the log output of the backend.
+
+We wanted to make the log output more readable and easier to understand.
+
+No one wants to think about the logs as this annoying thing you have to read when something fails.
+
+### ruff
+
+We added ruff as a dev dependency to the backend to improve the code quality and make it more consistent.
+
+Ruff was chosen because it combines linting and formatting functionality while offering very high performance.
+
+We also added ci workflows using ruff to check the code quality and make sure that the code is consistent.
+
+### python-dotenv
+
+We used python-dotenv to load environment variables from a .env file.
+
+It is the standard way to manage environment variables in Python and because we use quite a bit of environment variables it was a logical choice to use it.
+
+## Infrastructure Components
+
+The backend uses quite a few infrastructure components to provide persistent storage, caching, and isolated analysis environments.
+
+### Docker
+
+The NDM backend is deployed using Docker containers.
+
+Docker allows us to package the backend in containers and deploy it easily on any platform that supports Docker.
+
+With Docker we can also deploy a docker image of the backend for everyone to use. This make hosting your own NDM backend easy and fast.
+
+### Caddy
+
+Caddy is the reverse proxy used for all ndm websites and the backend.
+
+We decided to use Caddy because it is easy to configure and fast to deploy. It also provides automatic HTTPS and is very secure.
+
+Caddy is also used as a webserver for the static website ([ndm-cli.dev](https://ndm-cli.dev) and [docs.ndm-cli.dev](https://docs.ndm-cli.dev)).
+
+### PostgreSQL
+
+PostgreSQL is the database used by the backend to store persistent data.
+
+We are using PostgreSQL because it is a reliable and robust relational database that is easy to use and has a large community.
+
+One feature that convinced us to use PostgreSQL is the support of JSON fields.
+
+PostgreSQL provides the most robust JSON support for Django, including advanced querying and indexing capabilities, making it well-suited for storing structured analysis results.
+
+### Redis
+
+Redis is used as a caching layer and for coordination of concurrent analysis tasks.
+
+It is a fast in-memory data store that allows the backend to cache analysis results and manage the FIFO queue for sandbox execution.
+
+With Redis it was easy to implement locking mechanisms, a FIFO queue, a concurrency limit and status updates for the analysis tasks.
+
+It is very fast and supports alot of features, that we can use in the future to improve the backend.
+
+### Gunicorn
+
+Gunicorn is used as the production-grade process manager for the backend.
+
+It is a mature and widely adopted solution for deploying Python web applications and provides reliable process management, worker supervision, and graceful restarts.
+
+Combined with Uvicorn workers, it enables the backend to handle multiple concurrent requests efficiently while maintaining stability in production environments.
+
+### Uvicorn
+
+Uvicorn is the ASGI server used to run the Django application.
+
+It was chosen because it provides full support for asynchronous Python applications and integrates seamlessly with Django's ASGI interface.
+
+In production, multiple Uvicorn workers are managed by Gunicorn, allowing the backend to process concurrent requests efficiently.
+
+### OpenSandbox
+
+OpenSandbox is the isolated execution environment used for package analysis.
+
+It was chosen because it can be deployed easily without requiring hardware virtualization technologies such as KVM.
+
+This makes it well-suited for the deployment environment of NDM.
+
+Compared to other sandboxing solutions, OpenSandbox offers a simple deployment process and integrates well with containerized environments, even if it may not be the fastest and most secure option.
+
+Since it can run within Docker containers, the setup and maintenance effort is relatively low.
+
+The backend communicates with OpenSandbox through the OpenSandbox Python SDK. The SDK provides a straightforward interface for creating, managing, and executing isolated sandboxes during package analysis.
+
+To further improve isolation and security, the sandbox environment is executed using gVisor.
+
+OpenSandbox supports gVisor as a runtime, allowing potentially untrusted packages to run in a more restricted environment.
+
+### Dockhand
+
+Dockhand is used to manage the deployed Docker containers of the backend.
+
+It was chosen because it provides a simple web interface for monitoring and managing containerized services.
+
+Through Dockhand, container status and application logs can be inspected directly in the browser, simplifying maintenance and troubleshooting in production environments.
+
+Since the project uses custom deployment automation, Dockhand is primarily used for operational monitoring and management rather than deployment orchestration.
+
+### Cron
+
+Cron is used to schedule and execute periodic tasks in the backend.
+
+It is the default job scheduler in Debian (the operating system the server is running on) and is well-suited for running recurring tasks such as cleanup jobs, cache invalidation, or scheduled analysis tasks.
+
+The setup of a new cron job is straightforward, and it integrates seamlessly with the backend's existing infrastructure.
+
+### systemd
+
+systemd is used to manage services running directly on the host system.
+
+It provides automatic startup, process supervision, logging integration, and restart capabilities.
+
+In NDM, systemd is used for infrastructure services that are intentionally not deployed through Docker containers, such as the deployment automation service.
+
+## Custom Tools
+
+We created some custom tools to improve the deployment and management of the backend and its infrastructure.
+
+### Deployment Automation
+
+We deployed a simple FastAPI application to automate the deployment of the backend and its infrastructure components.
+
+It is secured with a api key and can be used to deploy the backend, main frontend, docs and seccheck service.
+
+The service is running using Uvicorn in a systemd service.
+
+### Database Backup Automation
+
+To ensure that the PostgreSQL database is backed up regularly, we implemented a custom backup automation script.
+
+We are using `pg_dump` to create backups of the database and store them in `Dropbox` using the python `dropbox` package.
+
+First we tried the google drive api, but it was too complicated to use and we had some issues with the api.
+
+Then we settled on Dropbox, because it was easy to use and the api is well documented.
+
+The Backup is execute through a cronjob every Saturday at 03:00 AM. The backup script creates a dump of the database and uploads it to Dropbox.

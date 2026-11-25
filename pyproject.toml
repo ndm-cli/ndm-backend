@@ -1,6 +1,6 @@
 [project]
 name = "ndm_backend"
-version = "0.1.0"
+version = "v2.2.0-alpha"
 description = "This is the backend for the ndm cli tool. It's written in Python using the Django REST Framework. "
 readme = "README.md"
 authors = [
@@ -20,7 +20,7 @@ dependencies = [
     "gunicorn>=26.2.0",
     "guvicorn-logger>=0.1.17",
     "opensandbox>=1.1.0",
-    "psycopg[binary]>=3.3.5",
+    "psycopg>=3.3.9",
     "python-dotenv>=1.2.2",
     "requests>=2.34.2",
     "uvicorn>=0.54.0",

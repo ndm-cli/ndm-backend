@@ -1,4 +1,4 @@
-# Analyze Endpoint (outdated)
+# Analyze Endpoint (outdated / was first idea)
 
 The analyze endpoint is the core of the backend.
 
