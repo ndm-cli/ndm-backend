@@ -149,9 +149,7 @@ def analyze_metrics(log_file: Path) -> dict:
 
                     processes[process_id] = {
                         "process_id": thread_group_id,
-                        "parent_process_id": context.get(
-                            "parent_thread_group_id"
-                        ),
+                        "parent_process_id": context.get("parent_thread_group_id"),
                         "process_name": context.get("process_name"),
                         "binary_path": fields.get("binary_path"),
                         "exec_path": fields.get("execfn"),
@@ -178,17 +176,9 @@ def analyze_metrics(log_file: Path) -> dict:
 
     all_files = opened_files | read_files | written_files
 
-    extensions = Counter(
-        extension
-        for path in all_files
-        if (extension := _get_extension(path)) is not None
-    )
+    extensions = Counter(extension for path in all_files if (extension := _get_extension(path)) is not None)
 
-    extensions = {
-        extension: count
-        for extension, count in extensions.items()
-        if count >= 2
-    }
+    extensions = {extension: count for extension, count in extensions.items() if count >= 2}
 
     return {
         "data_access": {

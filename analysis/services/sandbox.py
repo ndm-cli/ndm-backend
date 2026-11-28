@@ -94,29 +94,19 @@ async def analyze_package(package: str, version: str) -> dict:
 
         # Enforce ownership and permissions after writing.
         await sandbox.commands.run(
-            "chown root:root /opt/ndm/main.js "
-            "&& chmod 0444 /opt/ndm/main.js "
-            "&& chmod 0555 /opt/ndm"
+            "chown root:root /opt/ndm/main.js && chmod 0444 /opt/ndm/main.js && chmod 0555 /opt/ndm"
         )
 
         # Safely quote external arguments.
         safe_package = shlex.quote(package)
         safe_version = shlex.quote(version)
 
-        install_command = (
-            f"cd /tmp/project "
-            f"&& npm init -y "
-            f"&& npm install {safe_package}@{safe_version}"
-        )
+        install_command = f"cd /tmp/project && npm init -y && npm install {safe_package}@{safe_version}"
 
         # Run npm as the unprivileged node user.
-        install = await sandbox.commands.run(
-            f"su -s /bin/sh -c {shlex.quote(install_command)} node"
-        )
+        install = await sandbox.commands.run(f"su -s /bin/sh -c {shlex.quote(install_command)} node")
 
-        install_errors = "".join(
-            log.text for log in install.logs.stderr
-        )
+        install_errors = "".join(log.text for log in install.logs.stderr)
 
         if install_errors:
             result = {
@@ -125,18 +115,11 @@ async def analyze_package(package: str, version: str) -> dict:
                 "message": install_errors,
             }
         else:
-            execution_command = (
-                f"node /opt/ndm/main.js {safe_package}"
-            )
+            execution_command = f"node /opt/ndm/main.js {safe_package}"
 
-            execution = await sandbox.commands.run(
-                f"su -s /bin/sh -c "
-                f"{shlex.quote(execution_command)} node"
-            )
+            execution = await sandbox.commands.run(f"su -s /bin/sh -c {shlex.quote(execution_command)} node")
 
-            errors = "".join(
-                log.text for log in execution.logs.stderr
-            )
+            errors = "".join(log.text for log in execution.logs.stderr)
 
             result = {
                 "status": "success",
