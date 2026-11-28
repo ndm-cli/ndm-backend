@@ -141,7 +141,7 @@ async def analyze_package(package: str, version: str) -> dict:
             result = {
                 "status": "success",
                 "implementation": "still in development",
-                "errors": errors,
+                "errors": errors.len(),
             }
 
     except Exception as e:
