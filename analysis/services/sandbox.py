@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import os
+import shlex
 from pathlib import Path
 
 import docker
@@ -43,6 +44,7 @@ async def wait_for_log_file(log_file: Path) -> bool:
 async def analyze_package(package: str, version: str) -> dict:
     """
     Analyze a package in a sandbox and collect its SecCheck metrics.
+    The package runs as an unprivileged user and cannot modify the root-owned runner.
     """
 
     code_file = JSCODE_DIR / "UniversalPackageRunner.js"
@@ -59,32 +61,62 @@ async def analyze_package(package: str, version: str) -> dict:
     )
 
     sandbox_docker_name = f"sandbox-{sandbox.id}"
-    logger.info(f"Sandbox_docker_name: {sandbox_docker_name}")
-    # Wait 3 Seconds, so the container can be found with Docker!
-    await asyncio.sleep(3)
-    docker_id = get_docker_id(sandbox_docker_name)
-    logger.info(f"Docker_ID: {docker_id}")
-
+    docker_id = None
     result = None
 
     try:
-        await sandbox.commands.run("mkdir -p /tmp/project")
+        logger.info("Sandbox created: %s", sandbox_docker_name)
 
+        await asyncio.sleep(3)
+
+        docker_id = get_docker_id(sandbox_docker_name)
+        logger.info("Docker ID: %s", docker_id)
+
+        # Prepare directories and permissions.
+        await sandbox.commands.run(
+            "mkdir -p /opt/ndm /tmp/project "
+            "&& chown root:root /opt/ndm "
+            "&& chmod 0755 /opt/ndm "
+            "&& chown node:node /tmp/project "
+            "&& chmod 0755 /tmp/project"
+        )
+
+        # Write the runner outside the npm project.
         await sandbox.files.write_files(
             [
                 WriteEntry(
-                    path="/tmp/project/main.js",
+                    path="/opt/ndm/main.js",
                     data=code,
-                    mode=644,
+                    mode=0o444,
                 )
             ]
         )
 
-        install_package = await sandbox.commands.run(
-            f"cd /tmp/project && npm init -y && npm install {package}@{version}"
+        # Enforce ownership and permissions after writing.
+        await sandbox.commands.run(
+            "chown root:root /opt/ndm/main.js "
+            "&& chmod 0444 /opt/ndm/main.js "
+            "&& chmod 0555 /opt/ndm"
         )
 
-        install_errors = "".join(log.text for log in install_package.logs.stderr)
+        # Safely quote external arguments.
+        safe_package = shlex.quote(package)
+        safe_version = shlex.quote(version)
+
+        install_command = (
+            f"cd /tmp/project "
+            f"&& npm init -y "
+            f"&& npm install {safe_package}@{safe_version}"
+        )
+
+        # Run npm as the unprivileged node user.
+        install = await sandbox.commands.run(
+            f"su -s /bin/sh -c {shlex.quote(install_command)} node"
+        )
+
+        install_errors = "".join(
+            log.text for log in install.logs.stderr
+        )
 
         if install_errors:
             result = {
@@ -93,8 +125,18 @@ async def analyze_package(package: str, version: str) -> dict:
                 "message": install_errors,
             }
         else:
-            execution = await sandbox.commands.run(f"node /tmp/project/main.js {package}")
-            errors = "".join(log.text for log in execution.logs.stderr)
+            execution_command = (
+                f"node /opt/ndm/main.js {safe_package}"
+            )
+
+            execution = await sandbox.commands.run(
+                f"su -s /bin/sh -c "
+                f"{shlex.quote(execution_command)} node"
+            )
+
+            errors = "".join(
+                log.text for log in execution.logs.stderr
+            )
 
             result = {
                 "status": "success",
@@ -103,7 +145,11 @@ async def analyze_package(package: str, version: str) -> dict:
             }
 
     except Exception as e:
-        logger.exception("Sandbox analysis failed for %s@%s", package, version)
+        logger.exception(
+            "Sandbox analysis failed for %s@%s",
+            package,
+            version,
+        )
 
         result = {
             "status": "error",
@@ -114,7 +160,10 @@ async def analyze_package(package: str, version: str) -> dict:
         try:
             await sandbox.destroy()
         except Exception:
-            logger.exception("Failed to destroy sandbox %s", sandbox_docker_name)
+            logger.exception(
+                "Failed to destroy sandbox %s",
+                sandbox_docker_name,
+            )
 
     # Collect metrics after the sandbox has been destroyed.
     if docker_id:
@@ -138,7 +187,10 @@ async def analyze_package(package: str, version: str) -> dict:
                     "message": "Failed to analyze SecCheck logs.",
                 }
         else:
-            logger.warning("SecCheck log file not found: %s", log_file)
+            logger.warning(
+                "SecCheck log file not found: %s",
+                log_file,
+            )
             result["metrics"] = {
                 "status": "unavailable",
                 "message": "SecCheck log file was not found.",
