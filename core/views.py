@@ -72,6 +72,7 @@ def check_redis():
                         "backend": "healthy",
                         "postgres": "healthy",
                         "opensandbox": "healthy",
+                        "redis": "healthy",
                     },
                 ),
                 OpenApiExample(
@@ -81,6 +82,7 @@ def check_redis():
                         "backend": "healthy",
                         "postgres": "healthy",
                         "opensandbox": "unhealthy",
+                        "redis": "healthy",
                     },
                 ),
                 OpenApiExample(
@@ -90,6 +92,17 @@ def check_redis():
                         "backend": "healthy",
                         "postgres": "unhealthy",
                         "opensandbox": "healthy",
+                        "redis": "healthy",
+                    },
+                ),
+                OpenApiExample(
+                    "Redis Unhealthy",
+                    value={
+                        "service": "ndm-backend",
+                        "backend": "healthy",
+                        "postgres": "healthy",
+                        "opensandbox": "healthy",
+                        "redis": "unhealthy",
                     },
                 ),
             ],
@@ -110,7 +123,7 @@ def check_redis():
 )
 class HealthCheckView(APIView):
     """
-    API View to check the health of the backend, postgres and opensandbox.
+    API View to check the health of the backend, postgres, opensandbox and redis.
     """
 
     authentication_classes = []
