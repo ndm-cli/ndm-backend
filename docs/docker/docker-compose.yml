@@ -125,6 +125,7 @@ volumes:
     name: ndm-postgres-data
   ndm-static:
     name: ndm-static
+  seccheck-logs:
 
 networks:
   backend:
