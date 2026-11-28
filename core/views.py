@@ -38,6 +38,7 @@ def check_opensandbox():
     except requests.RequestException:
         return "unhealthy"
 
+
 def check_redis():
     client = redis.Redis.from_url(
         "redis://ndm-redis:6379",
@@ -53,6 +54,7 @@ def check_redis():
         return "unhealthy"
     finally:
         client.close()
+
 
 # Create your views here.
 
