@@ -13,7 +13,7 @@ from analysis.services.metrics import analyze_metrics
 
 logger = logging.getLogger(__name__)
 
-JSCODE_DIR = settings.JSCODE_DIR
+JSCODE_DIR = Path(__file__).resolve().parent.parent.parent / "JSCode"
 LOG_DIR = settings.LOG_DIR
 LOG_WAIT_SECONDS = settings.LOG_WAIT_SECONDS
 
