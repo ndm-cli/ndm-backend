@@ -219,10 +219,12 @@ else:
         "rest_framework.renderers.JSONRenderer",
     ]
 
+redis_container_name = os.getenv("REDIS_CONTAINER_NAME", "ndm-redis")
+
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": "redis://ndm-redis:6379/0",
+        "LOCATION": f"redis:/{redis_container_name}/:6379/0",
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "PASSWORD": os.environ["REDIS_PASSWORD"],
