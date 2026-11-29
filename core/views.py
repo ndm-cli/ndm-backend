@@ -40,8 +40,10 @@ def check_opensandbox():
 
 
 def check_redis():
+    REDIS_CONTAINER_NAME = settings.REDIS_CONTAINER_NAME
+
     client = redis.Redis.from_url(
-        "redis://ndm-redis:6379",
+        f"redis://{REDIS_CONTAINER_NAME}:6379",
         password=settings.REDIS_PASSWORD,
         socket_connect_timeout=2,
         socket_timeout=2,
