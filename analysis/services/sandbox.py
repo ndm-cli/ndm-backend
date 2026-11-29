@@ -87,7 +87,7 @@ async def analyze_package(package: str, version: str) -> dict:
                 WriteEntry(
                     path="/opt/ndm/main.js",
                     data=code,
-                    mode=0o444,
+                    mode=444,
                 )
             ]
         )
@@ -118,13 +118,12 @@ async def analyze_package(package: str, version: str) -> dict:
             execution_command = f"node /opt/ndm/main.js {safe_package}"
 
             execution = await sandbox.commands.run(f"su -s /bin/sh -c {shlex.quote(execution_command)} node")
-
-            errors = "".join(log.text for log in execution.logs.stderr)
+            error_count = len(execution.logs.stderr)
 
             result = {
                 "status": "success",
                 "implementation": "still in development",
-                "errors": errors.len(),
+                "errors": error_count,
             }
 
     except Exception as e:
