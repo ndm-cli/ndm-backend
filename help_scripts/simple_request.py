@@ -1,8 +1,17 @@
+import os
+from pathlib import Path
+
 import httpx
+from dotenv import load_dotenv
 from httpx_sse import connect_sse
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
+
 BASE_URL = "https://api.ndm-cli.dev"
-SSE_Timeout = 30  # seconds
+SSE_Timeout = 120  # seconds
+NDM_API_KEY = os.getenv("NDM_API_KEY")
 
 
 def analyze_start(package: str, version: str | None):
@@ -15,7 +24,7 @@ def analyze_start(package: str, version: str | None):
     data = {"package": package, "version": version if version else None}
     analyze_url = f"{BASE_URL}/api/v1/analyze/"
 
-    response = httpx.post(url=analyze_url, json=data)
+    response = httpx.post(url=analyze_url, json=data, headers={"X-API-Key": NDM_API_KEY})
 
     status_code = response.status_code
     if status_code == 200:
