@@ -224,7 +224,7 @@ REDIS_CONTAINER_NAME = os.getenv("REDIS_CONTAINER_NAME", "ndm-redis")
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": f"redis:/{REDIS_CONTAINER_NAME}/:6379/0",
+        "LOCATION": f"redis://{REDIS_CONTAINER_NAME}/:6379/0",
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "PASSWORD": os.environ["REDIS_PASSWORD"],
