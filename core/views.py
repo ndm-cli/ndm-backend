@@ -1,4 +1,6 @@
+import redis
 import requests
+from django.conf import settings
 from django.db import connections
 from django.db.utils import OperationalError
 from drf_spectacular.utils import (
@@ -37,6 +39,23 @@ def check_opensandbox():
         return "unhealthy"
 
 
+def check_redis():
+    client = redis.Redis.from_url(
+        "redis://ndm-redis:6379",
+        password=settings.REDIS_PASSWORD,
+        socket_connect_timeout=2,
+        socket_timeout=2,
+    )
+
+    try:
+        response = client.ping()
+        return "healthy" if response is True else "unhealthy"
+    except redis.exceptions.RedisError:
+        return "unhealthy"
+    finally:
+        client.close()
+
+
 # Create your views here.
 
 
@@ -55,6 +74,7 @@ def check_opensandbox():
                         "backend": "healthy",
                         "postgres": "healthy",
                         "opensandbox": "healthy",
+                        "redis": "healthy",
                     },
                 ),
                 OpenApiExample(
@@ -64,6 +84,7 @@ def check_opensandbox():
                         "backend": "healthy",
                         "postgres": "healthy",
                         "opensandbox": "unhealthy",
+                        "redis": "healthy",
                     },
                 ),
                 OpenApiExample(
@@ -73,6 +94,17 @@ def check_opensandbox():
                         "backend": "healthy",
                         "postgres": "unhealthy",
                         "opensandbox": "healthy",
+                        "redis": "healthy",
+                    },
+                ),
+                OpenApiExample(
+                    "Redis Unhealthy",
+                    value={
+                        "service": "ndm-backend",
+                        "backend": "healthy",
+                        "postgres": "healthy",
+                        "opensandbox": "healthy",
+                        "redis": "unhealthy",
                     },
                 ),
             ],
@@ -91,9 +123,9 @@ def check_opensandbox():
         ),
     },
 )
-class HealthCheckView(APIView):  # TODO: Add Redis
+class HealthCheckView(APIView):
     """
-    API View to check the health of the backend, postgres and opensandbox.
+    API View to check the health of the backend, postgres, opensandbox and redis.
     """
 
     authentication_classes = []
@@ -102,6 +134,7 @@ class HealthCheckView(APIView):  # TODO: Add Redis
     def get(self, request):
         postgres_status = check_postgres()
         opensandbox_status = check_opensandbox()
+        redis_status = check_redis()
 
         return Response(
             {
@@ -109,6 +142,7 @@ class HealthCheckView(APIView):  # TODO: Add Redis
                 "backend": "healthy",
                 "postgres": postgres_status,
                 "opensandbox": opensandbox_status,
+                "redis": redis_status,
             },
             status=status.HTTP_200_OK,
         )

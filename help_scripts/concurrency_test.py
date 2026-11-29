@@ -1,12 +1,20 @@
+import os
 import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 
 import httpx
+from dotenv import load_dotenv
 from httpx_sse import connect_sse
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
 
 BASE_URL = "https://api.ndm-cli.dev"
 SSE_Timeout = 30  # seconds
+NDM_API_KEY = os.getenv("NDM_API_KEY")
 
 PACKAGES = [  # The Package set to use
     {"package": "express", "version": "5.1.0"},
@@ -31,7 +39,7 @@ def analyze_start(package: str, version: str | None) -> dict:
     analyze_url = f"{BASE_URL}/api/v1/analyze/"
 
     response = httpx.post(
-        url=analyze_url, json=data
+        url=analyze_url, json=data, headers={"X-API-Key": NDM_API_KEY}
     )  # Send a POST request to the analysis endpoint with the package and version data.
 
     status_code = response.status_code
