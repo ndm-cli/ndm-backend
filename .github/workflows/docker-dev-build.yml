@@ -1,0 +1,44 @@
+name: Dev Image Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f95db51fddba0c2d1ec667646a06c2ce06100226 # v3.0.0
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@343f7c4344506bcbf9b4de18042ae17996df046d # v3.0.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@0565240e2d4ab88bba5387d719585280857ece09 # v5.0.0
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/ndm-backend:dev
+
+      - name: Trigger backend deployment
+        if: success()
+        env:
+          DEPLOY_WEBHOOK_URL_DEV: ${{ secrets.DEPLOY_WEBHOOK_URL_DEV }}
+          DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --max-time 30 \
+            --request POST \
+            --header "Authorization: Bearer ${DEPLOY_WEBHOOK_SECRET}" \
+            --header "Content-Type: application/json" \
+            --data '{"deployment":"backend"}' \
+            "${DEPLOY_WEBHOOK_URL_DEV}"
