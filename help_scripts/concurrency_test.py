@@ -1,8 +1,8 @@
 import os
-from pathlib import Path
 import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
