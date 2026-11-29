@@ -3,6 +3,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
+LOG_LIMIT_MARKER = "NDM_LOG_LIMIT_EXCEEDED"
+
 
 def _is_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
@@ -58,6 +60,17 @@ def analyze_metrics(log_file: Path) -> dict:
     total_events = 0
 
     with log_file.open("r", encoding="utf-8", errors="replace") as file:
+        first_line = file.readline().rstrip("\r\n")
+
+        if first_line == LOG_LIMIT_MARKER:
+            return {
+                "status": "error",
+                "code": "LOG_TOO_LARGE",
+                "message": "The logs were too large, so the receiver stopped.",
+            }
+
+        file.seek(0)
+
         for line in file:
             total_events += 1
 
