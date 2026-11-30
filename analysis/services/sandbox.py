@@ -70,7 +70,6 @@ async def analyze_package(package: str, version: str) -> dict:
         await asyncio.sleep(3)
 
         docker_id = get_docker_id(sandbox_docker_name)
-        logger.info("Docker ID: %s", docker_id)
 
         # Prepare directories and permissions.
         await sandbox.commands.run(

@@ -23,7 +23,6 @@ class AnalyzeAPIView(APIView):
     """
 
     async def post(self, request):
-        logger.info("Starting analysis for %s@%s", request.data.get("package"), request.data.get("version"))
         serializer = AnalyzeSerializer(data=request.data)  # Check the request data with the serializer
         serializer.is_valid(raise_exception=True)
 
@@ -43,6 +42,7 @@ class AnalyzeAPIView(APIView):
         job_id = str(uuid.uuid4())  # Generate a unique job ID for the analysis
 
         # Create a task to process the analysis job in the background
+        logger.info("Analysis requested for %s@%s", request.data.get("package"), request.data.get("version"))
         asyncio.create_task(
             process_analysis_job(
                 job_id=job_id,
