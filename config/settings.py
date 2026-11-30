@@ -219,10 +219,12 @@ else:
         "rest_framework.renderers.JSONRenderer",
     ]
 
+REDIS_CONTAINER_NAME = os.getenv("REDIS_CONTAINER_NAME", "ndm-redis")
+
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": "redis://ndm-redis:6379/0",
+        "LOCATION": f"redis://{REDIS_CONTAINER_NAME}/:6379/0",
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "PASSWORD": os.environ["REDIS_PASSWORD"],
@@ -272,6 +274,8 @@ if NDM_ANALYSIS_QUEUE_MAX_SIZE < 1:
 
 NDM_API_KEY = os.getenv("NDM_API_KEY", None)
 
+LOG_DIR = Path(os.getenv("SECCHECK_LOG_DIRECTORY", "/var/log/ndm-seccheck"))
+LOG_WAIT_SECONDS = 10
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,
