@@ -14,11 +14,11 @@ docker compose up -d
 ## Prerequisites
 
 - Docker Engine or Docker Desktop
-- A suitable `../../.env` file with the required environment variables (see 1)
+- A suitable `.env` file with the required environment variables (see 1)
 
-## 1) Prepare the `../../.env` file
+## 1) Prepare the `.env` file
 
-Create a `../../.env` file in the project root directory, by copying the `.env.example` file and changing the values as needed.
+Create a `.env` file in the project root directory, by copying the `.env.example` file and changing the values as needed.
 
 Use OpenSSL to generate random values for
 SECRET_KEY, POSTGRES_PASSWORD, REDIS_PASSWORD,
@@ -54,9 +54,18 @@ When the container starts, it automatically performs these steps:
 
 After that, the backend is available at:
 
-- API: `http://localhost:8000`
+- API: `http://backend:8000` (Docker DNS)
 
-## 4) Docker Management
+## 4) Create a Superuser for the Django admin (optional)
+This step is only required if you want to access the Django admin interface. The API itself works without creating a superuser.
+
+Run:
+```bash
+docker exec -it ndm-backend python manage.py createsuperuser
+```
+Follow the prompts to create your admin account.
+
+## 5) Docker Management
 
 We suggest installing a Docker management tool like [Dockhand](https://dockhand.pro/) to view all the logs and manage the containers. 
 
