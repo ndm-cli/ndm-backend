@@ -11,9 +11,9 @@
 ![NDM](https://custom-icon-badges.demolab.com/badge/Node_Dependency_Monitor-NDM?style=for-the-badge&logo=ndm&label=NDM&labelColor=white&color=gray)
 
 **Status**:  
-Early development  
-The API is not stable yet.  
-Breaking changes may occur.
+Stable (v1)  
+he API is considered stable.  
+Breaking changes will only be introduced in major releases.
 
 The CLI communicates with this backend via a REST API to analyze packages in isolated sandboxes.
 
@@ -55,10 +55,13 @@ This project is published under the **Apache 2.0 License**.
 ---
 
 # Installation
-clone the repository
-```bash
-git clone git@github.com:ndm-cli/ndm-backend.git
-```
+Please create a Fork if you want to contribute. Read [CONTRIBUTING](CONTRIBUTING.md)
+
+## Prerequisites
+
+- Postgres DB (mandatory)
+- Redis (optional)
+- Opensandbox Server (optional)
 
 ## Dependencies
 Install dependencies and create virtual environment
@@ -84,6 +87,7 @@ uv run manage.py runserver
 ```
 
 # Docker Setup
+If you want to run your own NDM Server use the provided docker image.  
 You can find all the information about the Docker setup in the [docker documentation](docs/docker/README.md).
 
 ---
