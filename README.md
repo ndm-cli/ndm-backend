@@ -8,7 +8,12 @@
 ![Gunicorn](https://img.shields.io/badge/gunicorn-%298729.svg?style=for-the-badge&logo=gunicorn&logoColor=white)
 ![UV](https://img.shields.io/badge/-UV-%23000000?style=for-the-badge&logo=uv)
 
-![NDM](https://custom-icon-badges.demolab.com/badge/Node_Dependency_Monitor-NDM?style=for-the-badge&logo=ndm&label=NDM&labelColor=white&color=gray)
+[![NDM](https://custom-icon-badges.demolab.com/badge/Node_Dependency_Monitor-NDM?style=for-the-badge&logo=ndm&label=NDM&labelColor=white&color=gray)](https://api.ndm-cli.dev)
+
+[![CodeQL](https://github.com/ndm-cli/ndm-backend/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/ndm-cli/ndm-backend/actions/workflows/github-code-scanning/codeql)
+[![Django CI](https://github.com/ndm-cli/ndm-backend/actions/workflows/django-ci.yml/badge.svg)](https://github.com/ndm-cli/ndm-backend/actions/workflows/django-ci.yml)
+[![JavaScript Unit Tests](https://github.com/ndm-cli/ndm-backend/actions/workflows/js-tests.yml/badge.svg)](https://github.com/ndm-cli/ndm-backend/actions/workflows/js-tests.yml)
+[![Ruff](https://github.com/ndm-cli/ndm-backend/actions/workflows/ruff.yml/badge.svg)](https://github.com/ndm-cli/ndm-backend/actions/workflows/ruff.yml)
 
 **Status**:  
 Stable (v1)  
