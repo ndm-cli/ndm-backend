@@ -1,5 +1,6 @@
 import asyncio
 import json
+from uuid import UUID
 
 from adrf.views import APIView
 from asgiref.sync import sync_to_async
@@ -35,11 +36,19 @@ class AnalysisStatusAPIView(View):
     """
 
     async def get(self, request, job_id):
+        try:
+            normalized_job_id = str(UUID(str(job_id)))
+        except (ValueError, TypeError):
+            return JsonResponse(
+                {"error": "Invalid job id"},
+                status=400,
+            )
+
         # Check whether the job exists before opening the stream.
         status = await sync_to_async(
             get_job_status,
             thread_sensitive=False,
-        )(job_id)
+        )(normalized_job_id)
 
         if status is None:
             return JsonResponse(
@@ -54,7 +63,7 @@ class AnalysisStatusAPIView(View):
                 status = await sync_to_async(
                     get_job_status,
                     thread_sensitive=False,
-                )(job_id)
+                )(normalized_job_id)
 
                 if status is None:
                     yield ('event: error\ndata: {"error": "Job not found"}\n\n')
@@ -66,7 +75,7 @@ class AnalysisStatusAPIView(View):
                 if status != last_status:
                     event_data = json.dumps(
                         {
-                            "job_id": str(job_id),
+                            "job_id": normalized_job_id,
                             "status": status,
                         }
                     )
@@ -79,11 +88,11 @@ class AnalysisStatusAPIView(View):
                     result = await sync_to_async(
                         get_job_result,
                         thread_sensitive=False,
-                    )(job_id)
+                    )(normalized_job_id)
 
                     event_data = json.dumps(
                         {
-                            "job_id": str(job_id),
+                            "job_id": normalized_job_id,
                             "status": status,
                             "result": result,
                         }
@@ -112,7 +121,15 @@ class AnalysisResultAPIView(APIView):
     """
 
     async def get(self, request, job_id):
-        result = get_job_result(job_id)
+        try:
+            normalized_job_id = str(UUID(str(job_id)))
+        except (ValueError, TypeError):
+            return Response(
+                {"error": "Invalid job id"},
+                status=400,
+            )
+
+        result = get_job_result(normalized_job_id)
 
         if result is None:
             return Response(
