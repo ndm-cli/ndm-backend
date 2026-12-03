@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 JSCODE_DIR = Path(__file__).resolve().parent.parent.parent / "JSCode"
 LOG_DIR = settings.LOG_DIR
 LOG_WAIT_SECONDS = settings.LOG_WAIT_SECONDS
+DELETE_LOGS = settings.DELETE_LOGS
 
 
 def get_docker_id(container_name: str) -> str:
@@ -167,6 +168,12 @@ async def analyze_package(package: str, version: str) -> dict:
                     "status": "error",
                     "message": "Failed to analyze SecCheck logs.",
                 }
+            finally:
+                if DELETE_LOGS:
+                    try:
+                        log_file.unlink(missing_ok=True)
+                    except Exception:
+                        logger.exception("Failed to delete log file %s", log_file)
         else:
             logger.warning(
                 "SecCheck log file not found: %s",
