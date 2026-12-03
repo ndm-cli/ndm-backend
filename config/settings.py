@@ -276,6 +276,7 @@ NDM_API_KEY = os.getenv("NDM_API_KEY", None)
 
 LOG_DIR = Path(os.getenv("SECCHECK_LOG_DIRECTORY", "/var/log/ndm-seccheck"))
 LOG_WAIT_SECONDS = 10
+DELETE_LOGS = bool(os.getenv("DELETE_LOGS", "True"))
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,
