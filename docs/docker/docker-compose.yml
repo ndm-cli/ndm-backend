@@ -50,6 +50,7 @@ services:
       - seccheck-logs:/var/log/ndm-seccheck
     networks:
       - backend
+      - docker-api
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
@@ -111,6 +112,8 @@ services:
     networks:
       - backend
       - docker-api
+    depends_on:
+      - docker-proxy
 
 configs:
   opensandbox-config:
