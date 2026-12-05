@@ -47,8 +47,7 @@ services:
       - .env
     volumes:
       - ndm-static:/app/staticfiles
-      - seccheck-logs:/var/log/ndm-seccheck:ro
-      - /var/run/docker.sock:/var/run/docker.sock
+      - seccheck-logs:/var/log/ndm-seccheck
     networks:
       - backend
     extra_hosts:
@@ -71,24 +70,47 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    container_name: ndm-docker-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      NETWORKS: 1
+      INFO: 1
+      VERSION: 1
+      POST: 1
+      DELETE: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    tmpfs:
+      - /run
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - docker-api
+
   opensandbox:
     image: opensandbox/server:latest
     container_name: ndm-opensandbox
     restart: unless-stopped
+    depends_on:
+      - docker-proxy
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
       - "8090:8090"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
     configs:
       - source: opensandbox-config
         target: /etc/opensandbox/config.toml
     environment:
       SANDBOX_CONFIG_PATH: /etc/opensandbox/config.toml
       OPENSANDBOX_SERVER_API_KEY: ${OPENSANDBOX_SERVER_API_KEY}
+      DOCKER_HOST: tcp://docker-proxy:2375
     networks:
       - backend
+      - docker-api
 
 configs:
   opensandbox-config:
@@ -129,4 +151,6 @@ volumes:
 
 networks:
   backend:
+    internal: true
+  docker-api:
     internal: true
