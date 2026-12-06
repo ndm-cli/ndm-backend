@@ -1,6 +1,6 @@
 import httpx
-from rest_framework.exceptions import ValidationError
 from django.conf import settings
+from rest_framework.exceptions import ValidationError
 
 NPM_REGISTRY = settings.REGISTRY_ADDRESS
 

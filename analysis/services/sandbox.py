@@ -176,7 +176,6 @@ async def analyze_package(package: str, version: str) -> dict:
                     "message": "Failed to analyze SecCheck logs.",
                 }
             finally:
-
                 if COLLECTOR_MODE:
                     new_name = LOG_DIR / f"{package}@{version}.jsonl"
                     os.rename(log_file, new_name)
