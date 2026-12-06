@@ -176,16 +176,17 @@ async def analyze_package(package: str, version: str) -> dict:
                     "message": "Failed to analyze SecCheck logs.",
                 }
             finally:
-                if DELETE_LOGS and not COLLECTOR_MODE:
-                    try:
-                        log_file.unlink(missing_ok=True)
-                    except Exception:
-                        logger.exception("Failed to delete log file %s", log_file)
 
                 if COLLECTOR_MODE:
                     new_name = LOG_DIR / f"{package}@{version}.jsonl"
                     os.rename(log_file, new_name)
                     logger.info("saving logs to %s", new_name)
+
+                if DELETE_LOGS or COLLECTOR_MODE:
+                    try:
+                        log_file.unlink(missing_ok=True)
+                    except Exception:
+                        logger.exception("Failed to delete log file %s", log_file)
         else:
             logger.warning(
                 "SecCheck log file not found: %s",
