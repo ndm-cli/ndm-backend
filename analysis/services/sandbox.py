@@ -101,7 +101,7 @@ async def analyze_package(package: str, version: str) -> dict:
             "chown root:root /opt/ndm/main.js && chmod 0444 /opt/ndm/main.js && chmod 0555 /opt/ndm"
         )
 
-        if COLLECTOR_MODE:
+        if REGISTRY_ADDRESS != "https://registry.npmjs.org":
             await sandbox.commands.run(f"npm config set registry {REGISTRY_ADDRESS}")
 
         # Safely quote external arguments.
