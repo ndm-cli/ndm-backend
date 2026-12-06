@@ -276,8 +276,9 @@ NDM_API_KEY = os.getenv("NDM_API_KEY", None)
 
 LOG_DIR = Path(os.getenv("SECCHECK_LOG_DIRECTORY", "/var/log/ndm-seccheck"))
 LOG_WAIT_SECONDS = 10
-DELETE_LOGS = bool(os.getenv("DELETE_LOGS", "True"))
-COLLECTOR_MODE = bool(os.getenv("COLLECTOR_MODE", "False"))
+DELETE_LOGS = os.getenv("DELETE_LOGS", "True").lower() == "true"
+COLLECTOR_MODE = os.getenv("COLLECTOR_MODE", "False").lower() == "true"
+
 if COLLECTOR_MODE:
     REGISTRY_ADDRESS = str(os.getenv("REGESTRY_ADRESS", ""))
     if REGISTRY_ADDRESS == "":

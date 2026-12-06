@@ -19,7 +19,10 @@ LOG_DIR = settings.LOG_DIR
 LOG_WAIT_SECONDS = settings.LOG_WAIT_SECONDS
 DELETE_LOGS = settings.DELETE_LOGS
 COLLECTOR_MODE = settings.COLLECTOR_MODE
-REGISTRY_ADDRESS = settings.REGISTRY_ADDRESS
+
+if COLLECTOR_MODE:
+    REGISTRY_ADDRESS = settings.REGISTRY_ADDRESS
+
 
 def get_docker_id(container_name: str) -> str:
     """Get the full Docker ID of a container by its name."""
@@ -99,9 +102,7 @@ async def analyze_package(package: str, version: str) -> dict:
         )
 
         if COLLECTOR_MODE:
-            await sandbox.commands.run(
-                f"npm config set registry {REGISTRY_ADDRESS}"
-            )
+            await sandbox.commands.run(f"npm config set registry {REGISTRY_ADDRESS}")
 
         # Safely quote external arguments.
         safe_package = shlex.quote(package)
