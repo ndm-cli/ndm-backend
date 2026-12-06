@@ -276,7 +276,14 @@ NDM_API_KEY = os.getenv("NDM_API_KEY", None)
 
 LOG_DIR = Path(os.getenv("SECCHECK_LOG_DIRECTORY", "/var/log/ndm-seccheck"))
 LOG_WAIT_SECONDS = 10
-DELETE_LOGS = bool(os.getenv("DELETE_LOGS", "True"))
+DELETE_LOGS = os.getenv("DELETE_LOGS", "True").lower() == "true"
+COLLECTOR_MODE = os.getenv("COLLECTOR_MODE", "False").lower() == "true"
+
+REGISTRY_ADDRESS = str(os.getenv("REGISTRY_ADDRESS", "https://registry.npmjs.org"))
+logger.info(f"using registry address: {REGISTRY_ADDRESS}")
+
+if COLLECTOR_MODE and DELETE_LOGS:
+    logger.info("The Logs will be stored, although DELETE_LOGS is set to True, because COLLECTOR_MODE is active")
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,

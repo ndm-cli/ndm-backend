@@ -18,6 +18,10 @@ JSCODE_DIR = Path(__file__).resolve().parent.parent.parent / "JSCode"
 LOG_DIR = settings.LOG_DIR
 LOG_WAIT_SECONDS = settings.LOG_WAIT_SECONDS
 DELETE_LOGS = settings.DELETE_LOGS
+COLLECTOR_MODE = settings.COLLECTOR_MODE
+
+if COLLECTOR_MODE:
+    REGISTRY_ADDRESS = settings.REGISTRY_ADDRESS
 
 
 def get_docker_id(container_name: str) -> str:
@@ -97,6 +101,9 @@ async def analyze_package(package: str, version: str) -> dict:
             "chown root:root /opt/ndm/main.js && chmod 0444 /opt/ndm/main.js && chmod 0555 /opt/ndm"
         )
 
+        if REGISTRY_ADDRESS != "https://registry.npmjs.org":
+            await sandbox.commands.run(f"npm config set registry {REGISTRY_ADDRESS}")
+
         # Safely quote external arguments.
         safe_package = shlex.quote(package)
         safe_version = shlex.quote(version)
@@ -169,7 +176,12 @@ async def analyze_package(package: str, version: str) -> dict:
                     "message": "Failed to analyze SecCheck logs.",
                 }
             finally:
-                if DELETE_LOGS:
+                if COLLECTOR_MODE:
+                    new_name = LOG_DIR / f"{package}@{version}.jsonl"
+                    os.rename(log_file, new_name)
+                    logger.info("saving logs to %s", new_name)
+
+                if DELETE_LOGS or COLLECTOR_MODE:
                     try:
                         log_file.unlink(missing_ok=True)
                     except Exception:

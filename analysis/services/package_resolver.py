@@ -1,7 +1,8 @@
 import httpx
+from django.conf import settings
 from rest_framework.exceptions import ValidationError
 
-NPM_REGISTRY = "https://registry.npmjs.org"
+NPM_REGISTRY = settings.REGISTRY_ADDRESS
 
 
 async def resolve_package(package: str, version: str | None = None) -> dict:
