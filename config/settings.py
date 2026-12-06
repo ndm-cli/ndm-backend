@@ -278,6 +278,13 @@ LOG_DIR = Path(os.getenv("SECCHECK_LOG_DIRECTORY", "/var/log/ndm-seccheck"))
 LOG_WAIT_SECONDS = 10
 DELETE_LOGS = bool(os.getenv("DELETE_LOGS", "True"))
 COLLECTOR_MODE = bool(os.getenv("COLLECTOR_MODE", "False"))
+if COLLECTOR_MODE:
+    REGISTRY_ADDRESS = str(os.getenv("REGESTRY_ADRESS", ""))
+    if REGISTRY_ADDRESS == "":
+        raise ValueError("REGESTRY_ADRESS must be set, when using COLLECTOR_MODE")
+
+if COLLECTOR_MODE and DELETE_LOGS:
+    logging.info("The Logs will be stored, although DELETE_LOGS is set to True, because COLLECTOR_MODE is active")
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,
