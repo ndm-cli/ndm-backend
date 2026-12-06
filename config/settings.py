@@ -280,9 +280,9 @@ DELETE_LOGS = os.getenv("DELETE_LOGS", "True").lower() == "true"
 COLLECTOR_MODE = os.getenv("COLLECTOR_MODE", "False").lower() == "true"
 
 if COLLECTOR_MODE:
-    REGISTRY_ADDRESS = str(os.getenv("REGESTRY_ADRESS", ""))
+    REGISTRY_ADDRESS = str(os.getenv("REGISTRY_ADDRESS", ""))
     if REGISTRY_ADDRESS == "":
-        raise ValueError("REGESTRY_ADRESS must be set, when using COLLECTOR_MODE")
+        raise ValueError("REGISTRY_ADDRESS must be set, when using COLLECTOR_MODE")
 
 if COLLECTOR_MODE and DELETE_LOGS:
     logging.info("The Logs will be stored, although DELETE_LOGS is set to True, because COLLECTOR_MODE is active")
