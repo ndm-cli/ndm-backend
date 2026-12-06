@@ -279,13 +279,11 @@ LOG_WAIT_SECONDS = 10
 DELETE_LOGS = os.getenv("DELETE_LOGS", "True").lower() == "true"
 COLLECTOR_MODE = os.getenv("COLLECTOR_MODE", "False").lower() == "true"
 
-if COLLECTOR_MODE:
-    REGISTRY_ADDRESS = str(os.getenv("REGISTRY_ADDRESS", ""))
-    if REGISTRY_ADDRESS == "":
-        raise ValueError("REGISTRY_ADDRESS must be set, when using COLLECTOR_MODE")
+REGISTRY_ADDRESS = str(os.getenv("REGISTRY_ADDRESS", "https://registry.npmjs.org"))
+logger.info(f"using registry address: {REGISTRY_ADDRESS}")
 
 if COLLECTOR_MODE and DELETE_LOGS:
-    logging.info("The Logs will be stored, although DELETE_LOGS is set to True, because COLLECTOR_MODE is active")
+    logger.info("The Logs will be stored, although DELETE_LOGS is set to True, because COLLECTOR_MODE is active")
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": DEFAULT_RENDERERS,
