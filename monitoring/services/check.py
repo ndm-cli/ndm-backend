@@ -34,7 +34,7 @@ def check_monitor_http(monitor: Monitor) -> MonitorCheck:
     start = time.monotonic()
 
     try:
-        response = requests.get(
+        response = requests.get(  # TODO: Consider adding SSRF security mechanisms. (Validate the URLs)
             monitor.url,
             timeout=monitor.timeout,
         )
