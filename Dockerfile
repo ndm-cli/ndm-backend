@@ -13,7 +13,14 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Install uv
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ARG UV_VERSION=0.13.13
+ARG UV_INSTALLER_SHA256=6a1d7a83617dc91eaf8a991bc49a9995582d729805fb49eccc4706e9066c0f4d
+
+RUN curl -LsSf -o /tmp/uv-install.sh \
+    "https://astral.sh/uv/${UV_VERSION}/install.sh" \
+    && echo "${UV_INSTALLER_SHA256}  /tmp/uv-install.sh" | sha256sum -c - \
+    && sh /tmp/uv-install.sh \
+    && rm -f /tmp/uv-install.sh
 
 ENV PATH="/root/.local/bin:${PATH}"
 

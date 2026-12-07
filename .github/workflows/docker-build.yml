@@ -4,13 +4,14 @@ on:
   release:
     types: [published]
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout repository
