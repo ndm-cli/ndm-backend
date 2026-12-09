@@ -2,8 +2,8 @@ import asyncio
 import time
 
 from asgiref.sync import sync_to_async
-from django.core.cache import cache
 from django.conf import settings
+from django.core.cache import cache
 from redis.exceptions import LockNotOwnedError, RedisError
 
 LOCK_WAITERS_KEY = "ndm:analysis:lock_waiters"
@@ -67,7 +67,7 @@ def _max_lock_waiters() -> int:
     configured_value = getattr(
         settings,
         "NDM_ANALYSIS_MAX_LOCK_WAITERS",
-        getattr(settings, "NDM_ANALYSIS_QUEUE_MAX_SIZE", DEFAULT_MAX_LOCK_WAITERS),
+        DEFAULT_MAX_LOCK_WAITERS,
     )
 
     try:

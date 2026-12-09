@@ -21,7 +21,6 @@ from analysis.services import (
     try_claim_slot_or_enqueue,
     wait_for_analysis_slot,
 )
-
 from analysis.services.locks import acquire_lock_waiter_slot, release_lock_waiter_slot
 
 logger = logging.getLogger(__name__)
