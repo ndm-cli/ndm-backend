@@ -21,6 +21,7 @@ from analysis.services import (
     try_claim_slot_or_enqueue,
     wait_for_analysis_slot,
 )
+from analysis.services.locks import acquire_lock_waiter_slot, release_lock_waiter_slot
 
 logger = logging.getLogger(__name__)
 
@@ -131,10 +132,20 @@ async def process_analysis_job(job_id: str, package: str, version: str, lock_key
                     pass
 
         else:
-            store_job_status(job_id, "waiting_for_completion")  # Store the job status as waiting in Redis
-            completed = await lock_wait(
-                complete_key=complete_key,
-            )  # Wait for the analysis to complete
+            # Bound the number of tasks that may poll Redis while waiting for another job's lock.
+            waiter_admitted = await sync_to_async(acquire_lock_waiter_slot, thread_sensitive=False)()
+            if not waiter_admitted:
+                store_job_result(job_id, {"error": "Analysis queue is full. Please try again later."})
+                store_job_status(job_id, "queue_full")
+                return
+
+            try:
+                store_job_status(job_id, "waiting_for_completion")  # Store the job status as waiting in Redis
+                completed = await lock_wait(
+                    complete_key=complete_key,
+                )  # Wait for the analysis to complete
+            finally:
+                await sync_to_async(release_lock_waiter_slot, thread_sensitive=False)()
 
             if (
                 not completed
