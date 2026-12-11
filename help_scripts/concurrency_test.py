@@ -12,19 +12,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
-BASE_URL = "https://api.ndm-cli.dev"
+BASE_URL = "https://dev.ndm-cli.dev"
 SSE_Timeout = 30  # seconds
 NDM_API_KEY = os.getenv("NDM_API_KEY")
 
 PACKAGES = [  # The Package set to use
     {"package": "express", "version": "5.1.0"},
     {"package": "lodash", "version": "4.17.21"},
-    {"package": "axios", "version": "1.7.9"},
-    {"package": "debug", "version": "4.4.0"},
-    {"package": "chalk", "version": "5.4.1"},
-    {"package": "minimist", "version": "1.2.8"},
-    {"package": "ms", "version": "2.1.3"},
-    {"package": "uuid", "version": "11.0.3"},
 ]
 
 
@@ -38,9 +32,15 @@ def analyze_start(package: str, version: str | None) -> dict:
     data = {"package": package, "version": version if version else None}
     analyze_url = f"{BASE_URL}/api/v1/analyze/"
 
-    response = httpx.post(
-        url=analyze_url, json=data, headers={"X-API-Key": NDM_API_KEY}
-    )  # Send a POST request to the analysis endpoint with the package and version data.
+    if need_api_key:
+        response = httpx.post(
+            url=analyze_url, json=data, headers={"X-API-Key": NDM_API_KEY}
+        )  # Send a POST request to the analysis endpoint with the package and version data.
+    else:
+        response = httpx.post(
+            url=analyze_url, json=data
+        )  # Send a POST request to the analysis endpoint with the package and version data.
+
 
     status_code = response.status_code
     if status_code == 200:
@@ -82,7 +82,7 @@ def ask_concurrency() -> int:
     """
     while True:
         try:
-            concurrency_ask = int(input("Your concurrency (z. B. 3, 4, 5, 6): "))
+            concurrency_ask: int = int(input("Your concurrency (e. g. 3, 4, 5, 6): "))
 
             if concurrency_ask < 1:
                 print("Concurrency must be greater than 0.")
@@ -96,6 +96,20 @@ def ask_concurrency() -> int:
 
         except ValueError:
             print("Please enter a valid integer.")
+
+    return 0 # Then the type thing is happy
+
+def ask_if_api_key() -> bool:
+    allowed_inputs = ["y", "n"]
+
+    while True:
+        api_key = input(f"Does {BASE_URL} need the API_KEY? (y / n): ")
+
+        if api_key in allowed_inputs:
+            return api_key == "y"
+
+        print("Please enter a valid input ( y / n).")
+
 
 
 def analyze_status(job_id: str):
@@ -218,6 +232,10 @@ def run_round(concurrency_round: int):
 
 
 if __name__ == "__main__":
+    need_api_key = False
+    if NDM_API_KEY:
+        need_api_key = ask_if_api_key()
+
     concurrency: int = ask_concurrency()
 
     print(f"\nPackages: {len(PACKAGES)}")
