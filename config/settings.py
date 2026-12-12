@@ -279,7 +279,7 @@ LOG_WAIT_SECONDS = 10
 DELETE_LOGS = os.getenv("DELETE_LOGS", "True").lower() == "true"
 COLLECTOR_MODE = os.getenv("COLLECTOR_MODE", "False").lower() == "true"
 
-REGISTRY_ADDRESS = str(os.getenv("REGISTRY_ADDRESS", "https://registry.npmjs.org"))
+REGISTRY_ADDRESS = str(os.getenv("REGISTRY_ADDRESS", "https://registry.npmjs.org").rstrip("/"))
 logger.info(f"using registry address: {REGISTRY_ADDRESS}")
 
 if COLLECTOR_MODE and DELETE_LOGS:
