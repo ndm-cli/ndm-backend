@@ -37,7 +37,7 @@ services:
       - backend
 
   backend:
-    image: ghcr.io/ndm-cli/ndm-backend:latest
+    image: ghcr.io/ndm-cli/ndm-backend:1.0.0@sha256:42f545d768d33fb709fa249bd97f4ff4b832fc1386a841a39f1d8f2d85c44775
     container_name: ndm-backend
     restart: unless-stopped
     pull_policy: always
