@@ -23,7 +23,6 @@ RUN curl -LsSf -o /tmp/uv-install.sh \
     && rm -f /tmp/uv-install.sh
 
 ENV PATH="/root/.local/bin:${PATH}"
-
 ENV UV_LINK_MODE=copy
 
 WORKDIR /app
@@ -62,6 +61,16 @@ ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
+# Create non-root user
+RUN useradd -U -u 1000 appuser \
+    && chown -R appuser:appuser /app
+
+# Entrypoint
+COPY --chmod=755 entrypoint.sh /entrypoint.sh
+
+# Run as non-root
+USER appuser
+
 # Healthcheck
 HEALTHCHECK \
     --interval=30s \
@@ -69,10 +78,6 @@ HEALTHCHECK \
     --start-period=60s \
     --retries=3 \
     CMD ["python", "manage.py", "health"]
-
-# Entrypoint
-COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
 
 EXPOSE 8000
 
