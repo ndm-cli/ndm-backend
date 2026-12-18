@@ -108,30 +108,71 @@ async def analyze_package(package: str, version: str) -> dict:
         safe_package = shlex.quote(package)
         safe_version = shlex.quote(version)
 
-        install_command = f"cd /tmp/project && npm init -y && npm install {safe_package}@{safe_version}"
+        registry_flag = (
+            f" --registry {shlex.quote(REGISTRY_ADDRESS)}"
+            if REGISTRY_ADDRESS != "https://registry.npmjs.org"
+            else ""
+        )
 
-        # Run npm as the unprivileged node user.
-        install = await sandbox.commands.run(f"su -s /bin/sh -c {shlex.quote(install_command)} node")
+        install_command = (
+            f"cd /tmp/project && npm init -y && "
+            f"npm install {safe_package}@{safe_version}{registry_flag} --no-audit --no-fund"
+        )
 
-        install_errors = "".join(log.text for log in install.logs.stderr)
+        install = await sandbox.commands.run(
+            f"su -s /bin/sh -c {shlex.quote(install_command)} node"
+        )
 
-        if install_errors:
+        install_stdout = "".join(log.text for log in install.logs.stdout)
+        install_stderr = "".join(log.text for log in install.logs.stderr)
+        install_exit = getattr(install, "exit_code", None)
+
+        logger.info(
+            "Install finished for %s@%s (exit=%s, stderr_len=%d)",
+            package,
+            version,
+            install_exit,
+            len(install_stderr),
+        )
+        if install_stderr:
+            logger.warning("Install stderr for %s@%s: %s", package, version, install_stderr[:1000])
+
+        # Nur bei echtem Exit-Code != 0 abbrechen (falls exit_code vorhanden)
+        if install_exit is not None and install_exit != 0:
             result = {
                 "status": "error",
                 "stage": "installation",
-                "message": install_errors,
+                "exit_code": install_exit,
+                "message": install_stderr or install_stdout,
             }
         else:
-            execution_command = f"node /opt/ndm/main.js {safe_package}"
+            execution_command = f"cd /tmp/project && node /opt/ndm/main.js {safe_package}"
+            execution = await sandbox.commands.run(
+                f"su -s /bin/sh -c {shlex.quote(execution_command)} node"
+            )
+            exec_stdout = "".join(log.text for log in execution.logs.stdout)
+            exec_stderr = "".join(log.text for log in execution.logs.stderr)
+            exec_exit = getattr(execution, "exit_code", None)
 
-            execution = await sandbox.commands.run(f"su -s /bin/sh -c {shlex.quote(execution_command)} node")
-            error_count = len(execution.logs.stderr)
+            logger.info(
+                "Execution finished for %s@%s (exit=%s, stdout_len=%d, stderr_len=%d)",
+                package,
+                version,
+                exec_exit,
+                len(exec_stdout),
+                len(exec_stderr),
+            )
 
             result = {
-                "status": "success",
+                "status": "success" if (exec_exit in (None, 0)) else "error",
+                "stage": "execution",
+                "install_exit_code": install_exit,
+                "exec_exit_code": exec_exit,
+                "install_had_stderr": bool(install_stderr.strip()),
+                "errors": len(execution.logs.stderr),
                 "implementation": "still in development",
-                "errors": error_count,
             }
+
 
     except Exception as e:
         logger.exception(
