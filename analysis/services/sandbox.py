@@ -90,6 +90,7 @@ async def analyze_package(package: str, version: str) -> dict:
 
         docker_id = get_docker_id(sandbox_docker_name)
 
+        '''
         node_network = os.environ.get("SANDBOX_NODE_NETWORK", "ndm-test_node-network")
         if COLLECTOR_MODE and REGISTRY_ADDRESS != "https://registry.npmjs.org":
             try:
@@ -101,6 +102,7 @@ async def analyze_package(package: str, version: str) -> dict:
                     sandbox_docker_name,
                     node_network,
                 )
+        '''
 
 
         # Prepare directories and permissions.
