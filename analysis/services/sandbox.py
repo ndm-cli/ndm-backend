@@ -109,9 +109,7 @@ async def analyze_package(package: str, version: str) -> dict:
         safe_version = shlex.quote(version)
 
         registry_flag = (
-            f" --registry {shlex.quote(REGISTRY_ADDRESS)}"
-            if REGISTRY_ADDRESS != "https://registry.npmjs.org"
-            else ""
+            f" --registry {shlex.quote(REGISTRY_ADDRESS)}" if REGISTRY_ADDRESS != "https://registry.npmjs.org" else ""
         )
 
         install_command = (
@@ -119,9 +117,7 @@ async def analyze_package(package: str, version: str) -> dict:
             f"npm install {safe_package}@{safe_version}{registry_flag} --no-audit --no-fund"
         )
 
-        install = await sandbox.commands.run(
-            f"su -s /bin/sh -c {shlex.quote(install_command)} node"
-        )
+        install = await sandbox.commands.run(f"su -s /bin/sh -c {shlex.quote(install_command)} node")
 
         install_stdout = "".join(log.text for log in install.logs.stdout)
         install_stderr = "".join(log.text for log in install.logs.stderr)
@@ -147,9 +143,7 @@ async def analyze_package(package: str, version: str) -> dict:
             }
         else:
             execution_command = f"cd /tmp/project && node /opt/ndm/main.js {safe_package}"
-            execution = await sandbox.commands.run(
-                f"su -s /bin/sh -c {shlex.quote(execution_command)} node"
-            )
+            execution = await sandbox.commands.run(f"su -s /bin/sh -c {shlex.quote(execution_command)} node")
             exec_stdout = "".join(log.text for log in execution.logs.stdout)
             exec_stderr = "".join(log.text for log in execution.logs.stderr)
             exec_exit = getattr(execution, "exit_code", None)
@@ -172,7 +166,6 @@ async def analyze_package(package: str, version: str) -> dict:
                 "errors": len(execution.logs.stderr),
                 "implementation": "still in development",
             }
-
 
     except Exception as e:
         logger.exception(
