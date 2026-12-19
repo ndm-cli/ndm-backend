@@ -34,20 +34,6 @@ def get_docker_id(container_name: str) -> str:
     finally:
         client.close()
 
-def attach_to_network(container_id: str, network_name: str) -> None:
-    """Attach a container to an additional Docker network if not already attached."""
-    client = docker.from_env()
-    try:
-        network = client.networks.get(network_name)
-        container = client.containers.get(container_id)
-        connected_ids = {
-            net.get("ID") for net in container.attrs.get("NetworkSettings", {}).get("Networks", {}).values()
-        }
-        if network.id not in connected_ids:
-            network.connect(container)
-    finally:
-        client.close()
-
 
 async def wait_for_log_file(log_file: Path) -> bool:
     """Wait for the receiver to finalize the JSONL log file."""
@@ -89,21 +75,6 @@ async def analyze_package(package: str, version: str) -> dict:
         await asyncio.sleep(3)
 
         docker_id = get_docker_id(sandbox_docker_name)
-
-        '''
-        node_network = os.environ.get("SANDBOX_NODE_NETWORK", "ndm-test_node-network")
-        if COLLECTOR_MODE and REGISTRY_ADDRESS != "https://registry.npmjs.org":
-            try:
-                await asyncio.to_thread(attach_to_network, docker_id, node_network)
-                logger.info("Attached %s to network %s", sandbox_docker_name, node_network)
-            except Exception:
-                logger.exception(
-                    "Failed to attach %s to network %s",
-                    sandbox_docker_name,
-                    node_network,
-                )
-        '''
-
 
         # Prepare directories and permissions.
         await sandbox.commands.run(
