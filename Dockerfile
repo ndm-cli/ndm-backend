@@ -61,10 +61,6 @@ ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-# Create non-root user
-RUN useradd -U -u 1000 appuser \
-    && chown -R appuser:appuser /app
-
 # Create non-root user and prepare writable directories
 RUN useradd -U -u 1000 appuser \
     && mkdir -p /app/staticfiles /var/log/ndm-seccheck \
