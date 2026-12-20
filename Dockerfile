@@ -1,3 +1,4 @@
+
 # syntax=docker/dockerfile:1
 
 # ============================================================
@@ -47,9 +48,10 @@ FROM python:3.13-slim AS runtime
 
 WORKDIR /app
 
-# Runtime libraries only
+# Runtime libraries and privilege-dropping utility
 RUN apt-get update && apt-get install -y \
     libpq5 \
+    gosu \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy application source
@@ -61,7 +63,7 @@ ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-# Create non-root user and prepare writable directories
+# Create non-root user and prepare directories
 RUN useradd -U -u 1000 appuser \
     && mkdir -p /app/staticfiles /var/log/ndm-seccheck \
     && chown -R appuser:appuser /app /var/log/ndm-seccheck
@@ -69,16 +71,16 @@ RUN useradd -U -u 1000 appuser \
 # Entrypoint
 COPY --chmod=755 entrypoint.sh /entrypoint.sh
 
-# Run as non-root
-USER appuser
+# Start as root so the entrypoint can initialize volume permissions
+USER root
 
-# Healthcheck
+# Healthcheck runs as the application user
 HEALTHCHECK \
     --interval=30s \
     --timeout=10s \
     --start-period=60s \
     --retries=3 \
-    CMD ["python", "manage.py", "health"]
+    CMD ["gosu", "appuser", "python", "manage.py", "health"]
 
 EXPOSE 8000
 

@@ -1,8 +1,23 @@
 #!/bin/sh
 set -e
 
+# Initialize volume permissions and drop privileges
+if [ "$(id -u)" = "0" ]; then
+    echo "Initializing volume permissions..."
+
+    mkdir -p /app/staticfiles /var/log/ndm-seccheck
+
+    chown -R appuser:appuser \
+        /app/staticfiles \
+        /var/log/ndm-seccheck
+
+    echo "Switching to appuser..."
+
+    exec gosu appuser "$0" "$@"
+fi
+
 echo "Running migrations..."
-python manage.py migrate
+python manage.py migrate --noinput
 
 echo "Collecting static files..."
 python manage.py collectstatic --noinput
