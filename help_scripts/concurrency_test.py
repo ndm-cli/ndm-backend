@@ -88,8 +88,8 @@ def ask_concurrency() -> int:
         "Concurrency:",
         default=str(min(4, len(PACKAGES))),
         validate=lambda value: (
-            value.isdigit() and 1 <= int(value) <= len(PACKAGES)
-        ) or f"Enter a number between 1 and {len(PACKAGES)}.",
+            (value.isdigit() and 1 <= int(value) <= len(PACKAGES)) or f"Enter a number between 1 and {len(PACKAGES)}."
+        ),
     ).ask()
 
     return int(value) if value else 1
@@ -166,9 +166,7 @@ def one_request(package: str, version: str | None, use_api_key: bool) -> Request
                 results["success"] = bool(status) and status[-1]["event"] == "completed"
 
         else:
-            console.print(
-                f"[red]Unexpected status code for {package}: {status_code}[/red]"
-            )
+            console.print(f"[red]Unexpected status code for {package}: {status_code}[/red]")
             console.print(f"[dim]Response: {analyze.get('body')}[/dim]")
 
     except (httpx.HTTPError, ValueError, KeyError) as error:
@@ -183,8 +181,7 @@ def one_request(package: str, version: str | None, use_api_key: bool) -> Request
 def run_round(concurrency_round: int, use_api_key: bool) -> tuple[dict[str, int | float | None], list[RequestResult]]:
     console.print(
         Panel(
-            f"[bold]Requests:[/bold] {len(PACKAGES)}\n"
-            f"[bold]Concurrency:[/bold] {concurrency_round}",
+            f"[bold]Requests:[/bold] {len(PACKAGES)}\n[bold]Concurrency:[/bold] {concurrency_round}",
             title="[cyan]Starting benchmark[/cyan]",
             border_style="cyan",
         )
@@ -195,8 +192,7 @@ def run_round(concurrency_round: int, use_api_key: bool) -> tuple[dict[str, int 
 
     with ThreadPoolExecutor(max_workers=concurrency_round) as executor:
         futures = [
-            executor.submit(one_request, package["package"], package["version"], use_api_key)
-            for package in PACKAGES
+            executor.submit(one_request, package["package"], package["version"], use_api_key) for package in PACKAGES
         ]
 
         for future in as_completed(futures):
@@ -220,11 +216,7 @@ def run_round(concurrency_round: int, use_api_key: bool) -> tuple[dict[str, int 
 
     total_seconds = round(time.perf_counter() - round_start, 3)
 
-    durations = [
-        duration
-        for result in results
-        if (duration := result["duration_seconds"]) is not None
-    ]
+    durations = [duration for result in results if (duration := result["duration_seconds"]) is not None]
 
     summary = {
         "concurrency": concurrency_round,

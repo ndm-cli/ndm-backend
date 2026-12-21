@@ -50,11 +50,7 @@ def get_api_key() -> str | None:
 
 
 def display_result(result: dict | list | str) -> None:
-    content = (
-        JSON.from_data(result)
-        if isinstance(result, (dict, list))
-        else str(result)
-    )
+    content = JSON.from_data(result) if isinstance(result, (dict, list)) else str(result)
 
     console.print(
         Panel(
@@ -105,7 +101,6 @@ def analyze_status(job_id: str) -> None:
                     console=console,
                     spinner="dots",
                 ) as status:
-
                     for event in events.iter_sse():
                         if not event.data:
                             continue
@@ -124,22 +119,14 @@ def analyze_status(job_id: str) -> None:
                         # Normal status updates
                         if event_name == "status":
                             current = data.get("status", {})
-                            current = (
-                                current.get("status", "unknown")
-                                if isinstance(current, dict)
-                                else current
-                            )
+                            current = current.get("status", "unknown") if isinstance(current, dict) else current
 
-                            status.update(
-                                f"[cyan]Analysis: {current}[/cyan]"
-                            )
+                            status.update(f"[cyan]Analysis: {current}[/cyan]")
 
                             # Do NOT stop on "complete" here!
                             # The actual result arrives in the completed event.
                             if current in {"timeout", "failed_to_complete", "failed"}:
-                                console.print(
-                                    f"\n[bold red]Analysis ended: {current}[/bold red]"
-                                )
+                                console.print(f"\n[bold red]Analysis ended: {current}[/bold red]")
                                 return
 
                         # Final event containing the actual analysis result
@@ -178,8 +165,7 @@ def analyze_status(job_id: str) -> None:
 def main() -> None:
     console.print(
         Panel(
-            "[bold cyan]NDM Package Analyzer[/bold cyan]\n"
-            "[dim]Analyze npm packages using the NDM API.[/dim]",
+            "[bold cyan]NDM Package Analyzer[/bold cyan]\n[dim]Analyze npm packages using the NDM API.[/dim]",
             border_style="cyan",
         )
     )
