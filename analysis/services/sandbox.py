@@ -211,7 +211,8 @@ async def analyze_package(package: str, version: str) -> dict:
                 }
             finally:
                 if COLLECTOR_MODE:
-                    new_name = LOG_DIR / f"{package}@{version}.jsonl"
+                    safe_name = package.replace("/", "_")
+                    new_name = LOG_DIR / f"{safe_name}@{version}.jsonl"
                     os.rename(log_file, new_name)
                     logger.info("saving logs to %s", new_name)
 
