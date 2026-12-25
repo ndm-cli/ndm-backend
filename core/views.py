@@ -148,3 +148,21 @@ class HealthCheckView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+class BackendModeEndpoint(APIView):
+    """
+    API View to check the current backend mode (COLLECTOR or DELETE_LOGS).
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+
+        return Response(
+            {
+                "collector_mode": settings.COLLECTOR_MODE,
+                "delete_logs": settings.DELETE_LOGS if not settings.COLLECTOR_MODE else False,
+            },
+            status=status.HTTP_200_OK,
+        )
