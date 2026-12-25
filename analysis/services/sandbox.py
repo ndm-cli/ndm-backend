@@ -2,8 +2,8 @@ import asyncio
 import logging
 import os
 import shlex
-from pathlib import Path
 import time
+from pathlib import Path
 
 import docker
 from django.conf import settings
