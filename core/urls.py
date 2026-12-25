@@ -1,6 +1,6 @@
 from django.urls import include, path
 
-from core.views import HealthCheckView, BackendModeEndpoint
+from core.views import BackendModeEndpoint, HealthCheckView
 
 urlpatterns = [
     path("health/", HealthCheckView.as_view(), name="health"),

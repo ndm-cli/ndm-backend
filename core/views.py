@@ -13,7 +13,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.serializers import HealthCheckResponseSerializer, BackendModeResponseSerializer
+from core.serializers import BackendModeResponseSerializer, HealthCheckResponseSerializer
 
 
 # Helper Functions
@@ -178,7 +178,7 @@ class HealthCheckView(APIView):
                         "collector_mode": False,
                         "delete_logs": False,
                     },
-                )
+                ),
             ],
         ),
     },
