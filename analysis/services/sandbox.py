@@ -3,6 +3,7 @@ import logging
 import os
 import shlex
 from pathlib import Path
+import time
 
 import docker
 from django.conf import settings
@@ -44,6 +45,42 @@ async def wait_for_log_file(log_file: Path) -> bool:
         await asyncio.sleep(0.2)
 
     return False
+
+
+def cleanup_orphaned_logs() -> None:
+    """Remove old, unclaimed SecCheck logs in Collector Mode."""
+    if not COLLECTOR_MODE:
+        return
+
+    now = time.time()
+
+    for log_file in LOG_DIR.glob("*.jsonl"):
+        if "@" in log_file.name:
+            continue
+
+        container_id = log_file.stem
+
+        if not container_id or not all(char in "0123456789abcdefABCDEF-" for char in container_id):
+            continue
+
+        try:
+            age = now - log_file.stat().st_mtime
+
+            if age > 30:
+                log_file.unlink()
+                logger.info(
+                    "Removed orphaned SecCheck log: %s (age: %.1fs)",
+                    log_file,
+                    age,
+                )
+
+        except FileNotFoundError:
+            pass
+        except OSError:
+            logger.exception(
+                "Failed to remove orphaned SecCheck log: %s",
+                log_file,
+            )
 
 
 async def analyze_package(package: str, version: str) -> dict:
@@ -235,5 +272,8 @@ async def analyze_package(package: str, version: str) -> dict:
             "status": "unavailable",
             "message": "Docker container ID could not be determined.",
         }
+
+    # clean the Logs-Folder in collector Mode
+    cleanup_orphaned_logs()
 
     return result
