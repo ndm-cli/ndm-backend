@@ -13,7 +13,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.serializers import HealthCheckResponseSerializer
+from core.serializers import BackendModeResponseSerializer, HealthCheckResponseSerializer
 
 
 # Helper Functions
@@ -145,6 +145,58 @@ class HealthCheckView(APIView):
                 "postgres": postgres_status,
                 "opensandbox": opensandbox_status,
                 "redis": redis_status,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+@extend_schema(
+    summary="Backend mode",
+    description="Returns the current backend mode (COLLECTOR or DELETE_LOGS).",
+    responses={
+        200: OpenApiResponse(
+            response=BackendModeResponseSerializer,
+            description="Backend mode retrieved successfully.",
+            examples=[
+                OpenApiExample(
+                    "Collector Mode",
+                    value={
+                        "collector_mode": True,
+                        "delete_logs": False,
+                    },
+                ),
+                OpenApiExample(
+                    "Delete Logs Mode",
+                    value={
+                        "collector_mode": False,
+                        "delete_logs": True,
+                    },
+                ),
+                OpenApiExample(
+                    "Delete Logs off without Collector Mode",
+                    value={
+                        "collector_mode": False,
+                        "delete_logs": False,
+                    },
+                ),
+            ],
+        ),
+    },
+)
+class BackendModeEndpoint(APIView):
+    """
+    API View to check the current backend mode (COLLECTOR or DELETE_LOGS).
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+
+        return Response(
+            {
+                "collector_mode": settings.COLLECTOR_MODE,
+                "delete_logs": settings.DELETE_LOGS if not settings.COLLECTOR_MODE else False,
             },
             status=status.HTTP_200_OK,
         )
