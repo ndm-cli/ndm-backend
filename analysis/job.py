@@ -43,6 +43,13 @@ async def process_analysis_job(job_id: str, package: str, version: str, lock_key
         lock = package_analysis_lock(lock_key)  # Acquire a lock for the package analysis
 
         if lock is not None:  # If the lock is acquired, run the analysis
+            cached_analysis = await get_cached_analysis(package=package, version=version)
+            if cached_analysis is not None:
+                package_analysis_unlock(lock=lock, complete_key=complete_key)
+                store_job_result(job_id, cached_analysis)
+                store_job_status(job_id, "complete")
+                return
+
             renewal_task = asyncio.create_task(keep_package_analysis_lock_alive(lock))
 
             try:
